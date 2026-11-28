@@ -9,7 +9,7 @@
 #     use_x_frame_options true, server_port 8123.
 #   midea_ac_lan "Zac's Office": 10.25.30.237. midea_ac_lan "AC Main Bedroom": 10.25.30.234.
 #     (Each entry also holds a device token and key from the Midea cloud.)
-#   bambu_lab (serial 03919C431201627): host 10.25.40.60, local MQTT (LAN mode); access code
+#   bambu_lab (the 3D printer): host 10.25.40.60, local MQTT (LAN mode); access code
 #     on the printer screen.
 controllers:
   main:
