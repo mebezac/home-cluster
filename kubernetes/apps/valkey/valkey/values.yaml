@@ -50,7 +50,8 @@ controllers:
           # container started, so clients could connect mid-AOF-load.
           # NOTE: valkey-cli exits 0 even on "NOAUTH Authentication
           # required", so the probe MUST match PONG in the output -
-          # checking the exit code alone always passes.
+          # checking the exit code alone always passes. User healthcheck
+          # (valkey.conf) may run PING only and needs no password.
           readiness:
             enabled: true
             custom: true
@@ -60,7 +61,7 @@ controllers:
                   - sh
                   - -c
                   - |
-                    valkey-cli -a "$(grep '^requirepass' /config/valkey.conf | cut -d' ' -f2)" --no-auth-warning ping | grep -q PONG
+                    valkey-cli --user healthcheck --pass none --no-auth-warning ping | grep -q PONG
               initialDelaySeconds: 2
               periodSeconds: 10
               timeoutSeconds: 3
