@@ -1,0 +1,33 @@
+---
+# External DNS records for CaliberNode Cloud Apps (managed in ../infra via
+# calibernode.yml). Cloudflare for SaaS (cname.cnpods.com) requires DNS-only
+# CNAMEs (cloudflare/proxied: "false") plus the custom-hostname TXT records.
+apiVersion: externaldns.k8s.io/v1alpha1
+kind: DNSEndpoint
+metadata:
+  name: calibernode-apps
+  namespace: observability
+spec:
+  endpoints:
+    - dnsName: ext-status.laboratory.casa
+      recordType: CNAME
+      targets:
+        - cname.cnpods.com
+      providerSpecific:
+        - name: cloudflare/proxied
+          value: "false"
+    - dnsName: _cf-custom-hostname.ext-status.laboratory.casa
+      recordType: TXT
+      targets:
+        - "86a82704-97d4-42b4-9ce9-49e07aa6dbe0"
+    - dnsName: domains.laboratory.casa
+      recordType: CNAME
+      targets:
+        - cname.cnpods.com
+      providerSpecific:
+        - name: cloudflare/proxied
+          value: "false"
+    - dnsName: _cf-custom-hostname.domains.laboratory.casa
+      recordType: TXT
+      targets:
+        - "961476d5-c813-4698-a8ed-1a055bfdc2bd"
