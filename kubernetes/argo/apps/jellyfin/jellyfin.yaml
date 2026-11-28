@@ -42,5 +42,17 @@ spec:
       allowEmpty: true
       prune: true
       selfHeal: true
+    # PodSecurity at the namespace's real level (audit 2026-11-26 #73): its pods pass baseline
+    # but not restricted, so warn and audit say baseline. Without labels the cluster default
+    # (warn/audit restricted) logs a warning on every Argo diff. Only this app in the namespace
+    # sets namespace metadata (all apps apply the namespace with the same field manager).
+    managedNamespaceMetadata:
+      labels:
+        pod-security.kubernetes.io/enforce: baseline
+        pod-security.kubernetes.io/enforce-version: latest
+        pod-security.kubernetes.io/audit: baseline
+        pod-security.kubernetes.io/audit-version: latest
+        pod-security.kubernetes.io/warn: baseline
+        pod-security.kubernetes.io/warn-version: latest
     syncOptions:
       - CreateNamespace=true
