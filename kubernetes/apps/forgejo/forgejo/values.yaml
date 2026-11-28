@@ -177,13 +177,12 @@ controllers:
               else
                 forgejo admin auth add-oauth "$@" || return 1
               fi
-              # Global runner (forgejo-runner app). --keep-labels: the daemon declares its own.
-              forgejo forgejo-cli actions register --name runner \
-                --labels ubuntu-latest,default,mise --keep-labels \
+              # Global runner (forgejo-runner app). --keep-labels (it excludes --labels): each
+              # daemon declares its own labels when it connects.
+              forgejo forgejo-cli actions register --name runner --keep-labels \
                 --secret-file $s/RUNNER_TOKEN || return 1
               # SILO runner: only laboratory-casa/silo-tofu may use it (audit #1).
-              forgejo forgejo-cli actions register --name tofu-runner \
-                --labels tofu-silo-readonly,tofu-silo-buckets --keep-labels \
+              forgejo forgejo-cli actions register --name tofu-runner --keep-labels \
                 --scope laboratory-casa/silo-tofu \
                 --secret-file $s/TOFU_RUNNER_TOKEN || return 1
             }
