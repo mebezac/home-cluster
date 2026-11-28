@@ -56,6 +56,7 @@ restore:
   # (task kopiur:refill does both). Argo re-creates the Restore.
   # A partial restore (some files back into the live PVC) is a one-off, not chart
   # state: task kopiur:restore-path.
+  # Leave it false for a NAS volume (static NFS PV): a static PV has no populator.
   enabled: false
 
 # Backup checks. Kopiur waits for the first good backup before the first check.
@@ -84,7 +85,8 @@ verification:
     storageClassName: longhorn-kopiur-staging
 
 # -- Snapshot: back up a Longhorn snapshot of the PVC (point in time). Direct: read
-# the live PVC, for volumes with no CSI snapshots (the TrueNAS NFS PVCs).
+# the live PVC, for volumes with no CSI snapshots (the NAS volumes: static NFS PVs,
+# which also take restore.enabled: false).
 copyMethod: Snapshot
 
 # -- Extra kopia ignore globs. Kopiur's 5 defaults (/lost+found, @eaDir, ...) stay.

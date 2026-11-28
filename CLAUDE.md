@@ -145,22 +145,57 @@ snapshot (a first install comes up empty):
 
 ### 3c. NAS volumes (TrueNAS NFS)
 
-Bulk data on the NAS (media, photos, downloads) uses a **static NFS PV**, not a StorageClass
-(democratic-csi was removed 2026-11-28). Nothing in the cluster can create or delete a NAS dataset.
+The NAS (TrueNAS, `10.25.30.36`, `nas.laboratory.casa`) has **no StorageClass** in the cluster
+(democratic-csi was removed 2026-11-28). Nothing in the cluster can create or delete NAS data.
+Pick the case that fits:
 
-1. In `~/projects/truenas-terraform`, `k8s-volumes.tf`: add the volume to `k8s_volumes`
-   (dataset `data/k8s/pv/<namespace>/<pvc>`, `refquota` in bytes) and the namespace to
-   `k8s_parents` if it is new. `bin/tf plan`, `bin/tf apply`, commit. This makes the dataset and
-   an NFS share open only to the node IPs.
-2. In the app directory, `nfs-pv.yaml` with the PV (`<namespace>-<pvc>`, `nfs:` server
-   `10.25.30.36`, path `/mnt/<dataset>`, `mountOptions: ["noatime", "nfsvers=4.2"]`, reclaim
-   `Retain`, `storageClassName: ""`, `claimRef`) and the PVC (`volumeName`, `storageClassName: ""`,
-   no `dataSourceRef`), both annotated `argocd.argoproj.io/sync-options: Prune=false,Delete=false`.
-   List it under `resources:` in the kustomization. Copy `kubernetes/apps/lychee/lychee/nfs-pv.yaml`.
-3. In `values.yaml`, the persistence entry is `existingClaim: <pvc>`.
+| Need | How |
+|---|---|
+| Existing media on the NAS (`/mnt/data/10tb/...`: Media, Audiobooks, romm, ...) | app-template `type: nfs` persistence, no PVC (AGENTS.md "NFS mounts"). Read-only when the app only reads. |
+| A PVC another app in the **same namespace** already has | `existingClaim: <pvc>` |
+| The same NAS data in **another namespace** (PVCs are namespaced) | its own static PV + PVC pair on the same path, `ReadOnlyMany` + `readOnly: true` where it only reads. Model: home-cluster-private `ps5/ps5upload/nfs-pvs.yaml` |
+| New bulk data that belongs to one app (photos, recordings, downloads) | a **new NAS volume**: the steps below |
 
-Removing a NAS volume: the dataset stays (Retain). Delete it on purpose in tofu (take
-`prevent_destroy` off first). Growing one: change `refquota` in tofu; the PV size is a label.
+**New NAS volume** (one dataset + one NFS share per PVC):
+
+1. In `~/projects/truenas-terraform`, `k8s-volumes.tf`: add `"<namespace>/<pvc>"` to
+   `k8s_volumes` (dataset `data/k8s/pv/<namespace>/<pvc>`, or `fast/k8s-fast/pv/...` for the
+   SSD pool; `refquota` in bytes; `uid`/`gid`/`mode` for the owner, step 5) and the namespace
+   to `k8s_parents` if it is new. `bin/tf plan` must only add the dataset, its share and the
+   owner; `bin/tf apply`; commit and push. The share is open only to the node IPs
+   (`k8s_nodes`): update that list when a node is added or removed.
+2. In the app directory, `nfs-pv.yaml` (copy `kubernetes/apps/lychee/lychee/nfs-pv.yaml`): the
+   PV `<namespace>-<pvc>` (`nfs:` server `10.25.30.36`, path `/mnt/<dataset>`,
+   `mountOptions: ["noatime", "nfsvers=4.2"]`, reclaim `Retain`, `storageClassName: ""`,
+   `accessModes: ["ReadWriteMany"]`, `claimRef`, capacity = the refquota) and the PVC
+   (`volumeName`, `storageClassName: ""`, **no `dataSourceRef`**), both annotated
+   `argocd.argoproj.io/sync-options: Prune=false,Delete=false`. List it under `resources:` in
+   the app's `kustomization.yaml`.
+3. In `values.yaml`, the persistence entry is `existingClaim: <pvc>`, never a chart-made PVC.
+4. Backup: data worth restoring (photos) gets a Kopiur source with `copyMethod: Direct` and
+   `restore.enabled: false`; media that can be fetched again goes on the skip list (3b).
+5. Owner: a new dataset is root-owned, and the kubelet applies no `fsGroup` to NFS. Set the
+   owner in step 1 with the entry's optional `uid`, `gid` and `mode` (for example 3000, 3000,
+   `"0750"`), so the app can write.
+
+**Manage:**
+- Grow: change `refquota` in tofu and apply, and the PV `capacity` in git to match. Leave the
+  PVC request as it is: Kubernetes refuses to resize a PVC with no StorageClass, and NFS
+  ignores both numbers (the pod sees the refquota).
+- Restore: `task kopiur:rollback` (whole volume, in place) or `task kopiur:restore-path`.
+  `refill` and `cutover` refuse a static PV. immich-library also has daily ZFS snapshots
+  (14 days) on the NAS.
+- Remove: removing the app leaves the dataset (Retain). Ask the user whether to keep the data.
+  `prevent_destroy` covers the whole `truenas_dataset.k8s` resource, and a `removed` block
+  cannot name one entry. Keep the data: `bin/tf state rm 'truenas_dataset.k8s["<ns>/<pvc>"]'`,
+  then remove the entry and apply (only the share goes). Delete the data: remove the entry, set
+  `prevent_destroy = false` for that one apply, check that the plan destroys only that dataset
+  and its share, apply, and set it back to `true` in the same commit.
+- Move or rename: a PV path and a PVC binding are immutable, so it is a cutover: stop the
+  consumers, delete PVC + PV (the data stays), rename the dataset on the NAS
+  (`pool.dataset.rename`, JSON-RPC, needs `force`), import it in tofu, push the new
+  `nfs-pv.yaml`. Queue an explicit Argo sync to the new commit BEFORE you release a held app:
+  a plain release auto-syncs the old commit.
 
 ### 4. ArgoCD Application Definition
 Create application at `kubernetes/argo/apps/<namespace>/<app-name>.yaml`:

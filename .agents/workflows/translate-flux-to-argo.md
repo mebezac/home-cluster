@@ -207,6 +207,7 @@ Key differences from Flux:
 
    Notes:
    - Always use `storageClass: longhorn` and `accessMode: ReadWriteOnce` unless specifically required otherwise
+   - Flux NFS volumes or a NAS StorageClass: there is none here. Use `type: nfs` for existing NAS media, or a new NAS volume (CLAUDE.md "NAS volumes")
    - Use `suffix` to make PVC names more descriptive (e.g., `suffix: config` → `appname-config`)
    - Use `subPath` to organize data within a single PVC
    - Multiple persistence entries can be defined for different data types (e.g., `config`, `data`, `cache`)

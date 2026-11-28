@@ -112,7 +112,7 @@ namespaces explicitly so nothing is audited twice or missed:
 | Slice | Covers |
 |---|---|
 | Networking | `network`, `network-optimizer`, `cilium-secrets`, + cilium/coredns/k8s-gateway/spegel in kube-system |
-| Storage | `longhorn-system`, `storage` |
+| Storage | `longhorn-system`, `storage`, and the NAS volumes: every static NFS PV has an entry in `~/projects/truenas-terraform/k8s-volumes.tf` and each entry a PV, `k8s_nodes` matches the node IPs (CLAUDE.md "NAS volumes") |
 | Database | `database`, `valkey` |
 | Observability | `observability` + metrics-server — **and list every firing/pending alert** (vmalert `/api/v1/alerts`) |
 | Security/GitOps | `security`, `cert-manager`, `argo-system`, `forgejo` |

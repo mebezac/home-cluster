@@ -85,6 +85,7 @@ has the larger set of patterns. Older private apps use the
 | App-of-apps parent | `private-apps` (lives in THIS repo, see above) |
 | SOPS | `$P/.sops.yaml` — same age recipient + `encrypted_regex: ^(data\|stringData)$` as public; `$P/age.key` is the same key |
 | Shared PVCs (namespace `downloads` only) | download staging + NAS media claims — list them with `grep -rh 'existingClaim' "$P/kubernetes/apps" \| sort -u` (names deliberately not written here) |
+| New NAS volume | dataset + share in `~/projects/truenas-terraform/k8s-volumes.tf` (a private Forgejo repo, so the name may stay real there) + `nfs-pv.yaml` in the private app dir; nothing in the public repo. Steps: public CLAUDE.md "NAS volumes" |
 
 Valkey / run-as 3000 / domain are identical to add-argo-app's table.
 

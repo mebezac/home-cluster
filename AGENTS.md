@@ -488,7 +488,8 @@ persistence:
 Each PVC that holds state gets a `kubernetes/charts/kopiur-backup` source in the
 app's Argo Application (one source per PVC; example `kubernetes/argo/apps/lubelog/lubelog.yaml`)
 and the `dataSourceRef` above. `dataSourceRef` is immutable, so set it when the PVC
-is created. Skip only caches, scratch, CNPG volumes, metrics and logs, valkey and bulk NAS media,
+is created (NAS volumes are static PVs with no `dataSourceRef`: CLAUDE.md "NAS volumes").
+Skip only caches, scratch, CNPG volumes, metrics and logs, valkey and bulk NAS media,
 and add a skipped PVC to `kubernetes/apps/kopiur-system/kopiur/backup-coverage-rule.yaml`.
 Alert `PVCNotBackedUp` fires for any other PVC with no Kopiur backup for 24 h.
 Full rule: CLAUDE.md "Backups".
@@ -545,6 +546,10 @@ persistence:
 ```
 
 ### NFS Mounts (Media, Large Files)
+
+Existing NAS media (`/mnt/data/10tb/...`), no PVC. For a NEW volume that belongs to one app
+(a dataset in truenas-terraform + a static PV/PVC in `nfs-pv.yaml`), and for the other NAS
+cases, see CLAUDE.md "NAS volumes".
 
 ```yaml
 persistence:

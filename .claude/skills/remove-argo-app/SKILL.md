@@ -64,8 +64,10 @@ Enumerate everything before deleting anything. Use the argocd + kubernetes MCP.
      Longhorn/NFS volume will LINGER; flag it for manual cleanup.
    - A NAS volume (static NFS PV, `storageClassName: ""`) is always `Retain`: its
      dataset and NFS share live in `~/projects/truenas-terraform/k8s-volumes.tf`.
-     Ask the user whether to keep the data; to delete it, remove the entry there
-     (take `prevent_destroy` off on purpose first) after the app is gone.
+     Ask the user whether to keep the data, then follow CLAUDE.md "NAS volumes",
+     "Remove" (keep: `state rm` the dataset first; delete: `prevent_destroy` off for
+     one checked apply) after the app is gone.
+     A `type: nfs` mount of existing NAS media has no PVC or PV: nothing to clean.
    - **Kopiur snapshots stay in SILO** after the app goes: the repository keeps
      identity `<pvc>@<namespace>` and its retention never runs again. That is the
      last copy of the data. Tell the user, and ask whether to keep it (the default:

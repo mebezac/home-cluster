@@ -138,7 +138,8 @@ Phase 0b.
 | Central PG roles + DBs | CNPG-managed: `managed.roles` in `kubernetes/apps/database/postgres-17-cluster/postgres-17-cluster.yaml`, `Database` CRs in its `databases.yaml` (NO postgres-init, NO superuser password in app namespaces) |
 | Central valkey (redis) | `valkey.valkey.svc.cluster.local:6379` |
 | Default run-as user | `3000` |
-| Backups | Kopiur: one `kubernetes/charts/kopiur-backup` source per PVC + `dataSourceRef` to its Restore (CLAUDE.md "Backups"). Alert `PVCNotBackedUp` catches a PVC with none |
+| Backups | Kopiur: one `kubernetes/charts/kopiur-backup` source per PVC + `dataSourceRef` to its Restore (CLAUDE.md "Backups"; NAS volumes: `copyMethod: Direct`, no populator). Alert `PVCNotBackedUp` catches a PVC with none |
+| NAS (TrueNAS NFS) | no StorageClass: `type: nfs` for existing media, or a dataset in `~/projects/truenas-terraform/k8s-volumes.tf` + static PV/PVC (`nfs-pv.yaml`). CLAUDE.md "NAS volumes" |
 
 The app-of-apps parent (`kubernetes/argo/apps.yaml`, app `apps`) directory-
 recurses `kubernetes/argo/apps/**` and auto-syncs — dropping a new
@@ -169,15 +170,17 @@ pin down the repo-side choices:
    always **Longhorn** (`storageClass: longhorn`, `ReadWriteOnce`) — reach for
    anything else only with a specific reason (see the storage-class table in
    `AGENTS.md`: `longhorn-single-replica` for throwaway data, `openebs-hostpath`
-   for hot local scratch, a NAS volume for bulk media: a static NFS PV with its
-   dataset in truenas-terraform, CLAUDE.md "NAS volumes"; no `dataSourceRef`).
+   for hot local scratch, the NAS for bulk media: existing media shares as
+   `type: nfs`, or a new NAS volume = a dataset in truenas-terraform plus a
+   static PV/PVC in `nfs-pv.yaml` and `existingClaim`, no `dataSourceRef`.
+   Follow CLAUDE.md "NAS volumes": there is no NAS StorageClass).
    **Size small — smaller than you think.** Expanding a Longhorn PVC later is
    trivial; shrinking is not. Plenty of apps here live happily on 128Mi. Size by
    what's actually stored:
    - config / SQLite / small state → `128Mi`–`1Gi`
    - app data that grows slowly (docs, uploads) → a few Gi
-   - media / recordings / backups → tens of Gi+, and consider NFS instead of
-     Longhorn for genuinely large bulk data.
+   - media / recordings / backups → tens of Gi+, and consider a NAS volume
+     instead of Longhorn for genuinely large bulk data (CLAUDE.md "NAS volumes").
    When unsure, pick the smaller number.
    **Every chart-managed PVC gets `suffix: <key>`** (see Gotchas).
 5b. **Backups (Kopiur) — the default, not an option.** Every PVC that holds
@@ -189,7 +192,9 @@ pin down the repo-side choices:
    Use tier `standard` (daily). `critical` (every 6 h) is only for core services
    (see CLAUDE.md "Backups"); ask the user before you pick it.
    Skip a PVC only for the special cases in CLAUDE.md (cache, scratch, CNPG,
-   metrics and logs, valkey, bulk NAS media). Then add a comment in the Argo app that says why, and add the
+   metrics and logs, valkey, bulk NAS media). A NAS volume worth restoring gets
+   `copyMethod: Direct` and `restore.enabled: false` instead of a `dataSourceRef`.
+   For a skip, add a comment in the Argo app that says why, and add the
    PVC to the skip list in `kubernetes/apps/kopiur-system/kopiur/backup-coverage-rule.yaml`;
    otherwise alert `PVCNotBackedUp` fires after 24 h.
 6. **Secrets.** 0a's secret env → ksops (Phase 2); non-secret env → `env:`.
@@ -504,7 +509,8 @@ For redis, don't deploy one — point the app at
   (`tag: X.Y.Z@sha256:...`) — bare `latest`/moving tags break Renovate + rollbacks.
 - **Right-size PVCs DOWN.** Longhorn by default; start small (128Mi is common),
   grow later. Expanding is easy, shrinking isn't — never over-provision "to be
-  safe". Size by content: config = tiny, media/recordings = big (or NFS).
+  safe". Size by content: config = tiny, media/recordings = big (or a NAS
+  volume, CLAUDE.md "NAS volumes").
 - **Pin every chart-managed PVC name with `suffix: <key>`.** Without it,
   app-template names a lone PVC `<release>` and switches to `<release>-<key>`
   once there are two or more. A later PVC add or remove then renames it, and
