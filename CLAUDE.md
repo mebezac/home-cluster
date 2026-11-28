@@ -309,5 +309,7 @@ Three Gateways, all in `network`, GatewayClass `envoy` (Envoy Gateway, Argo app 
 - When making secrets, don't use Opaque, always just do stringData and don't set a type
 - when possible run containers as user 3000
 - I use a central PG database (CNPG `postgres-17-cluster`) where possible. CNPG creates each app's role and database (`managed.roles` + a `Database` CR in `kubernetes/apps/database/postgres-17-cluster/`); do NOT add a postgres-init init container or put the superuser password in an app namespace. See @kubernetes/apps/lubelog/lubelog/ and the add-argo-app skill Phase 3
-- I use a central valkey deployment as my redis equivalent
+- I use a central valkey deployment as my redis equivalent. Each app gets its own DB index and its own
+  ACL user limited to that index (`user` lines in `kubernetes/apps/valkey/valkey/valkey-conf.sops.yaml`);
+  there is no shared password. See the add-argo-app skill Phase 3
 - ALWAYS pin container images to a concrete version-number tag plus sha256 digest (e.g. `tag: 3.1.2@sha256:...`). NEVER use `latest` — it breaks Renovate version tracking and makes rollbacks ambiguous. Only fall back to `latest@sha256:...` when the image publishes no versioned tags at all.

@@ -138,7 +138,7 @@ Phase 0b.
 | Authelia | route label `auth: authelia`; needs an `authelia` SecurityPolicy in the route's namespace (exists in `network`) |
 | Central Postgres (CNPG) | host `postgres-17-cluster-rw.database.svc.cluster.local` |
 | Central PG roles + DBs | CNPG-managed: `managed.roles` in `kubernetes/apps/database/postgres-17-cluster/postgres-17-cluster.yaml`, `Database` CRs in its `databases.yaml` (NO postgres-init, NO superuser password in app namespaces) |
-| Central valkey (redis) | `valkey.valkey.svc.cluster.local:6379` |
+| Central valkey (redis) | `valkey.valkey.svc.cluster.local:6379`; one ACL user + DB index per app (Phase 3) |
 | Default run-as user | `3000` |
 | Backups | Kopiur: one `kubernetes/charts/kopiur-backup` source per PVC + `dataSourceRef` to its Restore (CLAUDE.md "Backups"; NAS volumes: `copyMethod: Direct`, no populator). Alert `PVCNotBackedUp` catches a PVC with none |
 | NAS (TrueNAS NFS) | no StorageClass: `type: nfs` for existing media, or a dataset in `~/projects/truenas-terraform/k8s-volumes.tf` + static PV/PVC (`nfs-pv.yaml`). CLAUDE.md "NAS volumes" |
@@ -457,7 +457,11 @@ and clears on its own. Check with
 (`APPLIED true`).
 
 For redis, don't deploy one — point the app at
-`valkey.valkey.svc.cluster.local:6379`.
+`valkey.valkey.svc.cluster.local:6379`, with a free DB index (agent memory `valkey-db-allocation`) and its own ACL user: a `user <app> on
+`>pw ~* &* resetdbs db=<n> +@all -@admin -flushall -swapdb +client|list` line in
+`kubernetes/apps/valkey/valkey/valkey-conf.sops.yaml` (valkey restarts on the change), and the
+app logs in with that username, e.g. `redis://<app>:<pw>@valkey.valkey.svc.cluster.local:6379/<n>`.
+There is no shared password: `default` is castopod's (DB 2 only).
 
 ## Phase 4 — Commit, push, verify
 
