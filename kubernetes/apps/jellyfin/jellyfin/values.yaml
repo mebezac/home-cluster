@@ -9,6 +9,26 @@ defaultPodOptions:
 controllers:
   main:
     replicas: 1
+    annotations:
+      reloader.stakater.com/auto: "true"
+    initContainers:
+      # Copy the git-owned network.xml and encoding.xml into place (kustomization.yaml, audit #78).
+      copy-git-config:
+        image:
+          repository: ghcr.io/mikefarah/yq
+          tag: 4.54.3@sha256:7834187596ad56fd5a81436114e0b0b9dd54c91bb43946d1f7145b2be5f9c3d2
+        command: ["/bin/sh", "-ec"]
+        args:
+          - |
+            mkdir -p /config/config
+            for f in network.xml encoding.xml; do
+              cp /etc/jellyfin-git/$f /config/config/$f.tmp
+              mv /config/config/$f.tmp /config/config/$f
+            done
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: { drop: ["ALL"] }
     containers:
       main:
         image:
@@ -87,6 +107,15 @@ persistence:
         subPath: config
       - path: /cache
         subPath: cache
+
+  git-config:
+    type: configMap
+    name: jellyfin-config
+    advancedMounts:
+      main:
+        copy-git-config:
+          - path: /etc/jellyfin-git
+            readOnly: true
 
   # Scratch space only - emptyDir so the pod isn't pinned to one node by a local PV.
   transcodes:
