@@ -41,6 +41,8 @@ prometheusRule:
         severity: warning
 auth:
   enabled: true
+  # valkey ACL user exporter: read-only INFO/PING/SLOWLOG on all DBs (audit #77).
+  redisUser: exporter
   secret:
     name: "prometheus-redis-exporter-secret"
     key: "password"
