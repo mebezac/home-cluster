@@ -1,0 +1,21 @@
+# Git-owned keys of /usr/src/app/store/settings.json (audit 2026-11-26 #79). The init container
+# sync-git-settings deep-merges this file into settings.json before every start; the UI keeps
+# every other key. A change made in the UI to a key listed here is lost at the next restart.
+# The S0/S2/LR network keys come from env (zwave-js-ui-secret), not from this file.
+backup:
+  storeBackup: true       # store (settings, node names) backup
+  storeCron: "15 3 * * *"
+  storeKeep: 14
+  nvmBackup: true         # controller NVM backup
+  nvmBackupOnEvent: true  # also before a firmware update or a restore
+  nvmCron: "30 3 * * 0"
+  nvmKeep: 8
+gateway:
+  authEnabled: false      # Authelia guards the route (values.yaml)
+mqtt:
+  disabled: true          # HA uses the Z-Wave JS server on :3000, not MQTT
+zwave:
+  port: /dev/ttyACM0      # the stick from generic-device-plugin (devic.es/zwave)
+  serverEnabled: true
+  serverPort: 3000        # the Service's websocket port; HA connects here
+  enableStatistics: false

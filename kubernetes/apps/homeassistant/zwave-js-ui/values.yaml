@@ -4,6 +4,31 @@ controllers:
     type: statefulset
     annotations:
       reloader.stakater.com/auto: "true"
+    initContainers:
+      # zwave-js-ui has no env for backup.* and rewrites settings.json from the UI, so merge
+      # the git-owned keys (settings.yaml) into the file before each start (audit #79). On a
+      # first install there is no file yet: the app writes its defaults, and the next start
+      # merges.
+      sync-git-settings:
+        image:
+          repository: ghcr.io/mikefarah/yq
+          tag: 4.54.3@sha256:7834187596ad56fd5a81436114e0b0b9dd54c91bb43946d1f7145b2be5f9c3d2
+        command: ["/bin/sh", "-ec"]
+        args:
+          - |
+            f=/usr/src/app/store/settings.json
+            if [ -f "$f" ]; then
+              yq -p json -o json --indent 2 '. *= load("/etc/zwave-js-ui/settings.yaml")' "$f" > "$f.tmp"
+              chmod 644 "$f.tmp"
+              mv "$f.tmp" "$f"
+            fi
+        securityContext:
+          # settings.json is root-owned, like the app.
+          runAsUser: 0
+          runAsGroup: 0
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: { drop: ["ALL"] }
     containers:
       main:
         image:
@@ -104,3 +129,12 @@ persistence:
       name: zwave-js-ui-config
     globalMounts:
       - path: /usr/src/app/store
+  settings:
+    type: configMap
+    name: zwave-js-ui-settings
+    advancedMounts:
+      main:
+        sync-git-settings:
+          - path: /etc/zwave-js-ui/settings.yaml
+            subPath: settings.yaml
+            readOnly: true

@@ -3,3 +3,9 @@ kind: Kustomization
 namespace: homeassistant
 generators:
   - secret-generator.yaml
+configMapGenerator:
+  - name: zwave-js-ui-settings
+    files:
+      - settings.yaml=./settings.yaml
+    options:
+      disableNameSuffixHash: true
