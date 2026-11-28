@@ -1,4 +1,16 @@
 ---
+# Settings that live only in the HA UI and its .storage on the PVC (audit 2026-11-26 #85). Git cannot
+# own them: HA 2026.8 moved `http:` to the UI and ignores the YAML block after the migration, and
+# config-entry hosts are UI-only. Recorded here (28 Nov 2026) so a rebuild can set them again.
+# The Kopiur backup of homeassistant-config holds the real values, secrets included.
+#   Settings > System > Network > HTTP (.storage/http): use_x_forwarded_for true, trusted_proxies
+#     10.69.0.0/16 (pod CIDR: Envoy reaches HA from a pod IP), ip_ban_enabled true,
+#     login_attempts_threshold 5, cors_allowed_origins https://cast.home-assistant.io,
+#     use_x_frame_options true, server_port 8123.
+#   midea_ac_lan "Zac's Office": 10.25.30.237. midea_ac_lan "AC Main Bedroom": 10.25.30.234.
+#     (Each entry also holds a device token and key from the Midea cloud.)
+#   bambu_lab (serial 03919C431201627): host 10.25.40.60, local MQTT (LAN mode); access code
+#     on the printer screen.
 controllers:
   main:
     annotations:
