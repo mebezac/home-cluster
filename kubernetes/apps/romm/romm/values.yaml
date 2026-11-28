@@ -59,6 +59,7 @@ controllers:
           REDIS_DB: "6"
           REDIS_HOST: valkey.valkey.svc.cluster.local
           REDIS_PORT: "6379"
+          REDIS_USERNAME: romm  # valkey ACL user, DB 6 only (audit #77)
           RESCAN_ON_FILESYSTEM_CHANGE_DELAY: "5"
           ROMM_DB_DRIVER: postgresql
           SCHEDULED_RESCAN_CRON: "0 3 * * *"
