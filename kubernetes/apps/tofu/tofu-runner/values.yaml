@@ -12,7 +12,10 @@
 # The IAM key (equal to root on SILO) is never here: iam/ is applied from the laptop.
 #
 # Registration (offline shared secret, like forgejo-runner). token + uuid are in
-# tofu-runner-secret.sops.yaml. After the silo-tofu repo exists on Forgejo:
+# tofu-runner-secret.sops.yaml. The forgejo pod's provision container registers it
+# (scope laboratory-casa/silo-tofu) at every start from a copy of `token` in
+# forgejo/forgejo/forgejo-provision-secret.sops.yaml (TOFU_RUNNER_TOKEN): a new token
+# goes in both files (audit #82). By hand, the same command:
 #   sops decrypt --extract '["stringData"]["token"]' tofu-runner-secret.sops.yaml \
 #   | kubectl -n forgejo exec -i <forgejo-pod> -c app -- \
 #       forgejo forgejo-cli actions register \

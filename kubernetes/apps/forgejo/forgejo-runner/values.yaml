@@ -14,7 +14,9 @@ forgejo:
   # token. To (re)provision:
   #   SECRET=$(openssl rand -hex 20)                       # 40-hex shared secret -> `token`
   #   UUID from: forgejo-runner create-runner-file --secret $SECRET  (reads .runner)
-  #   register on Forgejo (idempotent), secret via stdin:
+  #   register on Forgejo (idempotent). The forgejo pod's provision container does this at
+  #   every start from a copy of `token` in forgejo/forgejo-provision-secret.sops.yaml
+  #   (RUNNER_TOKEN): a new token goes in both files (audit #82). By hand, secret via stdin:
   #     kubectl -n forgejo exec -i <forgejo-pod> -c app -- \
   #       forgejo forgejo-cli actions register \
   #       --name forgejo-runner-k8s --labels "ubuntu-latest,default" --secret-stdin=stdin

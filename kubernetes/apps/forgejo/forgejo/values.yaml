@@ -27,7 +27,7 @@ controllers:
           capabilities: { drop: ["ALL"] }
     containers:
       app:
-        image:
+        image: &forgejoImage
           repository: codeberg.org/forgejo/forgejo
           # changelog: codeberg raw branch forgejo/release-notes-published/<version>.md + forgejo.org blog for breaking changes (PR body is a stub)
           tag: 17.0.2-rootless@sha256:39362ab93a94c0c9b8b330d2a877ddbb3f02fa8c0cba1b8d686d437b39f36a04
@@ -65,7 +65,7 @@ controllers:
           FORGEJO__service__DEFAULT_KEEP_EMAIL_PRIVATE: "true"
           FORGEJO__openid__ENABLE_OPENID_SIGNIN: "false"
           FORGEJO__openid__ENABLE_OPENID_SIGNUP: "false"
-          # --- OIDC SSO via Authelia (source itself added post-boot via `forgejo admin auth add-oauth`) ---
+          # --- OIDC SSO via Authelia (the auth source itself: the provision container below) ---
           FORGEJO__oauth2_client__ENABLE_AUTO_REGISTRATION: "true"
           FORGEJO__oauth2_client__ACCOUNT_LINKING: auto
           FORGEJO__oauth2_client__USERNAME: nickname
@@ -148,6 +148,52 @@ controllers:
         resources:
           requests: { cpu: 50m, memory: 384Mi }
           limits: { memory: 1536Mi }
+      # Settings Forgejo keeps only in its database, set from git at every pod start (audit
+      # 2026-11-26 #82): the Authelia OIDC auth source and the two offline-registered runners.
+      # Same image and PVC as app, so the CLI reads app's app.ini. It waits for app's
+      # /api/healthz (migrations done), runs each command until it succeeds, then idles.
+      # Secrets: forgejo-provision-secret (the OIDC client secret; copies of the runner
+      # secrets in forgejo-runner-secret and tofu/tofu-runner-secret: change them together).
+      provision:
+        image: *forgejoImage
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities: { drop: ["ALL"] }
+        command: ["/bin/sh", "-c"]
+        args:
+          - |
+            trap 'exit 0' TERM INT
+            s=/run/forgejo-provision
+            provision() {
+              id=$(forgejo admin auth list --vertical-bars | awk -F'|' '$2 ~ /^authelia/ {gsub(/[ \t]/, "", $1); print $1}')
+              set -- --name authelia --provider openidConnect \
+                --key "U36OqB~9r89pSzAKCYr8OUYSTIoGnSo4VuwoMskqH5zB-bLDQOJAJZnkZhdXZZkfF1ktfR8J" \
+                --secret "$(cat $s/OIDC_CLIENT_SECRET)" \
+                --auto-discover-url https://login.laboratory.casa/.well-known/openid-configuration \
+                --scopes "openid email profile groups" \
+                --group-claim-name groups --admin-group apps_admin
+              if [ -n "$id" ]; then
+                forgejo admin auth update-oauth --id "$id" "$@" || return 1
+              else
+                forgejo admin auth add-oauth "$@" || return 1
+              fi
+              # Global runner (forgejo-runner app). --keep-labels: the daemon declares its own.
+              forgejo forgejo-cli actions register --name runner \
+                --labels ubuntu-latest,default,mise --keep-labels \
+                --secret-file $s/RUNNER_TOKEN || return 1
+              # SILO runner: only laboratory-casa/silo-tofu may use it (audit #1).
+              forgejo forgejo-cli actions register --name tofu-runner \
+                --labels tofu-silo-readonly,tofu-silo-buckets --keep-labels \
+                --scope laboratory-casa/silo-tofu \
+                --secret-file $s/TOFU_RUNNER_TOKEN || return 1
+            }
+            until wget -qO /dev/null http://127.0.0.1:3000/api/healthz; do sleep 5 & wait $!; done
+            until provision; do echo "provision FAILED, retry in 60 s"; sleep 60 & wait $!; done
+            echo "provision done: auth source authelia, runners runner and tofu-runner"
+            while :; do sleep 86400 & wait $!; done
+        resources:
+          requests: { cpu: 5m, memory: 32Mi }
+          limits: { memory: 256Mi }
 
 service:
   app:
@@ -211,3 +257,12 @@ persistence:
     type: emptyDir
     globalMounts:
       - path: /tmp
+  provision:
+    type: secret
+    name: forgejo-provision-secret
+    defaultMode: 0440  # root:fsGroup 3000, read for the app user
+    advancedMounts:
+      forgejo:
+        provision:
+          - path: /run/forgejo-provision
+            readOnly: true
