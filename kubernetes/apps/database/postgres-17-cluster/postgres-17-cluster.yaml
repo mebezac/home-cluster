@@ -153,6 +153,22 @@ spec:
         inherit: true
         passwordSecret:
           name: pg-role-paperless
+      # pgadmin's login (audit 2026-11-26 #81; it used the superuser before). Reads and writes
+      # every table, sees and cancels sessions, but cannot change roles, schemas or owners:
+      # for DDL as an owner or superuser work use `kubectl cnpg psql -n database postgres-17-cluster`.
+      # The same Secret holds the pgpass line pgadmin's servers.json points to.
+      - name: pgadmin
+        ensure: present
+        login: true
+        inherit: true
+        connectionLimit: 10
+        inRoles:
+          - pg_read_all_data
+          - pg_write_all_data
+          - pg_monitor
+          - pg_signal_backend
+        passwordSecret:
+          name: pg-role-pgadmin
       # Grafana's read-only user for the Paperless dashboards (datasource "Paperless").
       # No database of its own: grafana-reader-grants.yaml grants SELECT on the
       # Paperless document-metadata tables only (not auth_user / authtoken_token).

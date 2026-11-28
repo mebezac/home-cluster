@@ -1,8 +1,8 @@
 ---
 # Table grants for the grafana_reader role (managed.roles in postgres-17-cluster.yaml).
 # CNPG manages roles but not GRANTs, so this Argo PostSync hook applies them after every
-# sync of this app. Idempotent. It runs here so the superuser secret never leaves the
-# database namespace.
+# sync of this app. Idempotent. It runs as paperless, the owner of the tables, the schema
+# (pg_database_owner) and the database, so it needs no superuser (audit #81).
 #
 # Scope: SELECT on the Paperless document-metadata tables only, which is what the Grafana
 # "Paperless" datasource needs. Deliberately NOT auth_user (password hashes),
@@ -41,9 +41,9 @@ spec:
             - { name: PGSSLMODE, value: require }
             - { name: PGDATABASE, value: paperless }
             - name: PGUSER
-              valueFrom: { secretKeyRef: { name: cloudnative-pg, key: username } }
+              valueFrom: { secretKeyRef: { name: pg-role-paperless, key: username } }
             - name: PGPASSWORD
-              valueFrom: { secretKeyRef: { name: cloudnative-pg, key: password } }
+              valueFrom: { secretKeyRef: { name: pg-role-paperless, key: password } }
           command:
             - bash
             - -ec
