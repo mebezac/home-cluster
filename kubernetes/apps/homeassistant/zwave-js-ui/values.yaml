@@ -18,13 +18,22 @@ controllers:
               httpGet:
                 path: /health
                 port: &httpPort 8091
-              initialDelaySeconds: 0
               periodSeconds: 10
-              timeoutSeconds: 1
+              timeoutSeconds: 3
               failureThreshold: 3
           readiness: *probes
+          # The driver opens the stick and interviews the network before /health answers:
+          # give it up to 5 min, then liveness takes over (audit #71).
           startup:
-            enabled: false
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /health
+                port: *httpPort
+              periodSeconds: 5
+              timeoutSeconds: 3
+              failureThreshold: 60
         # S0/S2/LR network keys (audit 2026-10-22). They were only in settings.json on
         # the PVC; zwave-js-ui reads KEY_* / KEY_LR_* env over the file, so git now
         # holds them and a lost PVC no longer means re-including every device.
