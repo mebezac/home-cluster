@@ -345,7 +345,7 @@
     {
       description: [
         "csi-driver-smb Group",
-        "Chart-default images pinned with a digest in our values (2026-11-28): the chart and its images must move in one PR, or the chart bump keeps the old image. Scoped by file: democratic-csi uses the same sig-storage sidecars at other versions.",
+        "Chart-default images pinned with a digest in our values (2026-11-28): the chart and its images must move in one PR, or the chart bump keeps the old image. Scoped by file, so sig-storage images in other charts (snapshot-controller) stay out of this group.",
       ],
       groupName: "csi-driver-smb",
       group: {
@@ -355,24 +355,6 @@
       matchPackageNames: [
         "csi-driver-smb",
         "/^registry\\.k8s\\.io/sig-storage//",
-      ],
-    },
-    {
-      description: [
-        "democratic-csi Group",
-        "Chart-default images pinned with a digest in our values (2026-11-28): the chart and its images must move in one PR, or the chart bump keeps the old image. Scoped by file: csi-driver-smb uses the same sig-storage sidecars at other versions.",
-      ],
-      groupName: "democratic-csi",
-      group: {
-        commitMessageTopic: "{{{groupName}}} group",
-      },
-      matchFileNames: ["kubernetes/argo/apps/storage/democratic-csi-nfs.yaml", "kubernetes/argo/apps/storage/democratic-csi-nfs-fast.yaml", "kubernetes/apps/storage/democratic-csi-nfs/values.yaml", "kubernetes/apps/storage/democratic-csi-nfs-fast/values.yaml"],
-      matchPackageNames: [
-        "democratic-csi",
-        "/^registry\\.k8s\\.io/sig-storage//",
-        "docker.io/democraticcsi/csi-grpc-proxy",
-        "docker.io/democraticcsi/democratic-csi",
-        "docker.io/busybox",
       ],
     },
     {
@@ -773,19 +755,6 @@
         "hub: intel\\n(?:[ \\t]*#.*\\n)*[ \\t]*tag: \"?(?<currentValue>[^\"\\s@]+)@(?<currentDigest>sha256:[a-f0-9]{64})\"?",
       ],
       depNameTemplate: "intel/intel-deviceplugin-operator",
-      datasourceTemplate: "docker",
-      versioningTemplate: "docker",
-    },
-    {
-      customType: "regex",
-      description: [
-        "democratic-csi images: the chart takes registry (the full image name) + tag, and helm-values only reads `repository`.",
-        "The value is tag@sha256:digest; currentValue stops at '@' so the digest moves with the tag.",
-      ],
-      managerFilePatterns: ["/(^|/)kubernetes/apps/storage/democratic-csi-[\\w-]+/values\\.yaml$/"],
-      matchStrings: [
-        "registry: (?<depName>\\S+)\\n(?:[ \\t]*#.*\\n)*[ \\t]*tag: \"?(?<currentValue>[^\"\\s@]+)@(?<currentDigest>sha256:[a-f0-9]{64})\"?",
-      ],
       datasourceTemplate: "docker",
       versioningTemplate: "docker",
     },

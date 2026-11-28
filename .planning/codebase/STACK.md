@@ -102,7 +102,6 @@
 
 **Custom:**
 - `https://zac.pizza/helm-charts` - Custom organizational charts
-- `https://zac.pizza/democratic-csi-charts/` - Democratic-CSI variants
 - `https://github.com/mebezac/home-cluster.git` - Local chart values (via `ref:` in ArgoCD sources)
 - `https://github.com/mebezac/home-cluster-private.git` - Private app values
 
