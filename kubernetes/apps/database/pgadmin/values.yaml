@@ -10,6 +10,41 @@ controllers:
   pgadmin:
     annotations:
       reloader.stakater.com/auto: "true"
+    initContainers:
+      # Load servers.json (ConfigMap pgadmin-servers) for the OIDC user before each start (audit
+      # #81). Not PGADMIN_SERVER_JSON_FILE + PGADMIN_REPLACE_SERVERS_ON_STARTUP: the entrypoint
+      # loads those for the internal user (auth_source internal), and the OIDC login is a
+      # different pgadmin user with the same email. The pgpass file goes into that user's
+      # storage directory; servers.json PassFile paths are relative to it. On a first install
+      # (no pgadmin4.db or OIDC user yet) it does nothing: log in once, then restart the pod.
+      load-servers:
+        image:
+          repository: docker.io/dpage/pgadmin4
+          tag: "9.19@sha256:3591b3d02910dcd817dec6fcaa681c278ba6966945283dd0ea0042731c330c83"
+        command: ["/bin/sh", "-ec"]
+        args:
+          - |
+            d=/var/lib/pgadmin/storage/zac_laboratory.casa
+            if [ -f /var/lib/pgadmin/pgadmin4.db ] && [ -d "$d" ]; then
+              umask 077
+              printf '%s\n' "$PGPASS" > "$d/.pgpass"
+              /venv/bin/python3 /pgadmin4/setup.py load-servers /etc/pgadmin/servers.json \
+                --user zac@laboratory.casa --auth-source oauth2 --replace
+            else
+              echo "no pgadmin4.db or user storage yet: servers not loaded"
+            fi
+        env:
+          PGPASS:
+            valueFrom:
+              secretKeyRef:
+                name: pg-role-pgadmin
+                key: pgpass
+        resources:
+          requests:
+            cpu: 10m
+            memory: 128Mi
+          limits:
+            memory: 500Mi
     containers:
       app:
         image:
@@ -76,6 +111,15 @@ persistence:
         app:
           - path: /pgadmin4/config_local.py
             subPath: config_local.py
+  servers:
+    type: configMap
+    name: pgadmin-servers
+    advancedMounts:
+      pgadmin:
+        load-servers:
+          - path: /etc/pgadmin/servers.json
+            subPath: servers.json
+            readOnly: true
   empty:
     type: emptyDir
     sizeLimit: 100Mi
