@@ -57,7 +57,10 @@ spec:
   storage:
     size: 16Gi
     storageClass: longhorn-single-replica
-  enableSuperuserAccess: true
+  # No network login as postgres (audit 2026-11-26 #81): CNPG sets its password to NULL.
+  # pgadmin has its own role and the grafana-reader grants run as the table owner. For
+  # superuser work: `kubectl cnpg psql -n database postgres-17-cluster` (local socket).
+  enableSuperuserAccess: false
   superuserSecret:
     name: cloudnative-pg
   # App roles, owned by CNPG (deep-dive 2026-10-23 WEB-1/DATA-8). They replace the
