@@ -65,7 +65,7 @@ controllers:
             # non-file memory (working_set - active_file), 14d to 2026-10-21: p99 360Mi, max 360Mi.
             memory: 400Mi
           limits:
-            memory: 768M
+            memory: 768Mi
         # Same as upstream charts/trek defaults: startup gives a first boot / long migration 10 min;
         # liveness skips the DB so a DB stall does not restart the pod; readiness asks the DB.
         probes:

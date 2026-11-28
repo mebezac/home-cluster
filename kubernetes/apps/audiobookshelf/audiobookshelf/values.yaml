@@ -25,7 +25,7 @@ controllers:
         env:
           AUDIOBOOKSHELF_UID: 3000
           AUDIOBOOKSHELF_GID: 3000
-          TZ: America/Detroit
+          TZ: America/New_York
 
 service:
   main:

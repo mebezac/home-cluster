@@ -13,7 +13,8 @@ spec:
       path: kubernetes/apps/cert-manager/cert-manager
       targetRevision: main
       ref: repo
-    - repoURL: https://charts.jetstack.io
+    # OCI is upstream's source of truth (the HTTP repo charts.jetstack.io lags by hours, audit #74).
+    - repoURL: quay.io/jetstack/charts
       chart: cert-manager
       # changelog: GH releases cert-manager/cert-manager (PR body is a compare link only)
       targetRevision: v1.21.3

@@ -42,7 +42,7 @@ service:
   main:
     controller: main
     annotations:
-      io.cilium/lb-ipam-ips: 10.25.30.57
+      lbipam.cilium.io/ips: 10.25.30.57
     type: LoadBalancer
     externalTrafficPolicy: Cluster
     ports:

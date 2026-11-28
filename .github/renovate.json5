@@ -204,6 +204,7 @@
       },
       matchPackageNames: [
         "cert-manager",
+        "quay.io/jetstack/charts/cert-manager",
         "/^quay\\.io/jetstack/cert-manager-/",
       ],
     },
