@@ -1,0 +1,37 @@
+---
+# NAS volume jellyfin/pinchflat-media: dataset data/k8s/pv/jellyfin/pinchflat-media and its NFS share live in truenas-terraform
+# (k8s-volumes.tf). Static PV, reclaim Retain: nothing in the cluster can delete the data.
+# Restore in place with Kopiur (task kopiur:restore-path); there is no dataSourceRef.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: jellyfin-pinchflat-media
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  capacity:
+    storage: 1Ti  # the dataset refquota
+  accessModes: ["ReadWriteMany"]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  mountOptions: ["noatime", "nfsvers=4.2"]
+  nfs:
+    server: 10.25.30.36
+    path: /mnt/data/k8s/pv/jellyfin/pinchflat-media
+  claimRef:
+    namespace: jellyfin
+    name: pinchflat-media
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pinchflat-media
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  accessModes: ["ReadWriteMany"]
+  storageClassName: ""
+  volumeName: jellyfin-pinchflat-media
+  resources:
+    requests:
+      storage: 1Ti

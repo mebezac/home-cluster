@@ -120,12 +120,9 @@ persistence:
         main:
           - path: /config
   media:
-    enabled: true
-    type: persistentVolumeClaim
-    storageClass: freenas-api-nfs
-    accessMode: ReadWriteMany
-    suffix: media
-    size: 1Ti
+    # Downloaded media on the NAS (jellyfin mounts it too). Static NFS PV + PVC in
+    # nfs-pv.yaml; the dataset is in truenas-terraform (k8s-volumes.tf).
+    existingClaim: pinchflat-media
     advancedMounts:
       main:
         main:
