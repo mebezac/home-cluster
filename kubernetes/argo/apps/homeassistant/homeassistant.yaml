@@ -44,5 +44,21 @@ spec:
       allowEmpty: true
       prune: true
       selfHeal: true
+    # The homeassistant namespace's metadata (audit 2026-11-26 #124; it was in the zwave-js-ui
+    # app, so removing zwave-js-ui would have dropped it). Every app in the namespace applies
+    # the namespace with the same field manager, so only this app may set it.
+    managedNamespaceMetadata:
+      labels:
+        # privileged: the Kopiur mover of zwave-js-ui-config runs as root with privileged.
+        pod-security.kubernetes.io/enforce: privileged
+        pod-security.kubernetes.io/enforce-version: latest
+        pod-security.kubernetes.io/audit: privileged
+        pod-security.kubernetes.io/audit-version: latest
+        pod-security.kubernetes.io/warn: privileged
+        pod-security.kubernetes.io/warn-version: latest
+      annotations:
+        # Kopiur may run root movers here: zwave-js-ui-config is root-owned
+        # (kubernetes/charts/kopiur-backup mover.privileged).
+        kopiur.home-operations.com/privileged-movers: "true"
     syncOptions:
       - CreateNamespace=true
