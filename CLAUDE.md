@@ -25,7 +25,7 @@ kubernetes/argo/apps/<namespace>/<app-name>.yaml
 ## Creating New Applications
 
 ### 0. Documentation Research
-When translating an application to ArgoCD, use the `context7` MCP server to fetch current documentation:
+When translating an application to ArgoCD, use the claude.ai Context7 connector (`mcp__claude_ai_Context7__resolve-library-id`, `mcp__claude_ai_Context7__query-docs`) to fetch current documentation (the local `context7` MCP server is gone):
 - Always retrieve ArgoCD documentation for application structure and best practices
 - Use BJW-S Labs Helm Charts documentation when using the `app-template` chart
 - This ensures up-to-date configuration patterns and syntax
@@ -235,6 +235,13 @@ spec:
       - CreateNamespace=true
 ```
 
+**PodSecurity labels:** the cluster default is enforce `baseline`, warn and audit `restricted`.
+If the app's pods do not pass `restricted` (test with
+`kubectl label --dry-run=server --overwrite ns <ns> pod-security.kubernetes.io/enforce=restricted`),
+give ONE app per namespace a `managedNamespaceMetadata` block at the real level (copy
+`kubernetes/argo/apps/trek/trek.yaml`), or every Argo diff logs a PodSecurity warning. All apps
+apply the namespace with the same field manager, so never set it in two apps of one namespace.
+
 **Multi-Component Application (like Immich):**
 ```yaml
 spec:
@@ -266,15 +273,17 @@ spec:
 ## Common Helm Repositories
 
 - **bjw-s app-template**: `ghcr.io/bjw-s-labs/helm`
-- **Bitnami**: `registry-1.docker.io/bitnamicharts`
-- **Prometheus Community**: `oci://ghcr.io/prometheus-community/charts`
+- **Prometheus Community**: `ghcr.io/prometheus-community/charts`
+- Prefer a chart's OCI registry when upstream publishes one; in an Argo `repoURL` write it with
+  no `oci://` (as above). Do not use Bitnami charts: the free Bitnami catalog ended in Aug 2025.
 
 ## Gateways
 
-Both live in `network`, GatewayClass `envoy` (Envoy Gateway, Argo app `envoy-gateway`, config in `kubernetes/apps/network/envoy-gateway/`):
+Three Gateways, all in `network`, GatewayClass `envoy` (Envoy Gateway, Argo app `envoy-gateway`, config in `kubernetes/apps/network/envoy-gateway/`):
 - **`envoy-internal`** (10.25.30.117): LAN only. k8s-gateway answers internal DNS for every attached route hostname.
 - **`envoy-external`** (10.25.30.122): internet via the cloudflared tunnels. external-dns creates the Cloudflare CNAME automatically; routes need NO annotations.
-- Never attach one route to both Gateways.
+- **`envoy-guest`** (10.25.30.119): friends over the tailnet (`tag:k8s-guest`). Every route on it goes through Authelia (a Gateway-wide SecurityPolicy), HTTPS only. Give a guest hostname its own route; never put a hostname on `envoy-internal` and `envoy-guest` both.
+- Never attach one route to two Gateways.
 - **Authelia**: `labels: { auth: authelia }` on the route; a label-selected `authelia` SecurityPolicy in the route's namespace does the check. Exists in `network` (`envoy-gateway/authelia.yaml`) and private `downloads`. A NEW namespace needs its own copy of that SecurityPolicy AND an entry in `kubernetes/apps/security/authelia/referencegrant.yaml`, or auth routes fail closed (500).
 - **Login: OIDC first, always.** If an app supports OIDC (or OAuth2 login), it logs in through Authelia OIDC: a client in `kubernetes/apps/security/authelia/authelia-config.yaml` with a random 72-character `client_id` (`authelia crypto rand --length 72 --charset rfc3986`; never a readable name like `web`, even when the app has defaults: point the app at the random ID), an `authorization_policy` from the lldap groups, and the app's own built-in login or IdP turned off. Use forward auth (`auth: authelia` label) only for apps with no OIDC support. A migration or replacement re-checks this too: never copy an old app's local login just because the old app had it.
 - **lldap users and groups** (who can log in through Authelia) are declared in git: change them only in the encrypted `kubernetes/apps/security/lldap/lldap-bootstrap-{users,groups}.sops.yaml` and push. A job deletes anything made in the lldap UI or API within 30 minutes. Rules: AGENTS.md "Authelia Users and Groups (lldap)".

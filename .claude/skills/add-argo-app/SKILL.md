@@ -47,10 +47,12 @@ in order, stopping at the first rung that answers it:
    `values.yaml` and Argo manifest, and copy the shape. Consult `AGENTS.md`.
    This repo is the source of truth — match it over any external "best practice".
 2. **Only if it's genuinely novel here**, research externally:
-   - **context7 MCP** — for the upstream app's / Helm chart's / library's own
-     docs (config keys, required env, ports).
-   - **tavily-search skill** — for the general web (the project's README,
-     docker-hub page, GitHub issues, "how to run X in kubernetes").
+   - **Context7 connector** (`mcp__claude_ai_Context7__resolve-library-id`, then
+     `mcp__claude_ai_Context7__query-docs`) — for the upstream app's / Helm chart's /
+     library's own docs (config keys, required env, ports).
+   - **Tavily connector** (`mcp__claude_ai_Tavily__tavily_search`, Exa as the
+     fallback) — for the general web (the project's README, docker-hub page,
+     GitHub issues, "how to run X in kubernetes").
    - **git-grep MCP** (`mcp__git-grep__searchGitHub`) — to see how *other people*
      run the same image (search their compose files / Helm values / k8s manifests).
 3. **Still lost → ask the user.** Only after the repo and research come up empty.
@@ -97,7 +99,7 @@ style" means:
 Tell each subagent: read the FULL docs (follow links into `docs/`), and return a
 compact structured brief — **outcomes not process, under ~2000 chars**. Cite
 where each fact came from. If a subagent hits an unknown, it climbs the
-escalation ladder (repo → context7/tavily/git-grep) before giving up.
+escalation ladder (repo → Context7/Tavily/git-grep) before giving up.
 
 Then resolve the **image version → sha256 digest** yourself (subagents may not
 have registry access) and merge the three briefs into one derived shape:
@@ -169,8 +171,8 @@ pin down the repo-side choices:
 5. **Persistence.** Turn 0a's volume paths into `persistence` entries. Almost
    always **Longhorn** (`storageClass: longhorn`, `ReadWriteOnce`) — reach for
    anything else only with a specific reason (see the storage-class table in
-   `AGENTS.md`: `longhorn-single-replica` for throwaway data, `openebs-hostpath`
-   for hot local scratch, the NAS for bulk media: existing media shares as
+   `AGENTS.md`: `longhorn-single-replica` for throwaway data, `emptyDir` for scratch
+   the app can lose, the NAS for bulk media: existing media shares as
    `type: nfs`, or a new NAS volume = a dataset in truenas-terraform plus a
    static PV/PVC in `nfs-pv.yaml` and `existingClaim`, no `dataSourceRef`.
    Follow CLAUDE.md "NAS volumes": there is no NAS StorageClass).

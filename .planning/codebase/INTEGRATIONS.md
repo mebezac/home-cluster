@@ -53,7 +53,6 @@
 - Type: Longhorn volumes (persistent block storage)
 - StorageClasses:
   - `longhorn-single-replica` - Database storage
-  - `openebs-hostpath` - Local path provisioning (OpenEBS)
 - NAS (TrueNAS NFS): no StorageClass; static NFS PVs on datasets managed in `truenas-terraform` (`k8s-volumes.tf`), plus inline `type: nfs` mounts of `/mnt/data/10tb` media
 - CSI Drivers:
 

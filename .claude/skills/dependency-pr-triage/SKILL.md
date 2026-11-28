@@ -379,7 +379,7 @@ bump of a single leaf app.
   has breaking items that *don't* touch our config, anything with an open
   grouped alternative.
 - **🛑 Careful** — majors of platform/infra (argocd, cert-manager,
-  cloudnative-pg / database, cilium & network, longhorn/openebs storage,
+  cloudnative-pg / database, cilium & network, longhorn storage,
   victoria-metrics/prometheus observability, talos, sops), anything needing a
   repo change before it's mergeable, anything with a DB/schema migration. See
   `references/repo-map.md` for which components are platform-critical.

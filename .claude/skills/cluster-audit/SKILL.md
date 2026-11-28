@@ -11,13 +11,13 @@ description: >-
   storage, database, observability, security/GitOps, media, home automation, web
   apps, platform/capacity), each reading pod logs, comparing live resource usage
   against requests/limits, and checking config against BOTH this repo's CLAUDE.md
-  rules and current upstream best practice via context7/web/git-grep, and
+  rules and current upstream best practice via Context7/web/git-grep, and
   flagging superseded apps, forks, settings, procedures and infrastructure with
   evidence-backed successors, searching job-level alternatives for every app
   (Tavily, kubesearch peer counts, a survey of popular home-ops repos) (also
   triggers on "what's outdated", "anything better than what we run"). The parent
   runs the cross-cutting sweeps subagents cannot see (image pinning, SOPS
-  hygiene, deprecated APIs), sizes resources from 7 DAYS of VictoriaMetrics
+  hygiene, deprecated APIs), sizes resources from 14 DAYS of VictoriaMetrics
   history rather than a point-in-time snapshot, starts from the previous audit's
   report (listed in audits.md) as a baseline without limiting itself to it, then
   publishes a new ASD-STE100 Simplified Technical English report as an Artifact,
@@ -119,7 +119,7 @@ namespaces explicitly so nothing is audited twice or missed:
 | Media | `jellyfin`, `immich`, `audiobookshelf`, `calibre-nextgen`, `romm`, `music-assistant`, `lychee`, `downloads`, `gluetun-proxy`, `ps5` (private) |
 | Home automation | `homeassistant`, `birdnet-go` |
 | Web apps | `n8n`, `umami`, `jotty`, `lubelog`, `changedetection`, `trek`, `reckage`, `heremag`, `owncloud`, `pcab`, `default` |
-| Platform/capacity | rest of kube-system + **cluster-wide node capacity** (per-node MemAvailable 7d minimum, not just requests) |
+| Platform/capacity | rest of kube-system + **cluster-wide node capacity** (per-node MemAvailable 14d minimum, not just requests) |
 | Successors (shared layer) | no namespace: the infrastructure and procedure layers of §4 — Talos/topf, Cilium, Longhorn, CNPG, Envoy Gateway, ArgoCD, VictoriaMetrics, cert-manager, external-dns, cloudflared, Kopiur, sops/ksops, Renovate, mise, plus `.claude/skills/`, `AGENTS.md` and `CLAUDE.md` procedures |
 | Alternatives ×4–5 | §4 "Alternatives": every app, grouped by job (media and downloads; home automation and IoT; productivity and web apps; network, storage and data; observability, GitOps and node) |
 | Peer survey | §4 "Peer survey": the ~12 most-starred home-ops repos against ours, by job |
@@ -133,7 +133,7 @@ Every brief must include:
 - **logs**: `kubectl logs -n <ns> <pod> --all-containers --since=24h --tail=400 | grep -iE 'error|warn|fail|fatal|panic|deprecat|refused|timeout|denied|unable|cannot|invalid' | sort | uniq -c | sort -rn | head -30`, plus `--previous` for anything restarted
 - **judge each hit** — real problem or expected noise; report only real ones with the exact line and how often it repeats
 - **resources**: compare `resources.txt` against `top-pods.txt`
-- **best practice, both halves**: (a) this repo's CLAUDE.md rules — images pinned `tag@sha256`, never `latest`; `laboratory.casa` + `internal`/`external`; runAs 3000; `stringData` with no `type:`; `ghcr.io/bjw-s-labs/helm`; single-source Argo app must not carry an unconsumed `ref:`; central PG + central valkey. (b) upstream current practice via `mcp__context7__query-docs`, `mcp__git-grep__searchGitHub`, web search
+- **best practice, both halves**: (a) this repo's CLAUDE.md rules — images pinned `tag@sha256`, never `latest`; `laboratory.casa` + `internal`/`external`; runAs 3000; `stringData` with no `type:`; `ghcr.io/bjw-s-labs/helm`; single-source Argo app must not carry an unconsumed `ref:`; central PG + central valkey. (b) upstream current practice via the claude.ai Context7 connector (`mcp__claude_ai_Context7__query-docs`), `mcp__git-grep__searchGitHub`, web search
 - **move to git**: list app settings that live only in the app's UI, database or
   volume (e.g. HA `.storage/*`, Jellyfin `network.xml`, Z-Wave JS UI
   `settings.json`, *arr settings in their SQLite, Grafana dashboards in its
@@ -292,7 +292,7 @@ lack, each with the gain for this household; and structural patterns (a shared
 component, a Renovate pattern, a CI check) that would remove a defect or a
 manual step here, each with a link to a peer file.
 
-## 5. Sizing resources — use 7 days, never a snapshot
+## 5. Sizing resources — use 14 days (the dashboard window), never a snapshot
 
 **This is the single most important technique in this skill.** A point-in-time
 reading will make you shrink something that bursts, and miss things that are
@@ -369,7 +369,7 @@ Keep this section order, and drop a section only when it has nothing in it:
    and when, with the evidence
 3. **Fix now**: numbered work order, `what / why / fix` per item
 4. **Fix soon**: unordered
-5. **Resources**: the 7-day table (p95, peak, request/limit, proposal)
+5. **Resources**: the 14-day table (p95, peak, request/limit, proposal)
 6. Clean-up, then Hygiene (house rules), then **Move to git**: one numbered
    row per setting that lives only in an app's UI/DB/volume, with the way
    git could own it. Every setting the fix loop changes by hand inside an app

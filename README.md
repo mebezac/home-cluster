@@ -68,34 +68,7 @@ There are **4 stages** outlined below for completing this project, make sure you
 
 ### Stage 3: Template Configuration
 
-> [!IMPORTANT]
-> The [config.sample.yaml](./config.sample.yaml) file contains config that are **vital** to the template process.
-
-1. Generate the `config.yaml` from the [config.sample.yaml](./config.sample.yaml) configuration file:
-
-   📍 _If the below command fails `mise` is either not install or configured incorrectly._
-
-    ```sh
-    task init
-    ```
-
-2. Fill out the `config.yaml` configuration file using the comments in that file as a guide.
-
-3. Template out all the configuration files:
-
-    ```sh
-    task configure
-    ```
-
-4. Push your changes to git:
-
-   📍 _**Verify** all the `./kubernetes/**/*.sops.*` files are **encrypted** with SOPS_
-
-    ```sh
-    git add -A
-    git commit -m "chore: initial commit :rocket:"
-    git push
-    ```
+Done. This repo was made from the cluster template, and the template step (`task init`, `task configure`) and its tidy-up are finished: there is no `config.yaml` and no `templates/` directory. Edit the files under `kubernetes/` directly.
 
 ### Stage 4: Bootstrap Talos, Kubernetes, and Argo
 
@@ -195,11 +168,16 @@ task talos:apply-node NODE=? MODE=?
 > [!IMPORTANT]
 > Ensure the `talosVersion` and `kubernetesVersion` in `topf.yaml` are up-to-date with the version you wish to upgrade to.
 
+A Talos version rollout on all nodes runs with [tuppr](https://github.com/home-operations/tuppr) (plans in `kubernetes/apps/system-upgrade/tuppr/`, order wyse-workers → talmacs → control-planes). The full procedure, with the pre-checks, is the `talos-upgrade` skill (`.claude/skills/talos-upgrade/SKILL.md`).
+
 ```sh
-# Upgrade node to a newer Talos version
+# Upgrade one node by hand (a wyse or elitebook node only)
 task talos:upgrade-node NODE=?
-# e.g. task talos:upgrade-node NODE=talmac-01
+# e.g. task talos:upgrade-node NODE=wyse-01
 ```
+
+> [!WARNING]
+> Never use `task talos:upgrade-node` on a talmac (T2 Mac): it needs the Longhorn evacuation and BootFFFF/powercycle steps in the `talos-upgrade` skill.
 
 ```sh
 # Upgrade cluster to a newer Kubernetes version
@@ -250,24 +228,6 @@ Below is a general guide on trying to debug an issue with an resource or applica
     ```
 
 Resolving problems that you have could take some tweaking of your YAML manifests in order to get things working, other times it could be a external factor like permissions on NFS. If you are unable to figure out your problem see the help section below.
-
-## 🧹 Tidy up
-
-Once your cluster is fully configured and you no longer need to run `task configure`, it's a good idea to clean up the repository by removing the [templates](./templates) directory and any files related to the templating process. This will help eliminate unnecessary clutter from the upstream template repository and resolve any "duplicate registry" warnings from Renovate.
-
-1. Tidy up your repository:
-
-    ```sh
-    task template:tidy
-    ```
-
-2. Push your changes to git:
-
-    ```sh
-    git add -A
-    git commit -m "chore: tidy up :broom:"
-    git push
-    ```
 
 ## 👉 Community Support
 

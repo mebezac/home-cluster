@@ -340,14 +340,15 @@ generators:
 
 ingress-nginx is gone. Apps are exposed through Gateway API HTTPRoutes on Envoy Gateway (Argo app `envoy-gateway`, config in `kubernetes/apps/network/envoy-gateway/`). In app-template use the top-level `route:` key. **Never write an `ingress:` block or an Ingress resource.**
 
-Two Gateways, both in namespace `network`, GatewayClass `envoy`:
+Three Gateways, all in namespace `network`, GatewayClass `envoy`:
 
 | Gateway          | IP           | Reach                                                                                                                                                        |
 | ---------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `envoy-internal` | 10.25.30.117 | LAN only. k8s-gateway answers internal DNS for every attached hostname. IP shared with the forgejo SSH LoadBalancer.                                         |
 | `envoy-external` | 10.25.30.122 | Internet, via the cloudflared tunnels. external-dns (gateway-httproute source) creates the Cloudflare CNAME from the Gateway's annotation; routes need NO annotations. |
+| `envoy-guest`    | 10.25.30.119 | Friends over the tailnet (`tag:k8s-guest`, Tailscale operator). Every route goes through Authelia (Gateway-wide SecurityPolicy in `authelia.yaml`), HTTPS only. A guest hostname gets its own route. |
 
-**Never attach one route to both Gateways** (k8s-gateway would answer with both IPs; HTTP/2 connection coalescing then yields 404/421s).
+**Never attach one route to two Gateways** (k8s-gateway would answer with both IPs; HTTP/2 connection coalescing then yields 404/421s).
 
 ### Internal Route (Default)
 
@@ -613,7 +614,7 @@ persistence:
 | ------------------------- | ------------------------------------------------- |
 | `longhorn`                | Default for all persistent data (replicated)      |
 | `longhorn-single-replica` | Less critical data, saves space                   |
-| `openebs-hostpath`        | High-performance local storage (e.g., transcodes) |
+| `emptyDir` (no PVC)       | Scratch the app can lose (e.g., transcodes)       |
 | (none: static NFS PV)     | Bulk data on the NAS: see CLAUDE.md "NAS volumes" |
 
 ---

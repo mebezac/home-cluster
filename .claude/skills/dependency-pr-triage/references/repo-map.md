@@ -56,7 +56,7 @@ cluster, break GitOps reconciliation, or corrupt data.
   that app's Gateway API version must equal the one the Envoy Gateway release
   bundles (`gateway-crds-helm/templates/*gatewayapi-crds.yaml` bundle-version).
   Bump the two together; never merge one alone.
-- **storage / longhorn-system / openebs-system** — persistent volumes. Risky to
+- **storage / longhorn-system** — persistent volumes. Risky to
   bump carelessly; data lives here.
 - **observability** — victoria-metrics-k8s-stack, prometheus-operator-crds.
   CRD-bearing; a CRD major (e.g. prometheus-operator-crds) can break every
