@@ -55,7 +55,6 @@
   - `longhorn-single-replica` - Database storage
   - `openebs-hostpath` - Local path provisioning (OpenEBS)
 - CSI Drivers:
-  - Democratic-CSI - Advanced storage management
 
 ## Caching & Sessions
 

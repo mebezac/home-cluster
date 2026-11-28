@@ -62,6 +62,10 @@ Enumerate everything before deleting anything. Use the argocd + kubernetes MCP.
      `kubectl get pv <name> -o jsonpath='{.spec.persistentVolumeReclaimPolicy}'`.
    - `Delete` → volume auto-reclaims with the PVC. `Retain` → the PV + backing
      Longhorn/NFS volume will LINGER; flag it for manual cleanup.
+   - A NAS volume (static NFS PV, `storageClassName: ""`) is always `Retain`: its
+     dataset and NFS share live in `~/projects/truenas-terraform/k8s-volumes.tf`.
+     Ask the user whether to keep the data; to delete it, remove the entry there
+     (take `prevent_destroy` off on purpose first) after the app is gone.
    - **Kopiur snapshots stay in SILO** after the app goes: the repository keeps
      identity `<pvc>@<namespace>` and its retention never runs again. That is the
      last copy of the data. Tell the user, and ask whether to keep it (the default:

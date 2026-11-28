@@ -139,6 +139,28 @@ snapshot (a first install comes up empty):
   in the Argo app, and add the PVC to the skip list in
   `kubernetes/apps/kopiur-system/kopiur/backup-coverage-rule.yaml`.
 - Alert `PVCNotBackedUp` fires for any PVC that has had no Kopiur backup for 24 h and is not on that list.
+- **NAS volumes are the exception to `dataSourceRef`** (see "NAS volumes" below): a static PV has no
+  populator. Their Kopiur source has `copyMethod: Direct` and `restore.enabled: false`; restore in
+  place with `task kopiur:rollback` (whole volume) or `task kopiur:restore-path`.
+
+### 3c. NAS volumes (TrueNAS NFS)
+
+Bulk data on the NAS (media, photos, downloads) uses a **static NFS PV**, not a StorageClass
+(democratic-csi was removed 2026-11-28). Nothing in the cluster can create or delete a NAS dataset.
+
+1. In `~/projects/truenas-terraform`, `k8s-volumes.tf`: add the volume to `k8s_volumes`
+   (dataset `data/k8s/pv/<namespace>/<pvc>`, `refquota` in bytes) and the namespace to
+   `k8s_parents` if it is new. `bin/tf plan`, `bin/tf apply`, commit. This makes the dataset and
+   an NFS share open only to the node IPs.
+2. In the app directory, `nfs-pv.yaml` with the PV (`<namespace>-<pvc>`, `nfs:` server
+   `10.25.30.36`, path `/mnt/<dataset>`, `mountOptions: ["noatime", "nfsvers=4.2"]`, reclaim
+   `Retain`, `storageClassName: ""`, `claimRef`) and the PVC (`volumeName`, `storageClassName: ""`,
+   no `dataSourceRef`), both annotated `argocd.argoproj.io/sync-options: Prune=false,Delete=false`.
+   List it under `resources:` in the kustomization. Copy `kubernetes/apps/lychee/lychee/nfs-pv.yaml`.
+3. In `values.yaml`, the persistence entry is `existingClaim: <pvc>`.
+
+Removing a NAS volume: the dataset stays (Retain). Delete it on purpose in tofu (take
+`prevent_destroy` off first). Growing one: change `refquota` in tofu; the PV size is a label.
 
 ### 4. ArgoCD Application Definition
 Create application at `kubernetes/argo/apps/<namespace>/<app-name>.yaml`:

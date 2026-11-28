@@ -609,7 +609,7 @@ persistence:
 | `longhorn`                | Default for all persistent data (replicated)      |
 | `longhorn-single-replica` | Less critical data, saves space                   |
 | `openebs-hostpath`        | High-performance local storage (e.g., transcodes) |
-| `freenas-api-nfs`         | NFS-backed storage from TrueNAS                   |
+| (none: static NFS PV)     | Bulk data on the NAS: see CLAUDE.md "NAS volumes" |
 
 ---
 

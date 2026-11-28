@@ -169,7 +169,8 @@ pin down the repo-side choices:
    always **Longhorn** (`storageClass: longhorn`, `ReadWriteOnce`) — reach for
    anything else only with a specific reason (see the storage-class table in
    `AGENTS.md`: `longhorn-single-replica` for throwaway data, `openebs-hostpath`
-   for hot local scratch, NFS for bulk media).
+   for hot local scratch, a NAS volume for bulk media: a static NFS PV with its
+   dataset in truenas-terraform, CLAUDE.md "NAS volumes"; no `dataSourceRef`).
    **Size small — smaller than you think.** Expanding a Longhorn PVC later is
    trivial; shrinking is not. Plenty of apps here live happily on 128Mi. Size by
    what's actually stored:

@@ -25,6 +25,8 @@
 #   leaves extra files in a selected directory; mirror deletes them (scoped to
 #   each selected directory). A path missing from the snapshot fails the restore
 #   before anything is written (kubectl kopiur browse shows the exact names).
+# Static PVs (the NAS volumes): rollback and paths work in place; refill and cutover
+#   refuse them, because a static PV has no populator.
 # refill: stop the app, delete the PVC and its populator Restore, and let Argo
 #   create both again. The new PVC fills from the latest snapshot. Needs
 #   restore.enabled and the PVC's dataSourceRef. snapshot-first takes a snapshot
@@ -200,6 +202,13 @@ inherits_user() {
 }
 
 # Stop the app with a snapshot of its data taken at the right moment.
+# A static PV (the NAS volumes, storageClassName "") has no populator: refill and cutover
+# would only make a new PVC that never fills. rollback and paths restore in place instead.
+refuse_static() {
+  local sc
+  sc=$(kubectl get pvc -n "$ns" "$pvc" -o jsonpath='{.spec.storageClassName}' 2>/dev/null || true)
+  [ -n "$sc" ] || die "$ns/$pvc is a static PV (NAS volume): use rollback (whole volume, in place) or paths, not $1"
+}
 stop_with_snapshot() {
   if inherits_user; then
     log "snapshot of the current data (before the stop: this mover copies the pod's user)"
@@ -338,6 +347,7 @@ EOF
     ;;
 
   refill)
+    refuse_static refill
     kubectl get restore -n "$ns" "$pvc" >/dev/null 2>&1 || die "no populator Restore $ns/$pvc (set restore.enabled)"
     [ "$(kubectl get pvc -n "$ns" "$pvc" -o jsonpath='{.spec.dataSourceRef.name}')" = "$pvc" ] \
       || die "PVC $ns/$pvc has no dataSourceRef to Restore $pvc; Argo would re-create it empty"
@@ -363,6 +373,7 @@ EOF
     ;;
 
   cutover)
+    refuse_static cutover
     kubectl get restore -n "$ns" "$pvc" >/dev/null 2>&1 || die "no populator Restore $ns/$pvc (set restore.enabled and sync)"
     [ -z "$(kubectl get pvc -n "$ns" "$pvc" -o jsonpath='{.spec.dataSourceRef.name}')" ] \
       || die "PVC $ns/$pvc already has a dataSourceRef; use refill"
