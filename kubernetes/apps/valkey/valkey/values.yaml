@@ -10,6 +10,9 @@ defaultPodOptions:
 controllers:
   valkey:
     type: statefulset
+    annotations:
+      # valkey reads valkey.conf (users, ACLs) only at start.
+      secret.reloader.stakater.com/reload: valkey-secret
     pod:
       # valkey loads its AOF in <1s; the old 30s grace just delayed the
       # Longhorn detach, which is what actually dominates a drain (last
