@@ -82,10 +82,11 @@ configMaps:
               del(.port)
               del(.source_type)
               del(.timestamp)
-          # auditd is mostly SELinux permissive AVC noise (+ SYSCALL/PATH/PROCTITLE records per
-          # denial): 70-800 lines/s per node on 2026-11-27 (intel_gpu_top, victoria-logs,
-          # longhorn), about 100M lines a day. Keep a sample of 2/s per node; nothing else is
-          # throttled.
+          # auditd was mostly SELinux permissive AVC noise: 70-800 lines/s per node on
+          # 2026-11-27, about 100M lines a day. SELinux is off since then (6e79108b, selinux=0
+          # in every schematic): 0 AVC lines, and what is left is mostly cilium-agent BPF
+          # load/unload records, 0.07-0.5 lines/s per node (2026-11-29). The 2/s per node cap
+          # stays as a guard; nothing else is throttled.
           talos_throttled:
             type: throttle
             inputs: [talos]
