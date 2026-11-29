@@ -1,0 +1,10 @@
+# Project MCP servers for Codex (the same as .mcp.json for Claude Code). The bearer token
+# comes from VICTORIA_MCP_TOKEN, which .mise.human.toml loads from mcp-secrets.sops.json:
+# start codex from a mise human shell in this repo.
+[mcp_servers.victoriametrics]
+url = "https://vm-mcp.laboratory.casa/mcp"
+bearer_token_env_var = "VICTORIA_MCP_TOKEN"
+
+[mcp_servers.victorialogs]
+url = "https://vl-mcp.laboratory.casa/mcp"
+bearer_token_env_var = "VICTORIA_MCP_TOKEN"

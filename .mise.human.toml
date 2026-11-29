@@ -17,6 +17,9 @@ TASK_X_MAP_VARIABLES = 0
 # ARGOCD_API_TOKEN for the argocd-mcp server in .mcp.json (token of the ArgoCD
 # account "mcp"), and VICTORIA_MCP_TOKEN, the bearer token of the victoriametrics and
 # victorialogs MCP servers (Argo app victoria-mcp; the same value is in its
-# victoria-mcp-secret). Claude Code passes its own environment to MCP servers, so
-# restart it after changing this file. A missing file is skipped.
+# victoria-mcp-secret). Claude Code (.mcp.json) and Codex (.codex/config.toml,
+# bearer_token_env_var) read it from their own environment, so restart them after
+# changing this file. agy cannot expand variables in its global
+# ~/.gemini/config/mcp_config.json, so that file holds its own copy of the token:
+# update it too when you rotate the token. A missing file is skipped.
 _.file = { path = "{{config_root}}/mcp-secrets.sops.json", redact = true }
