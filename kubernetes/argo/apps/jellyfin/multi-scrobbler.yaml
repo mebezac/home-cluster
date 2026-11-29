@@ -1,0 +1,45 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: multi-scrobbler
+  namespace: argo-system
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  project: kubernetes
+  sources:
+    - repoURL: https://github.com/mebezac/home-cluster.git
+      path: kubernetes/apps/jellyfin/multi-scrobbler
+      targetRevision: main
+      ref: multi-scrobbler-repo
+    - repoURL: ghcr.io/bjw-s-labs/helm
+      chart: app-template
+      targetRevision: 5.3.0
+      helm:
+        releaseName: multi-scrobbler
+        valueFiles:
+          - $multi-scrobbler-repo/kubernetes/apps/jellyfin/multi-scrobbler/values.yaml
+    # Kopiur backups of multi-scrobbler-config (kubernetes/charts/kopiur-backup): the scrobble
+    # history (ms.db) and the auth cache. Standard tier: a hobby app.
+    - repoURL: https://github.com/mebezac/home-cluster.git
+      path: kubernetes/charts/kopiur-backup
+      targetRevision: main
+      helm:
+        releaseName: multi-scrobbler-config-backup
+        valuesObject:
+          pvc: multi-scrobbler-config
+          tier: standard
+          mover:
+            runAsUser: 3000
+          restore:
+            enabled: true
+  destination:
+    name: in-cluster
+    namespace: jellyfin
+  syncPolicy:
+    automated:
+      allowEmpty: true
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

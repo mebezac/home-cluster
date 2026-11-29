@@ -1,0 +1,21 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+generators:
+  - secret-generator.yaml
+generatorOptions:
+  disableNameSuffixHash: true
+configMapGenerator:
+  # config.json, mounted read-only at CONFIG_DIR (values.yaml). Reloader restarts the pod on a change.
+  - name: multi-scrobbler-settings
+    files:
+      - config/config.json
+  # Upstream dashboard (docsite/public/multiscrobbler-dashboard.json at 0.21.3). The Grafana
+  # sidecar loads grafana_dashboard ConfigMaps from every namespace.
+  - name: dashboard-multi-scrobbler
+    files:
+      - dashboards/multi-scrobbler.json
+    options:
+      labels:
+        grafana_dashboard: "1"
+      annotations:
+        grafana_folder: Homelab

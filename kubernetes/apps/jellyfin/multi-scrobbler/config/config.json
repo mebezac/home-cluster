@@ -1,0 +1,52 @@
+// Multi-Scrobbler AIO config (JSON5: comments are allowed). Mounted read-only at CONFIG_DIR.
+// "[[NAME]]" is filled from the env at startup: the values come from multi-scrobbler-secret.
+// The secret keys use an MSCFG_ prefix on purpose, so that MS's own ENV-config mode (LZ_TOKEN,
+// JELLYFIN_APIKEY, ...) does not see them and make a second copy of each component.
+{
+  "logging": {
+    // stdout only (VictoriaLogs collects it); keep log files off the backed-up PVC.
+    "file": false
+  },
+  "sources": [
+    {
+      // Polls the Jellyfin sessions API and its websocket; no Jellyfin plugin needed.
+      // Only "Music" libraries and "Audio" items count (the MS defaults).
+      "type": "jellyfin",
+      "id": "jellyfin",
+      "name": "Jellyfin",
+      "data": {
+        "url": "http://jellyfin.jellyfin.svc.cluster.local:8096",
+        "frontendUrlOverride": "https://jellyfin.laboratory.casa",
+        "user": "[[MSCFG_JELLYFIN_USER]]",
+        "apiKey": "[[MSCFG_JELLYFIN_APIKEY]]",
+        // every Jellyfin user, not only the user of the API key
+        "usersAllow": true
+      },
+      "clients": ["listenbrainz"]
+    },
+    {
+      // Music Assistant: its ListenBrainz scrobble plugin, with "API Base URL" set to
+      // http://multi-scrobbler.jellyfin.svc.cluster.local:9078 and this token. In-cluster
+      // only: the ingest paths (/1/*) are not on the HTTPRoute.
+      "type": "endpointlz",
+      "id": "music-assistant",
+      "name": "Music Assistant",
+      "data": {
+        "token": "[[MSCFG_MA_TOKEN]]"
+      },
+      "clients": ["listenbrainz"]
+    }
+  ],
+  "clients": [
+    {
+      "type": "listenbrainz",
+      "id": "listenbrainz",
+      "name": "ListenBrainz",
+      "data": {
+        "url": "https://api.listenbrainz.org",
+        "username": "[[MSCFG_LISTENBRAINZ_USER]]",
+        "token": "[[MSCFG_LISTENBRAINZ_TOKEN]]"
+      }
+    }
+  ]
+}
