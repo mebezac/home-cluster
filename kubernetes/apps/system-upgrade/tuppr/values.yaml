@@ -6,7 +6,7 @@ image:
   repository: ghcr.io/home-operations/tuppr
   # changelog: GH releases home-operations/tuppr. Keep = targetRevision of the chart in
   # kubernetes/argo/apps/system-upgrade/tuppr.yaml
-  tag: 0.5.14
+  tag: 0.5.15
   digest: sha256:b0c169806d82b2185a31e78df6f792634d8996a1d261396967f8ba8efd7dd691
 
 # Keep the controller OFF the control planes. tuppr upgrades the node the controller runs on
