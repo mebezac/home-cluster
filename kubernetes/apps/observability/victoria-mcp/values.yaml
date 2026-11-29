@@ -50,10 +50,11 @@ controllers:
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true
           capabilities: { drop: ["ALL"] }
-        resources: &resources
+        resources:
+          # 75Mi after start (2026-11-28): the binary carries the VictoriaMetrics docs.
           requests:
             cpu: 5m
-            memory: 64Mi
+            memory: 96Mi
           limits:
             memory: 256Mi
   victorialogs:
@@ -75,7 +76,13 @@ controllers:
         ports:
           - { name: http, containerPort: 8080 }
         securityContext: *securityContext
-        resources: *resources
+        resources:
+          # 15Mi after start (2026-11-28).
+          requests:
+            cpu: 5m
+            memory: 32Mi
+          limits:
+            memory: 128Mi
 
 service:
   victoriametrics:

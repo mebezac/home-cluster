@@ -323,8 +323,10 @@ so the old lesson still holds (jellyfin's 1.1Gi transcode peak was in an older
 pod).
 
 ```bash
+# With the victoriametrics MCP tools loaded (.mcp.json, Argo app victoria-mcp), run these
+# with its query / query_range tools (no URL encoding). Subagents get the same MCP tools.
 VM=http://vmsingle-victoria-metrics-stack.observability.svc.cluster.local:8428
-# query via: kubectl exec -n observability <vmalert pod> -c vmalert -- wget -qO- --post-data="query=<urlencoded>" $VM/api/v1/query
+# else query via: kubectl exec -n observability <vmalert pod> -c vmalert -- wget -qO- --post-data="query=<urlencoded>" $VM/api/v1/query
 RE='^(.+?)(?:(?:-[a-z0-9]{8,10})?-[a-z0-9]{5})?$'     # always matches, so StatefulSets keep a workload label
 S='metrics_path="/metrics/cadvisor",container!="",container!="POD"'   # /metrics/resource duplicates working_set
 NOFILE = max by (namespace,wl,container) (label_replace(container_memory_working_set_bytes{S} - container_memory_total_active_file_bytes{S}, "wl","$1","pod",RE))
@@ -533,7 +535,8 @@ manual operation (data deleted or restarted); and a finding proved wrong.
   `/metrics/resource`). `max by` is safe. `sum` doubles every value. Filter on
   `metrics_path="/metrics/cadvisor"` when you need a sum.
 - **VictoriaLogs fields** are `kubernetes.pod_name`, `kubernetes.pod_namespace`
-  and `kubernetes.pod_node_name` (not `node_name`). The server pod has no wget;
+  and `kubernetes.pod_node_name` (not `node_name`). Use the `victorialogs` MCP tools
+  when they are loaded (`query` needs `start`). Else: the server pod has no wget;
   query it from the vmalert pod.
 - **oCIS upload sessions**: "expired" includes complete uploads stuck in
   processing, which can be real user files. List with `--json` first. Clean

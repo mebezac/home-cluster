@@ -33,6 +33,14 @@ cluster are noise; the job is separating signal from noise before touching confi
 | vmsingle | `app.kubernetes.io/name=vmsingle` | 8428 | the TSDB — query metrics here |
 | vmalertmanager | `app.kubernetes.io/name=vmalertmanager` | 9093 | routing, silences, inhibition |
 
+**MCP first.** When the `victoriametrics` MCP tools are loaded (`.mcp.json`, Argo app
+`victoria-mcp`, since 2026-11-28), use them: `alerts` lists the firing and pending alerts,
+`rules` shows each rule's expression, and `query` / `query_range` reproduce it with no URL
+encoding. `victorialogs` (`query`, `stats_query`, `hits`) reads the logs. They need
+`VICTORIA_MCP_TOKEN` in Claude Code's environment (`.mise.human.toml`). If they are not
+loaded or return 401, fall back to the kubectl-exec + wget pattern below. Silences and
+alertmanager routing are not in the MCP servers; use the vmalertmanager pod for those.
+
 Ports drift between chart versions — if a query gets `Connection refused`, don't
 guess. Confirm the listening port:
 
