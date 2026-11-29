@@ -22,6 +22,25 @@ dashboards:
   enabled: true
 hubble:
   enabled: true
+  # Flow, drop, TCP, ICMP and DNS metrics from every agent on :9965 (audit 2026-11-26 #114;
+  # before, `cilium status` said "Metrics: Disabled"). Labelled by source and destination
+  # namespace only (what the chart's namespace dashboards filter on): no pod, workload, IP,
+  # port or DNS-name labels, so the series count stays small. DNS metrics only count queries
+  # that pass Cilium's DNS proxy (a policy with DNS rules), so most namespaces show none.
+  # A change here rolls every cilium-agent (rollOutCiliumPods).
+  metrics:
+    enabled:
+      - dns:labelsContext=source_namespace,destination_namespace
+      - drop:labelsContext=source_namespace,destination_namespace
+      - flow:labelsContext=source_namespace,destination_namespace
+      - icmp:labelsContext=source_namespace,destination_namespace
+      - tcp:labelsContext=source_namespace,destination_namespace
+    serviceMonitor:
+      # The VM operator converts it to a VMServiceScrape. Chart default 10s.
+      enabled: true
+      interval: 30s
+    dashboards:
+      enabled: true
   relay:
     enabled: true
   ui:
