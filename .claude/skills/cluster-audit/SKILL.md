@@ -15,7 +15,11 @@ description: >-
   flagging superseded apps, forks, settings, procedures and infrastructure with
   evidence-backed successors, searching job-level alternatives for every app
   (Tavily, kubesearch peer counts, a survey of popular home-ops repos) (also
-  triggers on "what's outdated", "anything better than what we run"). The parent
+  triggers on "what's outdated", "anything better than what we run"), and
+  discovering possible new additions (apps, tools, processes for jobs the cluster
+  does not do yet) from selfh.st, kubesearch, top home-ops repos and the user's
+  Raindrop.io bookmarks (also triggers on "what new could I run", "find me new
+  apps", "surprise me"). The parent
   runs the cross-cutting sweeps subagents cannot see (image pinning, SOPS
   hygiene, deprecated APIs), sizes resources from 14 DAYS of VictoriaMetrics
   history rather than a point-in-time snapshot, starts from the previous audit's
@@ -40,7 +44,8 @@ Sister skills: `debug-alerts` (one firing alert), `dependency-pr-triage`
 
 0. Parent reads the last audit's report as a baseline
 1. Parent takes inventory (cheap, keeps context clean)
-2. Parent fans out ~10 subagents (9 domain slices + 1 successor slice) **in one
+2. Parent fans out the subagents (9 domain slices, 1 successor slice, the
+   alternatives researchers, 1 peer survey, 2 discovery researchers) **in one
    message** so they run in parallel
 3. Parent runs the cross-cutting sweeps subagents structurally cannot do
 4. Parent publishes the report as a NEW Artifact and logs it in `audits.md`
@@ -66,6 +71,10 @@ From it, extract:
 - its Successors table: carry every _watch_ item as "re-check", and every
   _keep_ verdict with its reason, so the next run re-opens it only on a new
   signal (§4).
+- its Possible new additions: every item the user declined (never offer it
+  again, unless the user asks), every _maybe later_ item (offer it again only
+  with a new signal), and every item that was added (it is now part of the
+  cluster). These go into the discovery briefs as "declined before" (§4).
 - its HTML: the new report reuses the same visual system (see §6).
 
 **The baseline is a checklist, not the scope.** Do the full deep-dive anyway.
@@ -90,6 +99,9 @@ kubectl get pods -A -o json > $S/pods.json
 kubectl top pods -A --containers --no-headers > $S/top-pods.txt
 kubectl get pvc -A --no-headers > $S/pvcs.txt
 kubectl get events -A --field-selector type=Warning --sort-by=.lastTimestamp | tail -40
+# what the cluster runs, for the successor and discovery researchers
+kubectl get applications -n argo-system -o custom-columns=NAME:.metadata.name --no-headers | sort > $S/apps.txt
+jq -r '.items[] | .metadata.namespace as $n | .spec.containers[].image | "\($n)\t\(.)"' $S/pods.json | sort -u > $S/images-by-ns.txt
 ```
 
 Derive a `resources.txt` (ns / owner / container / requests / limits) from
@@ -104,8 +116,9 @@ apps have silently stopped reconciling.
 
 ## 2. Fan out (one message, all agents)
 
-Nine domain slices, one successor slice for the shared layer, and the
-alternatives wave of §4 (one researcher per job group plus one peer survey).
+Nine domain slices, one successor slice for the shared layer, the
+alternatives wave of §4 (one researcher per job group plus one peer survey),
+and the two discovery researchers of §4.
 Adjust to what actually exists, but keep them disjoint and name the
 namespaces explicitly so nothing is audited twice or missed:
 
@@ -123,6 +136,8 @@ namespaces explicitly so nothing is audited twice or missed:
 | Successors (shared layer) | no namespace: the infrastructure and procedure layers of §4 — Talos/topf, Cilium, Longhorn, CNPG, Envoy Gateway, ArgoCD, VictoriaMetrics, cert-manager, external-dns, cloudflared, Kopiur, sops/ksops, Renovate, mise, plus `.claude/skills/`, `AGENTS.md` and `CLAUDE.md` procedures |
 | Alternatives ×4–5 | §4 "Alternatives": every app, grouped by job (media and downloads; home automation and IoT; productivity and web apps; network, storage and data; observability, GitOps and node) |
 | Peer survey | §4 "Peer survey": the ~12 most-starred home-ops repos against ours, by job |
+| Discovery A | §4 "Discoveries", source A: selfh.st (directory and weekly issues) and the web |
+| Discovery B | §4 "Discoveries", source B: kubesearch rankings, the top home-ops repos, and the user's Raindrop.io bookmarks |
 
 The namespace list drifts. Diff `kubectl get ns` against this table at inventory
 time and put any new namespace in a slice.
@@ -292,6 +307,62 @@ lack, each with the gain for this household; and structural patterns (a shared
 component, a Renovate pattern, a CI check) that would remove a defect or a
 manual step here, each with a link to a peer file.
 
+### Discoveries — what the cluster could add
+
+The sweeps above judge what the cluster already runs. This one looks outward:
+apps, tools and processes for jobs the cluster does **not** do yet. The user
+asked to be *delighted* by it, so it must find things they likely do not know,
+fitted to this household, and not a list of the ten most famous self-hosted apps.
+A better tool for a job we already do is a successor, not a discovery: it goes
+to the Successors table.
+
+Two researchers run in the first fan-out, each with
+[`discovery-brief.md`](discovery-brief.md) (fill in `<scratchpad>`, name the
+source, and append the baseline's "declined before" list from §0):
+
+- **A: selfh.st and the web.** [`selfhst.py`](selfhst.py) `directory` reads the
+  data behind https://selfh.st/apps (about 1,300 apps with tags, `sso` support,
+  licence, stars, last commit and a trending score); `weekly 8` reads the New
+  Software, Weekly Trending and Project Updates cards of the last 8 Self-Host
+  Weekly issues. Plus a Tavily search or two for what selfh.st missed.
+- **B: peers and the user's bookmarks.** [`popular-images.sh`](popular-images.sh)
+  ranks the images and charts that the ~305 kubesearch repos run most; the top 3
+  home-ops repos show what the leaders run that we do not; and the user's
+  Raindrop.io library (`mcp__claude_ai_Raindrop_io__*`, a claude.ai connector)
+  shows what they saved and never deployed, which is the strongest signal.
+  If a subagent lacks the Raindrop tools, the parent runs
+  `find_collections` and `find_bookmarks` itself and pastes the list.
+
+Each researcher returns 10 to 15 candidates of three kinds (apps for the
+household, tools for the cluster and repo, processes), each with hard data
+(`gh api` stars, last release, 90-day commits and authors, licence), the fit
+with this repo (OIDC built in, central Postgres or valkey, an official
+versioned image), a cost (S, M or L, with memory, PVC, GPU share), where it was
+found, and one line on why the user would be glad of it.
+
+The parent then:
+
+1. **Merges and removes duplicates.** Drop anything that overlaps a job in
+   `apps.txt` (move it to Successors as a candidate) and anything declined
+   before. An item that two sources found ranks higher.
+2. **Checks the picks.** Open the repo of every item that goes into the report
+   with `gh api`: not archived, a release or commit in the last 6 months, the
+   licence as claimed. Subagents misread these as they misread rates (§2).
+3. **Ranks for delight and fit**, not for stars alone: a Raindrop bookmark
+   beats a trending repo, OIDC built in beats a paid SSO tier, a hobby app
+   (no alerts, standard Kopiur tier) is cheap, and memory must fit the node
+   headroom that the Platform slice measured. Keep 15 to 25 items, with at most
+   3 "wildcards" (fun or unusual things, flagged as such).
+4. **Picks 3 to 5 "Start here" items**: the best ratio of delight to cost.
+
+Verdicts: **try** (a good fit, worth adding now), **consider** (a real gain,
+but a cost or a question first), **maybe later** (interesting, but young, costly,
+or waiting on something). The user's answer adds two more: **added** and
+**declined**.
+
+Raindrop bookmarks are personal. Their titles, notes and dates go only into
+the private report, never into `audits.md`, commit messages or other repo files.
+
 ## 5. Sizing resources — use 14 days (the dashboard window), never a snapshot
 
 **This is the single most important technique in this skill.** A point-in-time
@@ -385,9 +456,16 @@ Keep this section order, and drop a section only when it has nothing in it:
    with their reasons, under a closed `<details>` "Checked and kept", with no
    numbers. A _migrate_ row that is urgent also appears in Fix now or Fix soon,
    and that entry links to the row.
-8. **Closed since <baseline date>**: what the last audit flagged that is now fixed
-9. **What is good**: a grid; always present
-10. Footer: method, the repo commits audited, the baseline used
+8. **Possible new additions** (§4 "Discoveries"): first a "Start here" strip of
+   3 to 5 cards, then a `tablewrap cards` table with one numbered row per item:
+   `# / name (link) and kind / what it does for us / found in (source chips:
+   selfh.st, kubesearch n repos, peer repo, Raindrop) / maturity / cost / verdict
+   chip`. Group the rows by theme (home and family, media, productivity, cluster
+   tools, processes), mark wildcards with a chip, and put the "declined before"
+   names under a closed `<details>`, with no numbers.
+9. **Closed since <baseline date>**: what the last audit flagged that is now fixed
+10. **What is good**: a grid; always present
+11. Footer: method, the repo commits audited, the baseline used
 
 Tag carried items with a `from <baseline date>` chip, so the user sees what has
 been open for more than one cycle.
@@ -395,8 +473,9 @@ been open for more than one cycle.
 **Give every actionable item its own number, so the user can say "do #14".**
 - One sequence across the whole report: Fix now first (1–N), then Fix soon,
   then each open Resources row and each leftover resource note, then
-  Clean-up, then Hygiene, then Move to git, then Successors. Not-actionable
-  sections (incident, Closed since, What is good, the kept successors) get no numbers.
+  Clean-up, then Hygiene, then Move to git, then Successors, then Possible new
+  additions. Not-actionable sections (incident, Closed since, What is good, the
+  kept successors, the declined additions) get no numbers.
 - Show the number as a `<span class="id">#14</span>` badge, and put
   `id="i14"` on the element, so `<link>#i14` jumps to it. Fix now draws its
   number with the CSS counter and still gets the `id`.
@@ -422,7 +501,7 @@ other cell shows its column name on its left.
   first two cells of each row. [`label-tables.py`](label-tables.py)
   `<report.html>` does this from the `<th>` texts, and is safe to run again; the 2026-11-26 report's `<style>` has the card CSS
   (`@media (max-width:720px)`, `.tablewrap td::before{content:attr(data-label)}`).
-- Text-heavy tables (Successors) get `class="tablewrap cards"`: cards at every
+- Text-heavy tables (Successors, Possible new additions) get `class="tablewrap cards"`: cards at every
   width, because a 6–7 column text table overflows the 880 px column on desktop too.
 - Lay the cell out as a block with an absolutely placed label, not as a grid: a
   grid makes each link and text run inside a cell its own column.
@@ -486,6 +565,12 @@ manual operation (data deleted or restarted); and a finding proved wrong.
   returns, and publish with `url:` set to that link.
 - When the user names an item by number ("#14"), work that item. In the reply
   and the commit message, mention the number ("fixes audit 2026-10-21 #14").
+- A Possible new additions item that the user picks is a new app: run
+  `add-argo-app` (or `add-private-argo-app` if they want it private), which
+  does its own docs research and asks its own questions. Mark the row
+  **added** with the commits. An item the user turns down gets the
+  **declined** chip and the reason in one line, so the next audit does not
+  offer it again (§0).
 - Done item: add class `done` to the `<li>` (strikethrough plus fade). Keep its
   number. Add a
   `<p class="result">` with the commit hash(es) and the **verified** result in
