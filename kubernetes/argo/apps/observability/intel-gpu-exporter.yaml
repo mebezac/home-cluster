@@ -5,6 +5,10 @@ metadata:
   namespace: argo-system
   annotations:
     argocd.argoproj.io/sync-wave: "0"
+  # Armed before removal (audit 2026-11-26 #135, replaced by drm-exporter): pruning this
+  # Application then deletes its workloads too.
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
 spec:
   project: kubernetes
   sources:

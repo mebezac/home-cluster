@@ -1,0 +1,40 @@
+---
+# Intel GPU engine busy, frequency, power and memory per GPU node, from the kernel DRM
+# interfaces (perf PMU). Replaces clambin/intel-gpu-exporter (audit 2026-11-26 #135):
+# that one ran intel_gpu_top privileged with hostPID; this one needs only /dev/dri, /sys
+# read-only and CAP_PERFMON, as root with a read-only root filesystem.
+# The released chart pins the image by digest (image.digest), so the image moves with
+# the chart version.
+config:
+  # Engine busy is sampled over this window: keep it at or below the 30s scrape.
+  intervalSeconds: 15
+hostAccess:
+  # Device-plugin cluster (intel-gpu in kube-system), no DRA: plain hostPath access.
+  devDri: /dev/dri
+  # devCpu stays empty: Talos ships no msr module, so no iGPU package temperature.
+securityContext:
+  privileged: false
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+    add:
+      # SYS_RAWIO (the chart default) is only for MSR reads, which Talos cannot do.
+      - PERFMON
+resources:
+  requests:
+    cpu: 10m
+    memory: 16Mi
+  limits:
+    memory: 64Mi
+nodeSelector:
+  intel.feature.node.kubernetes.io/gpu: "true"
+monitoring:
+  serviceMonitor:
+    # The VM operator converts it to a VMServiceScrape; the chart adds the node label.
+    enabled: true
+  dashboards:
+    enabled: true
+    annotations:
+      grafana_folder: System
