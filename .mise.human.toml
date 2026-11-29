@@ -15,6 +15,8 @@ TOPFCONFIG = "{{config_root}}/kubernetes/bootstrap/talos/topf.yaml"
 TASK_X_ENV_PRECEDENCE = 1
 TASK_X_MAP_VARIABLES = 0
 # ARGOCD_API_TOKEN for the argocd-mcp server in .mcp.json (token of the ArgoCD
-# account "mcp"). Claude Code passes its own environment to MCP servers, so
+# account "mcp"), and VICTORIA_MCP_TOKEN, the bearer token of the victoriametrics and
+# victorialogs MCP servers (Argo app victoria-mcp; the same value is in its
+# victoria-mcp-secret). Claude Code passes its own environment to MCP servers, so
 # restart it after changing this file. A missing file is skipped.
 _.file = { path = "{{config_root}}/mcp-secrets.sops.json", redact = true }

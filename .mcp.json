@@ -27,6 +27,20 @@
     "kubesearch": {
       "type": "http",
       "url": "https://beta.kubesearch.dev/mcp"
+    },
+    "victoriametrics": {
+      "type": "http",
+      "url": "https://vm-mcp.laboratory.casa/mcp",
+      "headers": {
+        "Authorization": "Bearer ${VICTORIA_MCP_TOKEN:-}"
+      }
+    },
+    "victorialogs": {
+      "type": "http",
+      "url": "https://vl-mcp.laboratory.casa/mcp",
+      "headers": {
+        "Authorization": "Bearer ${VICTORIA_MCP_TOKEN:-}"
+      }
     }
   }
 }

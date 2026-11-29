@@ -1,0 +1,120 @@
+---
+# MCP servers for VictoriaMetrics (vmsingle) and VictoriaLogs, so an agent (Claude Code,
+# .mcp.json) can query metrics and logs with tools, not with kubectl exec + wget
+# (audit 2026-11-26 #111). Both are read-only: they use only the query and status APIs.
+# Streamable HTTP on /mcp. Authelia forward auth cannot serve a CLI client, so each server
+# asks for a bearer token (MCP_AUTH_TOKEN, also in mcp-secrets.sops.json at the repo root as
+# VICTORIA_MCP_TOKEN). /, /health/* and /metrics stay open (upstream design).
+defaultPodOptions:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 3000
+    runAsGroup: 3000
+    seccompProfile: { type: RuntimeDefault }
+
+controllers:
+  victoriametrics:
+    annotations:
+      reloader.stakater.com/auto: "true"
+    containers:
+      app:
+        image:
+          repository: ghcr.io/victoriametrics/mcp-victoriametrics
+          tag: v1.22.0@sha256:d304060eaf2e104e6c90e6b68c71a0cac668b7c6aa9fedaa5b35023eaabbaa99
+        env:
+          VM_INSTANCE_ENTRYPOINT: http://vmsingle-victoria-metrics-stack.observability.svc.cluster.local:8428
+          VM_INSTANCE_TYPE: single
+          MCP_SERVER_MODE: http
+          MCP_LISTEN_ADDR: ":8080"
+          MCP_AUTH_TOKEN:
+            valueFrom:
+              secretKeyRef: { name: victoria-mcp-secret, key: MCP_AUTH_TOKEN }
+        probes: &probes
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet: { path: /health/liveness, port: http }
+              periodSeconds: 30
+              timeoutSeconds: 3
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet: { path: /health/readiness, port: http }
+              periodSeconds: 10
+              timeoutSeconds: 3
+        ports:
+          - { name: http, containerPort: 8080 }
+        securityContext: &securityContext
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: { drop: ["ALL"] }
+        resources: &resources
+          requests:
+            cpu: 5m
+            memory: 64Mi
+          limits:
+            memory: 256Mi
+  victorialogs:
+    annotations:
+      reloader.stakater.com/auto: "true"
+    containers:
+      app:
+        image:
+          repository: ghcr.io/victoriametrics/mcp-victorialogs
+          tag: v1.11.0@sha256:0b3acd058159adc196ace66b2168895d4fbe6cb2ed75bbad49799863ac4dc56e
+        env:
+          VL_INSTANCE_ENTRYPOINT: http://victoria-logs-victoria-logs-single-server.observability.svc.cluster.local:9428
+          MCP_SERVER_MODE: http
+          MCP_LISTEN_ADDR: ":8080"
+          MCP_AUTH_TOKEN:
+            valueFrom:
+              secretKeyRef: { name: victoria-mcp-secret, key: MCP_AUTH_TOKEN }
+        probes: *probes
+        ports:
+          - { name: http, containerPort: 8080 }
+        securityContext: *securityContext
+        resources: *resources
+
+service:
+  victoriametrics:
+    controller: victoriametrics
+    ports:
+      http:
+        port: 8080
+  victorialogs:
+    controller: victorialogs
+    ports:
+      http:
+        port: 8080
+
+route:
+  victoriametrics:
+    hostnames:
+      - vm-mcp.laboratory.casa
+    parentRefs:
+      - name: envoy-internal
+        namespace: network
+        sectionName: https
+    rules:
+      - backendRefs:
+          - identifier: victoriametrics
+            port: http
+  victorialogs:
+    hostnames:
+      - vl-mcp.laboratory.casa
+    parentRefs:
+      - name: envoy-internal
+        namespace: network
+        sectionName: https
+    rules:
+      - backendRefs:
+          - identifier: victorialogs
+            port: http
+
+persistence:
+  tmp:
+    type: emptyDir
+    globalMounts:
+      - path: /tmp
