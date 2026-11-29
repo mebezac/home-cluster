@@ -9,8 +9,10 @@ config:
   # Engine busy is sampled over this window: keep it at or below the 30s scrape.
   intervalSeconds: 15
 hostAccess:
-  # Device-plugin cluster (intel-gpu in kube-system), no DRA: plain hostPath access.
-  devDri: /dev/dri
+  # No hostPath /dev/dri: the device cgroup blocks it for a container that is not
+  # privileged ("no i915 driver support: Operation not permitted"). The GPU comes from
+  # the intel-gpu device plugin instead (gpu.intel.com/i915 below). No DRA driver here.
+  devDri: ""
   # devCpu stays empty: Talos ships no msr module, so no iGPU package temperature.
 securityContext:
   privileged: false
@@ -23,11 +25,15 @@ securityContext:
       # SYS_RAWIO (the chart default) is only for MSR reads, which Talos cannot do.
       - PERFMON
 resources:
+  # One of the 4 GPU shares per node (intel-gpu sharedDevNum); the plugin mounts
+  # /dev/dri/card0 and renderD128 and allows them in the device cgroup.
   requests:
     cpu: 10m
     memory: 16Mi
+    gpu.intel.com/i915: 1
   limits:
     memory: 64Mi
+    gpu.intel.com/i915: 1
 nodeSelector:
   intel.feature.node.kubernetes.io/gpu: "true"
 monitoring:
