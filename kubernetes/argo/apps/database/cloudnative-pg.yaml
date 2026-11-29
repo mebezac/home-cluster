@@ -16,6 +16,17 @@ spec:
     - repoURL: https://cloudnative-pg.github.io/charts
       chart: cloudnative-pg
       # changelog: operator notes = GH releases cloudnative-pg/cloudnative-pg v<chart appVersion> (PR body only has thin chart notes)
+      # Operator 1.31 (checked against 1.31.0-rc1, audit 2026-11-26 #121), for the Renovate PR:
+      # - It revokes CONNECT from PUBLIC on every database a NEW Database CR creates (existing
+      #   databases keep it). The app role owns its database, so apps are fine, but the pgadmin
+      #   role (pg_read_all_data, no ownership) cannot open a database added after the upgrade.
+      #   Grant it in that Database CR with the new .spec.permissions (CONNECT to pgadmin), and
+      #   say so in the add-argo-app skill Phase 3. grafana_reader already has an explicit
+      #   GRANT CONNECT on paperless (grafana-reader-grants.yaml).
+      # - One rolling update of postgres-17-cluster (automountServiceAccountToken false).
+      # - No effect here: smartShutdownTimeout stays 180 (stored in the live spec), no legacy
+      #   minSyncReplicas/maxSyncReplicas, no walStorage, no alert on cnpg_collector_sync_replicas,
+      #   Kubernetes 1.36 is supported (1.35-1.37). Check plugin-barman-cloud support of 1.31.
       targetRevision: 0.29.2
       helm:
         releaseName: cloudnative-pg
