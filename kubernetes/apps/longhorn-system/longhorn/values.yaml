@@ -50,6 +50,13 @@ defaultSettings:
   # that sync on talmac-02 for 15 min, and the kopiur homeassistant-config backup
   # timed out. The default is off only for kernels <= 5.17; the nodes run 6.18.
   freezeFilesystemForSnapshot: '{"v1":"true"}'
+  # Default block-if-contains-last-replica: a drain waited until each single-replica volume
+  # (3 CNPG instances, vmsingle, victoria-logs, alertmanager) had moved by data locality, or
+  # someone set evictionRequested by hand (talos-upgrade). With this policy Longhorn itself
+  # evicts, on cordon, only the replicas that have no healthy copy elsewhere, and the drain
+  # waits for that; 2-replica volumes keep their local replica for a fast reattach. It acts
+  # on any cordon, also one without a drain (audit 2026-11-26 #110).
+  nodeDrainPolicy: block-for-eviction-if-contains-last-replica
 metrics:
   serviceMonitor:
     # The VM operator converts this to a VMServiceScrape for vmagent.

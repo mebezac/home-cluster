@@ -251,11 +251,27 @@ print('degraded/faulted:', bad or '(none)')"
 endpoints), drive its `talosctl` calls through a *different* endpoint with `-e`
 (e.g. upgrade `.46` via `-e 10.25.30.45`), or the command dies mid-reboot.
 
-### 2. Longhorn: analyse redundancy, then evacuate correctly
+### 2. Longhorn: last replicas move by themselves (node drain policy)
 
-Only relevant for Longhorn nodes (wyse-01/02, talmacs). **The critical question:
-does this node hold the LAST healthy replica of any volume?** If yes, a reboot
-takes that volume offline — you must move the replica off first.
+Only relevant for Longhorn nodes (wyse-01/02, talmacs). A volume whose LAST healthy
+replica is on this node goes offline during the reboot, so that replica must move first.
+
+Since 2026-11-28 (audit #110) Longhorn does this itself: `node-drain-policy` is
+`block-for-eviction-if-contains-last-replica` (`defaultSettings.nodeDrainPolicy` in the
+longhorn values). When the node is **cordoned**, Longhorn evicts only the replicas that
+have no healthy copy on another node (the single-replica volumes: 3 CNPG instances,
+vmsingle, victoria-logs, alertmanager), and the instance-manager PDB holds the drain
+until they are rebuilt elsewhere. 2-replica volumes keep their local replica, which
+reattaches after the reboot. So: **do not set `evictionRequested` by hand**, just cordon
+and drain (step 3), and keep `allowScheduling:false` so no new replica lands here:
+
+```bash
+kubectl cordon $H
+kubectl -n longhorn-system patch nodes.longhorn.io $H --type=merge \
+  -p '{"spec":{"allowScheduling":false,"evictionRequested":false}}'
+```
+
+After the drain, this check must print NONE (the scripts run it as `wait_no_last_replica`):
 
 ```bash
 kubectl -n longhorn-system get replicas.longhorn.io -o json | python3 -c "
@@ -273,39 +289,9 @@ for vn,reps in by.items():
 print('volumes whose LAST healthy replica is on',NODE,':', lastonly or 'NONE')"
 ```
 
-- **NONE (all volumes redundant elsewhere)** → `--preserve` is safe. Disable
-  scheduling *without* eviction (keeps the local replicas; they reattach after
-  reboot, much faster than a rebuild):
-  ```bash
-  kubectl cordon $H
-  kubectl -n longhorn-system patch nodes.longhorn.io $H --type=merge \
-    -p '{"spec":{"allowScheduling":false,"evictionRequested":false}}'
-  ```
-- **Some volumes have their last replica here** (typically single-replica
-  volumes: numberOfReplicas=1, or data-locality-pinned) → you MUST evacuate them
-  or they go offline during the reboot. Request full node eviction and wait for
-  **0 replicas** before upgrading:
-  ```bash
-  kubectl cordon $H
-  kubectl -n longhorn-system patch nodes.longhorn.io $H --type=merge \
-    -p '{"spec":{"allowScheduling":false,"evictionRequested":true}}'
-  # wait until 0 replicas remain on the node (Longhorn rebuilds them elsewhere):
-  until [ "$(kubectl -n longhorn-system get replicas.longhorn.io -o json | python3 -c "
-  import sys,json;print(sum(1 for r in json.load(sys.stdin)['items'] if r['spec'].get('nodeID')=='$H'))")" = 0 ]; do sleep 6; done
-  ```
-  **Remember to set `evictionRequested:false` again after the node is back**, or
-  Longhorn keeps refusing to schedule replicas there.
-
-Identify what the single-replica volumes actually are so you know the blast radius:
-```bash
-kubectl get pv -o json | python3 -c "
-import sys,json
-for p in json.load(sys.stdin)['items']:
-    c=p['spec'].get('claimRef',{}); print(p['metadata']['name'][:20],'->',c.get('namespace'),'/',c.get('name'))"
-```
-Common ones on this cluster: observability (victoria-logs/metrics/alertmanager),
-and CNPG postgres instances (single Longhorn replica each — CNPG does its own
-app-level HA across instances).
+If a volume stays listed, the eviction is stuck: read the Longhorn manager log and the
+volume's events (no schedulable disk with room? a replica already on every other node?).
+Never force the drain past it.
 
 ### 3. Drain
 
@@ -315,12 +301,10 @@ kubectl drain $H --ignore-daemonsets --delete-emptydir-data --timeout=15m
 Run it **backgrounded** (drains exceed the 2-min foreground cap). Expected residue:
 - **Static control-plane pods** (`kube-apiserver/controller-manager/scheduler-<node>`)
   never drain — that's fine, they cycle with the node.
-- **Longhorn `instance-manager-…`** may block on its PDB
-  (`node-drain-policy: block-if-contains-last-replica`) while replicas are still
-  running. If you evacuated to 0 replicas in step 2, the PDB clears and drain
-  finishes. If you used `--preserve`, the instance-manager stays blocked until the
-  volumes detach (workloads evicted) — that's OK, the upgrade's own reboot handles
-  it; you can stop waiting on the drain once all *real* workloads are off.
+- **Longhorn `instance-manager-…`** blocks on its PDB
+  (`node-drain-policy: block-for-eviction-if-contains-last-replica`) until Longhorn has
+  rebuilt every last replica of this node elsewhere (step 2). A 16 GiB vmsingle volume
+  takes a few minutes. Then the PDB clears and the drain finishes.
 - **CNPG**: draining the node running the **primary** triggers an automatic clean
   switchover to another instance (a few seconds' write blip). Confirm:
   `kubectl -n database get cluster <name> -o jsonpath='{.status.currentPrimary}'`.
@@ -386,7 +370,7 @@ re-election when you upgrade the leader is expected — TERM bumps by 1.)
 
 ```bash
 kubectl -n longhorn-system patch nodes.longhorn.io $H --type=merge \
-  -p '{"spec":{"allowScheduling":true,"evictionRequested":false}}'   # evictionRequested:false is mandatory if you evicted in step 2
+  -p '{"spec":{"allowScheduling":true,"evictionRequested":false}}'   # evictionRequested:false undoes any manual eviction
 kubectl -n longhorn-system get nodes.longhorn.io $H -o json | python3 -c "
 import sys,json;d=json.load(sys.stdin)
 for n,st in d['status']['diskStatus'].items():
@@ -543,13 +527,13 @@ attribution trailer).
 ## Gotchas learned (quick reference)
 
 - **One node at a time. Always.** Gate on full cluster health between nodes.
-- **Single-replica / last-replica-on-node volumes must be evicted, not just
-  `--preserve`d** — otherwise they go offline during the reboot. Analyse
-  redundancy first (step 2).
-- **Longhorn instance-manager PDB blocks drain** while replicas run; `block-if-
-  contains-last-replica` allows it once volumes are redundant/detached. Evacuating
-  to 0 replicas is the deterministic unblock.
-- **`evictionRequested:true` must be reset to `false`** after the node returns.
+- **Single-replica / last-replica-on-node volumes must move before the reboot.** The
+  node drain policy `block-for-eviction-if-contains-last-replica` (since 2026-11-28) evicts
+  them on cordon and holds the drain until they are rebuilt; check with step 2.
+- **The policy acts on every cordon**, also a cordon with no drain: cordoning a Longhorn
+  node rebuilds its single-replica volumes elsewhere. Do not cordon for a quick look.
+- **If you set `evictionRequested:true` by hand** (old procedure, or a node removal),
+  reset it to `false` after the node returns.
 - **Never `timeout`-wrap `talosctl upgrade`/`reset`.** Background it. A killed
   upgrade LOCKS the node.
 - **Detached volume `robustness=unknown` is normal** (no attached workload) — not
@@ -625,10 +609,11 @@ attribution trailer).
   15-20s); the first boot on the stock factory image then came up in ~85s. The talmac
   config apply was staged and then a power-cycle. Afterwards `volumestatus e-longhorn-usb`
   was ready, the Longhorn disks went Ready in ~30s, and the diskUUID was unchanged.
-- **CNPG instances with a single Longhorn replica don't need evicting.** If the instance
-  on the node is a replica (`currentPrimary` is elsewhere), let it go offline for the
-  reboot; CNPG resyncs it. Keep the other replicas with `evictionRequested:false`. This
-  avoids rebuilding ~27 replicas per talmac, and the degraded volumes resynced in ~3 min.
+- **CNPG instances have a single Longhorn replica.** Before 2026-11-28 we let a CNPG
+  replica instance go offline for the reboot (CNPG resyncs it). The node drain policy now
+  moves its volume on cordon instead: one ~3 GiB rebuild per CNPG volume on the node, and
+  the instance stays up. Keep the 2-replica volumes with `evictionRequested:false`: that
+  avoids rebuilding ~27 replicas per talmac.
 - **Before draining the node that hosts the CNPG *primary*, check where
   `cloudnative-pg-plugin-barman-cloud` and the `cloudnative-pg` operator pods run.** On
   talmac-01 (2026-10-01) the drain evicted the primary *and* the barman plugin together.

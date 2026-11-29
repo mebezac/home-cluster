@@ -108,8 +108,8 @@ for vn,reps in by.items():
     if he==0 and state.get(vn)=='attached': out.append(vn)
 print(' '.join(out))"
 }
-# After the drain: wait until no attached volume needs this node (single-replica volumes follow
-# their pod to its new node by best-effort locality). 30 min bound, one line per pass.
+# After the drain: wait until no attached volume needs this node (the node drain policy evicted
+# the single-replica volumes; this is the check). 30 min bound, one line per pass.
 wait_no_last_replica() {
   local a
   for i in $(seq 1 90); do
@@ -138,7 +138,9 @@ health_gate() {
   abort "health gate not reached in 20 min (last: volumes[$v] nonready=$p cnpg=$c/3)"
 }
 
-# Cordon, Longhorn no-schedule WITHOUT eviction (local replicas re-attach after the reboot), drain.
+# Cordon, Longhorn no-schedule WITHOUT a manual eviction (local replicas re-attach after the
+# reboot), drain. The node drain policy block-for-eviction-if-contains-last-replica evicts the
+# single-replica volumes on cordon and holds the drain until they are rebuilt (SKILL.md step 2).
 # DRAIN_FORCE=1 also deletes bare pods (no controller), e.g. the Guildhall runners in
 # guildhall-workers. Only with the user's OK: nothing re-creates them except Guildhall.
 cordon_drain() {

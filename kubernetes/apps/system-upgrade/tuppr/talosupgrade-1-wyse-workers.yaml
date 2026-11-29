@@ -23,8 +23,9 @@ spec:
   policy:
     rebootMode: default
     # talosctl's own drain (talosctl 1.13+, kubectl-drain library with Force=true: bare pods such
-    # as Guildhall runners are DELETED). 20m covers the Longhorn instance-manager PDB
-    # (block-if-contains-last-replica) while single-replica volumes move with their pods.
+    # as Guildhall runners are DELETED). 20m covers the Longhorn instance-manager PDB while the
+    # node drain policy (block-for-eviction-if-contains-last-replica) rebuilds the node's
+    # single-replica volumes elsewhere.
     drainTimeout: 20m
     timeout: 30m
   # CEL checks, all must pass before EACH node (re-tried every 30 s, backing off to 5 min; a failing

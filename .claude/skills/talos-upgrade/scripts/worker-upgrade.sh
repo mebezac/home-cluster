@@ -9,14 +9,11 @@ source "$(dirname "$0")/lib.sh"
 render_target
 log "target $TARGET image $IMG"
 
-log "== 0. last-replica check"
-# A volume whose only healthy replica is here goes offline during the reboot (lib.sh).
-ATT=$(attached_last_replica)
-[ -z "$ATT" ] || abort "attached volumes whose last healthy replica is here: $ATT (evict first, SKILL.md step 2)"
-log "no attached volume depends on this node alone"
-
 log "== 1. cordon + drain"
 cordon_drain
+# A volume whose only healthy replica is here goes offline during the reboot. The Longhorn
+# node drain policy evicts those replicas on cordon (SKILL.md step 2); confirm it is done.
+wait_no_last_replica
 
 log "== 2. upgrade (talosctl drains nothing here, reboots, waits)"
 UL=$(mktemp)
