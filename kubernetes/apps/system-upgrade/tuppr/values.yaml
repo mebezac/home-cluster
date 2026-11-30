@@ -48,8 +48,9 @@ monitoring:
   prometheusRule:
     enabled: false
 
-# Optional, not enabled in the draft (open question): hold a vmalertmanager silence for the run.
-# silences:
-#   enabled: true
-#   alertmanager:
-#     address: http://vmalertmanager-victoria-metrics-stack.observability.svc:9093
+# Wire VMAlertmanager for upgrade-run silences (tuppr >= 0.5.15 holds silences across batch boundaries).
+# Which alerts get silenced is authored per TalosUpgrade via spec.silences.
+silences:
+  enabled: true
+  alertmanager:
+    address: http://vmalertmanager-victoria-metrics-stack.observability.svc:9093

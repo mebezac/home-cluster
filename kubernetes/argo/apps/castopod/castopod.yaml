@@ -19,20 +19,8 @@ spec:
         releaseName: castopod
         valueFiles:
           - $castopod-repo/kubernetes/apps/castopod/castopod/values.yaml
-    # Kopiur backups of castopod-mariadb (kubernetes/charts/kopiur-backup).
+    # Kopiur backups of castopod-mariadb-lts (kubernetes/charts/kopiur-backup).
     # Media is in the SILO bucket castopod (versioned, replicated to SILO B).
-    - repoURL: https://github.com/mebezac/home-cluster.git
-      path: kubernetes/charts/kopiur-backup
-      targetRevision: main
-      helm:
-        releaseName: castopod-mariadb-backup
-        valuesObject:
-          pvc: castopod-mariadb
-          tier: standard   # castopod is not a critical service (user, 2026-11-27)
-          mover:
-            runAsUser: 3000
-          restore:
-            enabled: true
     - repoURL: https://github.com/mebezac/home-cluster.git
       path: kubernetes/charts/kopiur-backup
       targetRevision: main
@@ -40,7 +28,7 @@ spec:
         releaseName: castopod-mariadb-lts-backup
         valuesObject:
           pvc: castopod-mariadb-lts
-          tier: standard
+          tier: standard   # castopod is not a critical service (user, 2026-11-27)
           mover:
             runAsUser: 3000
           restore:

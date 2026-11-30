@@ -116,68 +116,12 @@ controllers:
           requests: { cpu: 20m, memory: 256Mi }
           limits: { memory: 1536Mi }
 
-  mariadb:
-    # Keep this controller and its original claim for rollback.
-    replicas: 0
-    strategy: Recreate
-    annotations:
-      reloader.stakater.com/auto: "true"
-    containers:
-      app: &mariadb-container
-        image:
-          repository: docker.io/library/mariadb
-          # Keep MariaDB 13 paired with the original data directory.
-          tag: 13.0.2@sha256:54f493ea0d60b621a5bff84e5b20100f8b86b6efa6b79158e04756c5194a5e4d
-        args:
-          - --innodb-buffer-pool-size=128M
-          - --character-set-server=utf8mb4
-          - --collation-server=utf8mb4_unicode_ci
-        env: &mariadb-env
-          TZ: America/New_York
-          MARIADB_DATABASE: castopod
-          MARIADB_USER: castopod
-          # Runs mariadb-upgrade after a version bump.
-          MARIADB_AUTO_UPGRADE: "1"
-        envFrom:
-          - secretRef:
-              name: castopod-secret
-        probes:
-          startup:
-            enabled: true
-            custom: true
-            spec: &mariadb-startup
-              exec: &dbcheck
-                command: ["healthcheck.sh", "--connect", "--innodb_initialized"]
-              periodSeconds: 5
-              failureThreshold: 60
-          liveness:
-            enabled: true
-            custom: true
-            spec: &mariadb-liveness
-              exec: *dbcheck
-              periodSeconds: 30
-              timeoutSeconds: 10
-          readiness:
-            enabled: true
-            custom: true
-            spec: &mariadb-readiness
-              exec: *dbcheck
-              periodSeconds: 10
-              timeoutSeconds: 10
-        securityContext:
-          allowPrivilegeEscalation: false
-          capabilities: { drop: ["ALL"] }
-        resources:
-          requests: { cpu: 10m, memory: 192Mi }
-          limits: { memory: 768Mi }
-
   mariadb-lts:
     strategy: Recreate
     annotations:
       reloader.stakater.com/auto: "true"
     containers:
       app:
-        <<: *mariadb-container
         image: &mariadb-lts-image
           repository: docker.io/library/mariadb
           # changelog: mariadb.com release notes. Stay on the LTS line: supportType in MariaDB/mariadb-docker versions.json (Renovate caps mariadb below 13)
@@ -188,32 +132,48 @@ controllers:
           - --character-set-server=utf8mb4
           - --collation-server=utf8mb4_unicode_ci
         env:
-          <<: *mariadb-env
+          TZ: America/New_York
+          MARIADB_DATABASE: castopod
+          MARIADB_USER: castopod
+          # Runs mariadb-upgrade after a version bump.
+          MARIADB_AUTO_UPGRADE: "1"
           MARIADB_ROOT_HOST: localhost
+        envFrom:
+          - secretRef:
+              name: castopod-secret
         probes:
           startup:
             enabled: true
             custom: true
             spec:
-              <<: *mariadb-startup
               exec: &lts-dbcheck
                 command:
                   - healthcheck.sh
                   - --defaults-extra-file=/var/lib/mysql/data/.my-healthcheck.cnf
                   - --connect
                   - --innodb_initialized
+              periodSeconds: 5
+              failureThreshold: 60
           liveness:
             enabled: true
             custom: true
             spec:
-              <<: *mariadb-liveness
               exec: *lts-dbcheck
+              periodSeconds: 30
+              timeoutSeconds: 10
           readiness:
             enabled: true
             custom: true
             spec:
-              <<: *mariadb-readiness
               exec: *lts-dbcheck
+              periodSeconds: 10
+              timeoutSeconds: 10
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities: { drop: ["ALL"] }
+        resources:
+          requests: { cpu: 10m, memory: 192Mi }
+          limits: { memory: 768Mi }
 
   mariadb-dump:
     type: cronjob
@@ -290,11 +250,6 @@ service:
     ports:
       http:
         port: 8080
-  mariadb:
-    controller: mariadb
-    ports:
-      mysql:
-        port: 3306
   mariadb-lts:
     controller: mariadb-lts
     ports:
@@ -345,24 +300,6 @@ route:
             port: http
 
 persistence:
-  mariadb:
-    type: persistentVolumeClaim
-    suffix: mariadb # pins the name to castopod-mariadb
-    storageClass: longhorn
-    accessMode: ReadWriteOnce
-    size: 1Gi
-    # A new PVC fills from the latest Kopiur snapshot (Restore castopod-mariadb,
-    # kopiur-backup source in the Argo app), or comes up empty on a first install.
-    dataSourceRef:
-      apiGroup: kopiur.home-operations.com
-      kind: Restore
-      name: castopod-mariadb
-    annotations:
-      argocd.argoproj.io/sync-options: Prune=false,Delete=false
-    advancedMounts:
-      mariadb:
-        app:
-          - path: /var/lib/mysql
   mariadb-lts:
     type: persistentVolumeClaim
     suffix: mariadb-lts
