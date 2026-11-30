@@ -15,6 +15,7 @@ spec:
       ref: repo
     - repoURL: codeberg.org/k8s-gateway/charts
       chart: k8s-gateway
+      # changelog: codeberg.org/k8s-gateway/k8s_gateway/releases
       targetRevision: 4.0.1
       helm:
         releaseName: k8s-gateway

@@ -6,6 +6,11 @@ global:
   domain: argo.laboratory.casa
   logging:
     level: warn
+  networkPolicy:
+    # Restrict metrics-port ingress on all Argo CD components to vmagent in observability (argo-cd chart >= 10.20.2).
+    metricsNamespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: observability
 configs:
   params:
     server.insecure: true
@@ -118,7 +123,8 @@ controller:
 dex:
   enabled: false
 redis:
-  # Chart-default image, pinned with a digest; moves with the chart version (Renovate group).
+  # Intentionally outside the Argo Operator Renovate group so Redis security patches land ahead of argo-helm.
+  # changelog: GH releases redis/redis (PR body only links docker-library-redis compare)
   image:
     repository: ecr-public.aws.com/docker/library/redis
     tag: "8.6.8-alpine@sha256:91c71f9ea78fa3fe268ff832a985c48e592244f707993773f8b3e1b244ac1137"

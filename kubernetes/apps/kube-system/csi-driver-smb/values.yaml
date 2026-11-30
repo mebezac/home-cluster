@@ -9,6 +9,13 @@
 # (Talos has no request-key for the dns_resolver upcall).
 windows:
   enabled: false
+controller:
+  # Silence VolumeAttributesClass RBAC errors on csi-driver-smb 1.20.4 (mirrors upstream charts/latest commit 1bddd15).
+  extraArgs:
+    csiProvisioner:
+      - "--feature-gates=VolumeAttributesClass=false"
+    csiResizer:
+      - "--feature-gates=VolumeAttributesClass=false"
 # Chart-default images, pinned with a digest; they move with the chart version
 # (Renovate group). Full repository paths: the chart prepends image.baseRepo
 # only to a repository that starts with "/".
@@ -16,6 +23,7 @@ image:
   smb:
     repository: registry.k8s.io/sig-storage/smbplugin
     tag: "v1.20.4@sha256:74e049de9d3203b4a968f26c8b73d4b3b15b9c4705688330cfa7281ae5f7b727"
+  # changelog: kubernetes-csi/external-{provisioner,resizer}, node-driver-registrar, livenessprobe CHANGELOG/CHANGELOG-X.Y.md (not in PR body)
   csiProvisioner:
     repository: registry.k8s.io/sig-storage/csi-provisioner
     tag: "v6.4.1@sha256:9e76a2c599ffd7a66f08feeb62ddec61e3545eaa442f8f8f6a495569c0b06829"

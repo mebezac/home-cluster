@@ -135,6 +135,18 @@
     },
     {
       description: [
+        "n8n majors spend weeks as Early Access GH Pre-releases (3.0.0-3.4.1 all prerelease=true),",
+        "so the 10-day Docker Hub age gate alone lets pre-release majors open PRs (#2940).",
+        "Approve majors on the Dependency Dashboard only after a non-prerelease GA ships and",
+        "Settings > Migration Report is clean.",
+      ],
+      matchDatasources: ["docker"],
+      matchPackageNames: ["n8nio/n8n", "docker.io/n8nio/n8n"],
+      matchUpdateTypes: ["major"],
+      dependencyDashboardApproval: true,
+    },
+    {
+      description: [
         "n8nio/runners must carry exactly the n8n version, but on the Mend app it gets no Docker Hub",
         "release timestamps, so the age gate held every runners version and the n8n PR left it behind",
         "(#2935). Renovate does not update runners; .github/workflows/n8n-runners-sync.yaml sets it to",
@@ -238,6 +250,21 @@
     },
     {
       description: [
+        "Gate Longhorn CSI sidecar and support-bundle-kit minor/major bumps on the Dependency Dashboard:",
+        "Renovate can propose sidecars ahead of the Longhorn chart/manager release, and longhorn-manager hardcodes",
+        "sidecar feature flags (#2973: csi-resizer v2.3.1 dropped RecoverVolumeExpansionFailure -> CrashLoop on",
+        "longhorn-manager v1.13.0, longhorn#14249). Approve once a Longhorn chart release ships those sidecars.",
+      ],
+      matchPackageNames: [
+        "/^longhornio/csi-/",
+        "longhornio/livenessprobe",
+        "longhornio/support-bundle-kit",
+      ],
+      matchUpdateTypes: ["minor", "major"],
+      dependencyDashboardApproval: true,
+    },
+    {
+      description: [
         "VictoriaMetrics Stack Group",
         "Chart-default images pinned with a digest in our values (2026-11-28): the chart and its images must move in one PR, or the chart bump keeps the old image.",
       ],
@@ -257,6 +284,16 @@
         "registry.k8s.io/kube-state-metrics/kube-state-metrics",
         "ghcr.io/victoriametrics/sync-job",
       ],
+    },
+    {
+      description: [
+        "Gate VictoriaMetrics operator minor/major bumps on the Dependency Dashboard: operator >= v0.76.0 fails fast",
+        "at startup if a new controller CRD/RBAC is missing (#2974: VMEstimator absent from k8s-stack 0.99.1).",
+        "Approve once a victoria-metrics-k8s-stack chart release bundles the matching operator subchart.",
+      ],
+      matchPackageNames: ["victoriametrics/operator"],
+      matchUpdateTypes: ["minor", "major"],
+      dependencyDashboardApproval: true,
     },
     {
       description: [
@@ -437,6 +474,18 @@
         "/mogenius/helm-charts/renovate-operator/",
         "/mogenius/renovate-operator/",
       ],
+    },
+    {
+      description: [
+        "Renovate Group",
+        "Keep the self-hosted Forgejo RenovateJob image and local .mise.toml npm:renovate CLI moving in one PR.",
+      ],
+      groupName: "Renovate",
+      matchDatasources: ["docker", "npm"],
+      group: {
+        commitMessageTopic: "{{{groupName}}} group",
+      },
+      matchPackageNames: ["ghcr.io/renovatebot/renovate", "renovate"],
     },
     {
       description: [

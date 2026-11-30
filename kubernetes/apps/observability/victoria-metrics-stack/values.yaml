@@ -36,12 +36,14 @@ defaultDashboards:
 # Enable Prometheus CRD conversion for smooth migration
 victoria-metrics-operator:
   # Pinned to the chart default (appVersion); must move with the chart (Renovate group).
+  # changelog: GH releases VictoriaMetrics/operator v<tag> (not in PR body; verify new CRDs/RBAC exist in our k8s-stack chart)
   image:
     repository: victoriametrics/operator
     tag: v0.75.2@sha256:237fac68b608c7ed7bc4c47ad25ebcb1cbe973c9a789661d2b6cfaa83093f87a
   # Sets VM_CONFIG_RELOADER_IMAGE: the sidecar the operator injects into
   # vmagent/vmalert/vmalertmanager. Pinned to the operator's own default
   # (config-reloader-<operator version>); must move with the chart (Renovate group).
+  # changelog: GH releases VictoriaMetrics/operator v<tag> (moves with operator above)
   configReloader:
     image:
       repository: victoriametrics/operator
