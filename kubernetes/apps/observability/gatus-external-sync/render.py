@@ -13,6 +13,8 @@ import os
 import shlex
 import ssl
 import sys
+import time
+import urllib.error
 import urllib.request
 
 K8S_SA_DIR = "/var/run/secrets/kubernetes.io/serviceaccount"
@@ -102,15 +104,30 @@ def render_yaml(endpoints: list[tuple[str, str]]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def caliber_request(path: str, api_key: str, method: str = "GET", body: dict | None = None) -> dict:
+def caliber_request(
+    path: str, api_key: str, method: str = "GET", body: dict | None = None
+) -> dict:
     headers = {"Authorization": f"ApiKey {api_key}"}
     data = None
     if body is not None:
         headers["Content-Type"] = "application/json"
         data = json.dumps(body).encode("utf-8")
     req = urllib.request.Request(f"{CALIBER_API}{path}", data=data, headers=headers, method=method)
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    delays = (5, 15)
+    for attempt in range(len(delays) + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as err:
+            if err.code < 500 or attempt == len(delays):
+                raise
+            print(f"CaliberNode {method} {path} returned HTTP {err.code}; retrying in {delays[attempt]}s", file=sys.stderr)
+        except (urllib.error.URLError, TimeoutError) as err:
+            if attempt == len(delays):
+                raise
+            print(f"CaliberNode {method} {path} failed ({err}); retrying in {delays[attempt]}s", file=sys.stderr)
+        time.sleep(delays[attempt])
+    raise RuntimeError("unreachable")
 
 
 def fetch_sftp_creds(api_key: str) -> dict:

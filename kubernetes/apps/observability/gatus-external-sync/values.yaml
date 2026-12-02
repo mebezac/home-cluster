@@ -21,6 +21,9 @@ controllers:
       successfulJobsHistory: 1
       failedJobsHistory: 2
       backoffLimit: 2
+      # Auto-reap finished (including failed) Jobs after 1h so a single transient
+      # blip doesn't leave KubeJobFailed firing forever after later runs recover.
+      ttlSecondsAfterFinished: 3600
     serviceAccount:
       identifier: gatus-external-sync
     pod:
