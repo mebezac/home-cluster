@@ -1,0 +1,118 @@
+# 1Password Connect: a private REST API in front of a local copy of the 1Password vault
+# "homelab" (and nothing else: the Connect server was created with access to that vault only).
+# External Secrets reads it through a ClusterSecretStore. Connect has no request quota once
+# it has synced, unlike service accounts (1,000 requests/day on a Families account).
+#
+# app-template, not the official chart (oci://ghcr.io/1password/connect): that chart takes one
+# version string for both images, so it cannot pin each image to its own digest.
+#
+# The credentials are NOT in git. Secret onepassword-connect-secret is made from 1Password by
+# `task bootstrap:apps` (.taskfiles/bootstrap), from the "1Password Connect: homelab-cluster"
+# items in the Private vault.
+defaultPodOptions:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 3000
+    runAsGroup: 3000
+    fsGroup: 3000
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile: { type: RuntimeDefault }
+
+controllers:
+  onepassword-connect:
+    annotations:
+      reloader.stakater.com/auto: "true"
+    containers:
+      # connect-api answers requests from the local copy; connect-sync keeps that copy in step
+      # with 1Password.com. They talk over a bus on fixed localhost ports.
+      api:
+        image:
+          repository: ghcr.io/1password/connect-api
+          # changelog: github.com/1Password/connect CHANGELOG.md. Bump api and sync together.
+          tag: 1.8.4@sha256:37cf4d505f5c7bb08fa9290a2c44295646cbbaac960452667da9c499a78c3cc9
+        env: &env
+          XDG_DATA_HOME: /config
+          OP_HTTP_PORT: "8080"
+          OP_BUS_PORT: "11220"
+          OP_BUS_PEERS: localhost:11221
+          # The base64 of 1password-credentials.json.
+          OP_SESSION:
+            valueFrom:
+              secretKeyRef:
+                name: onepassword-connect-secret
+                key: 1password-credentials.json
+        probes:
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet: { path: /heartbeat, port: 8080 }
+              periodSeconds: 10
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet: { path: /health, port: 8080 }
+              periodSeconds: 10
+        resources: &resources
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            memory: 128Mi
+        securityContext: &securityContext
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: { drop: ["ALL"] }
+      sync:
+        image:
+          repository: ghcr.io/1password/connect-sync
+          tag: 1.8.4@sha256:739688254d7a5ae757860e4165e925eb30028c71496299518c84d0361245d9bc
+        env:
+          <<: *env
+          OP_HTTP_PORT: "8081"
+          OP_BUS_PORT: "11221"
+          OP_BUS_PEERS: localhost:11220
+        probes:
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet: { path: /heartbeat, port: 8081 }
+              periodSeconds: 10
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet: { path: /health, port: 8081 }
+              periodSeconds: 10
+        resources: *resources
+        securityContext: *securityContext
+
+service:
+  app:
+    controller: onepassword-connect
+    ports:
+      http:
+        port: 8080
+
+serviceMonitor:
+  app:
+    serviceName: onepassword-connect
+    endpoints:
+      - port: http
+        path: /metrics
+
+persistence:
+  # The local copy of the vault (encrypted). On a PVC, not an emptyDir, so a restart during a
+  # WAN outage still serves the last copy (Connect >= 1.5.7 starts without 1Password.com).
+  # No Kopiur backup: it is a cache that refills from 1Password, and the name matches the
+  # */*-cache skip in kopiur-system/kopiur/backup-coverage-rule.yaml.
+  cache:
+    type: persistentVolumeClaim
+    storageClass: longhorn
+    accessMode: ReadWriteOnce
+    suffix: cache
+    size: 1Gi
+    globalMounts:
+      - path: /config
