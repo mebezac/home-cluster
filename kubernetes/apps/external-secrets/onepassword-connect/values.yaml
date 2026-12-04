@@ -9,12 +9,15 @@
 # The credentials are NOT in git. Secret onepassword-connect-secret is made from 1Password by
 # `task bootstrap:apps` (.taskfiles/bootstrap), from the "1Password Connect: homelab-cluster"
 # items in the Private vault.
+# uid 999, not the house 3000: the image's /etc/passwd knows only opuser (999), and with any
+# other uid Connect stops at "can't safely access /config/.op because it's not owned by the
+# current user" (it looks the uid up to check who owns its data folder).
 defaultPodOptions:
   securityContext:
     runAsNonRoot: true
-    runAsUser: 3000
-    runAsGroup: 3000
-    fsGroup: 3000
+    runAsUser: 999
+    runAsGroup: 999
+    fsGroup: 999
     fsGroupChangePolicy: OnRootMismatch
     seccompProfile: { type: RuntimeDefault }
 
