@@ -39,6 +39,9 @@ prometheusRule:
       for: 10m
       labels:
         severity: warning
+# The exporter reads its valkey password only at start. (The chart puts these on the pod too.)
+annotations:
+  secret.reloader.stakater.com/reload: prometheus-redis-exporter-secret
 auth:
   enabled: true
   # valkey ACL user exporter: read-only INFO/PING/SLOWLOG on all DBs (audit #77).

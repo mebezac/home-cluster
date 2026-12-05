@@ -11,7 +11,8 @@ defaultPodOptions:
 
 controllers:
   romm:
-    labels:
+    # Reloader reads annotations only (this was under labels, so no restart happened).
+    annotations:
       reloader.stakater.com/auto: "true"
 
     initContainers:

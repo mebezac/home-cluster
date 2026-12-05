@@ -13,6 +13,10 @@ defaultPodOptions:
                 values: [talmac-01, talmac-02, talmac-03]
 controllers:
   main:
+    # The metrics sidecar reads DATA_SOURCE_PASS only at start. Postgres uses POSTGRES_PASSWORD
+    # only at first init: a new value also needs ALTER ROLE (this restart does not change it).
+    annotations:
+      secret.reloader.stakater.com/reload: immich-db-secret
     replicas: 1
     containers:
       db18:

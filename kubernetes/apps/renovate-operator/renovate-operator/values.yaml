@@ -37,8 +37,8 @@ externalKeyValueStore:
 
 deployment:
   annotations:
-    # The operator reads renovate-valkey only at start.
-    secret.reloader.stakater.com/reload: renovate-valkey
+    # The operator reads renovate-valkey and renovate-oidc (client and session secret) only at start.
+    secret.reloader.stakater.com/reload: renovate-valkey,renovate-oidc
   podAnnotations:
     # valkey ACL user renovate (DBs 13-15 only, audit #77). Changing this restarts the pod.
     valkey-user: renovate

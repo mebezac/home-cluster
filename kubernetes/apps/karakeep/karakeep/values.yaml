@@ -130,6 +130,9 @@ controllers:
       shareProcessNamespace: true
 
   meilisearch:
+    # MEILI_MASTER_KEY (karakeep-secret) is read only at start.
+    annotations:
+      reloader.stakater.com/auto: "true"
     # Single RWO volume.
     strategy: Recreate
     containers:

@@ -1,5 +1,6 @@
 annotations:
-  secret.reloader.stakater.com/reload: grafana-secret
+  # GF_RENDERING_RENDERER_TOKEN comes from grafana-image-renderer-token.
+  secret.reloader.stakater.com/reload: grafana-secret,grafana-image-renderer-token
 # Chart: grafana-community/helm-charts (the grafana org's chart is deprecated since 2026-01-30).
 # Chart 13.0 made the distroless image the default, with readOnlyRootFilesystem and an emptyDir
 # on /tmp; distroless has no /run.sh, so no GF_*__FILE env and no GF_INSTALL_PLUGINS.
@@ -47,9 +48,12 @@ imageRenderer:
     pullPolicy: IfNotPresent
   # Grafana 13 needs a shared renderer token (JWT render auth). The chart would generate one
   # with helm lookup, which Argo cannot do, so the token would change on every render; it
-  # lives in grafana-image-renderer-token (sops) instead. The chart passes it to Grafana
+  # lives in grafana-image-renderer-token (1Password item of that name) instead. The chart passes it to Grafana
   # (GF_RENDERING_RENDERER_TOKEN) and to the renderer (AUTH_TOKEN).
   existingSecret: grafana-image-renderer-token
+  # The renderer reads AUTH_TOKEN only at start.
+  annotations:
+    secret.reloader.stakater.com/reload: grafana-image-renderer-token
   securityContext:
     runAsNonRoot: true
     runAsUser: 3000
