@@ -1,8 +1,6 @@
 ---
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-generators:
-  - secret-generator.yaml
 resources:
   - ./databases.yaml
   - ./barman-object-store.yaml
@@ -14,3 +12,24 @@ resources:
 # No LoadBalancer: the old 10.25.30.120:5432 Service put the superuser on the
 # LAN. Every client is in-cluster (postgres-17-cluster-rw.database.svc). For a
 # desktop client use: kubectl port-forward -n database svc/postgres-17-cluster-rw 5432
+  - roles/guildhall.externalsecret.yaml
+  - roles/lubelog.externalsecret.yaml
+  - roles/gatus.externalsecret.yaml
+  - roles/pcab.externalsecret.yaml
+  - roles/reckage.externalsecret.yaml
+  - roles/grafana.externalsecret.yaml
+  - roles/lychee.externalsecret.yaml
+  - roles/n8n.externalsecret.yaml
+  - roles/romm.externalsecret.yaml
+  - roles/paperless.externalsecret.yaml
+  - roles/grafana-reader.externalsecret.yaml
+  - roles/formbricks.externalsecret.yaml
+  - roles/forgejo.externalsecret.yaml
+  - roles/lldap.externalsecret.yaml
+  - roles/authelia.externalsecret.yaml
+  - roles/freshrss.externalsecret.yaml
+  - roles/tofu.externalsecret.yaml
+  - roles/terraform.externalsecret.yaml
+  - roles/trek.externalsecret.yaml
+  - roles/pgadmin.externalsecret.yaml
+  - cnpg-silo-s3.externalsecret.yaml
