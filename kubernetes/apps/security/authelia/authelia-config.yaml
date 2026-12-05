@@ -313,7 +313,7 @@ identity_providers:
       # Calibre-Web NextGen uses a confidential Generic OIDC client without PKCE.
       - client_id: "calibre-nextgen"
         client_name: "Calibre-Web NextGen"
-        client_secret: "$pbkdf2-sha512$310000$QwZZj8TcTohcmFLGimpN3Q$qAlK2mJAHioI.MFKu16Th1Os/0QQLdvMgCIz4Gxx2HnBKgG2o74vjPFgZbZqbfvjRumVewvO7vFxINOGHDdNFQ"
+        client_secret: "$pbkdf2-sha512$310000$7K4zE/moPwEk0PgdxjPK7g$PYIgUO50vmqSMBO5VTJ6.bYYeig3PSOGv8PX7MgMCL6qIttrILEQ2OUzjyuuwK1VOkyv9GjIeIT3FiUVoWX5zw"
         public: false
         authorization_policy: "paperless_users"
         consent_mode: "implicit"
@@ -327,7 +327,7 @@ identity_providers:
       # Network Optimizer: token redemption uses ASP.NET Core's client_secret_post.
       - client_id: "network-optimizer"
         client_name: "Network Optimizer"
-        client_secret: "$pbkdf2-sha512$310000$5DlL3F6ux4APwYVeK/7Pow$unJgiaFr1XZpXNq7GtF2FgChm9Zx1PVVtdE3L.jt.UvCjtQcA7QsadTdsxnW4ZY8YwRtuTEr8b0pcw13x4D96A"
+        client_secret: "$pbkdf2-sha512$310000$BoDfIMjoo9VFCCHFqW294A$UvTsaPQwQfEGuLoGKEaG3IKVqz4u3QA8LvdyxnNowOsnqKfHbS1V1n7ym0ossCOB4aWEvWOHANfjrmM84112kg"
         public: false
         authorization_policy: "network_optimizer_admins"
         claims_policy: "network_optimizer"
@@ -360,7 +360,7 @@ identity_providers:
       # Home Assistant
       - client_id: "SWm7hj4WCxjlpcDcuGq24Fs3kt14YgES_tmXLzfN7IUq7Yo5geag.2NewaRVB-cMCfBV2MlQ"
         client_name: "Home Assistant"
-        client_secret: "$pbkdf2-sha512$310000$F07F3crL5QymStERExCd7w$6VZNPA44xZgJwrX6LKN/Mw5lzNuV3z81p2DA1nozvLKFyGnEoS62EkN9MfN59LEPUBwlokuz4UAi6G8RhMKY1w"
+        client_secret: "$pbkdf2-sha512$310000$/pPd4MdLYNOWTeZCZCep/Q$q/rM0Ln/ca2p3FJWePV/pSjrCEJOzm0R6it/SlNub2vetUe2Tx2KyCuSyioaF344zXrO7FeyWJe5qzFwKOmZHw"
         public: false
         require_pkce: true
         pkce_challenge_method: "S256"
@@ -377,7 +377,7 @@ identity_providers:
       # Grafana
       - client_id: "GsZwRm8rK2QfEtcJFCeIm1Y7M5Vb4JhLlYKp-od5xDjiSkIQ3ySB1NpZrcmEK2pJtwboW9et"
         client_name: "Grafana"
-        client_secret: "$pbkdf2-sha512$310000$2vOKyoOWcrZLKvJ4v/t8qQ$LP5DSdgiorcOExz4EuCFsFAR2RCgvMaJ7mIJkTkoXAxbMQ0B2QvKRViQ48yRC/eboOPjGjuUzaqkUr/kNQkVWg"
+        client_secret: "$pbkdf2-sha512$310000$GZbRzdDtCMNQ5y1CXjPJEQ$7SPwM6mzrbntq/6URW/3Cxbs8VLhfVKflfu/dIQJeK6foeJiMnYmKxVAsHvv0/7Q7eZwFQC98M/8WMhgEtOWYw"
         public: false
         authorization_policy: "grafana_admins"
         require_pkce: true
@@ -399,7 +399,7 @@ identity_providers:
       # Immich
       - client_id: "41nHQ5imgM1h3nOJL8FfXvggecdeXrGkhnLHyyTp3S1ucf0H-PzO3NNcVDY6yyXEtNOfHWZs"
         client_name: "Immich"
-        client_secret: "$pbkdf2-sha512$310000$L8d/Waz0mSe94FCHULvOkg$c2TUcXjKETw/tjugKN7XfzysfCE5548s/wiLo1ayoQRojR3PWVdguwhlsW4eozujdzViFM5Hg9UFJWz7uYzh3A"
+        client_secret: "$pbkdf2-sha512$310000$L561H14lpb..RYS.sdWv0g$WOveR/UzVMmICDHAsEp9HUovgxRpEd1uza9Fl0jp5iiYeRMxaQuma1rJsQ9h155BFdbhm2WGtjCtRWAfFnzlXg"
         public: false
         authorization_policy: "one_factor"
         consent_mode: "implicit"
@@ -433,7 +433,7 @@ identity_providers:
         # pgAdmin
       - client_id: "180j8UKBM3CEMYV~0sQFlbvG-HlZX1SagNIIBf5Gk~9UtCadBzRAj32_QQdP2WkJWW3ek1AW"
         client_name: "pgAdmin"
-        client_secret: "$pbkdf2-sha512$310000$mW.OvQaOY78b4afaoGtyMA$ROU1LSObbw48vu.EE2SuN/iqnK5abuTf0FYpSnXiSGobwbzFpXjLIIdyfswhpuOyUXLYonCFfXpbZzHE/VkCHA"
+        client_secret: "$pbkdf2-sha512$310000$LnfS125PMe7HOdLhXAJiOA$JRupHR3bvwfMl77p6eYJCffEs.Y4Rgj4F.d1C9T8YBbm8pfL1hIuCxglWT9kGpvUuFXALJxxI4PFSr6ikeyyhw"
         public: false
         authorization_policy: "two_factor"
         require_pkce: true
@@ -454,7 +454,7 @@ identity_providers:
       # Romm
       - client_id: ".VBSb-hcpa9r3odp1o~1VreQRYpwUWpb1Dzw5dDkEcr08duvBx2TZ6tAIO-gFJ92q2rPZ-Y8"
         client_name: "Romm"
-        client_secret: "$pbkdf2-sha512$310000$qdx8gSyPI1fZyRXaDLTHtg$Um9tnhj7NGSviNGxy4WGbXNw8x8tX.Z.WQCrLltfz7NOTzcQHJIBKdmSxGlk3.AwJN.2ghy2y2bAAYHAPmc1sg"
+        client_secret: "$pbkdf2-sha512$310000$eVTxD1HjTj7Gvu10QZA0Fw$hwj3mxmPKoIGHvwB0SR8CxU3lvyqg8p2/IpEvv8sAqYd4MgAx9SMLTlDxLrJBXmofs.xR5cs53DtxZMOLquZsg"
         claims_policy: "all"
         public: false
         authorization_policy: "one_factor"
@@ -471,7 +471,7 @@ identity_providers:
       # TREK
       - client_id: "PDV3bByOtlBYtzT4j3reAhO5FSn~J3062Gdz3WnFmSdjRSC2_7PEq78RLYSbiMTYRK8Lqut6"
         client_name: "TREK"
-        client_secret: "$pbkdf2-sha512$310000$iysnM4NQ5xrWq/EYRvjL6g$1/JxpfHaVhtEyAjWSCGJPZtx9xZjr7cSdTbVt040sGtZ3TF5GP/.JAo9luz8LmkqHpW74gAn2GmBHfoGFFgmOw"
+        client_secret: "$pbkdf2-sha512$310000$YKfem6JQ7.3VPqLdYteqZA$hEYEpaLSxCHI6rc7EE9m8yvFaj8HWSkoG0uisKLV7u36JuM.fRxUjfkwm4F/oy2kEm.hOcZLCfPZIwPp2j3Ujg"
         public: false
         authorization_policy: "one_factor"
         consent_mode: "implicit"
@@ -490,7 +490,7 @@ identity_providers:
       # email in the id_token (Authelia 4.39+ leaves it out otherwise).
       - client_id: "3fFvtdvUSPzXMqRgvYfRlDS~.Uaz84kNcmzQ6ZzJn2chbPX9Gcs0NR2u.4wWuPF7tnlfML0X"
         client_name: "Karakeep"
-        client_secret: "$pbkdf2-sha512$310000$R9Y/tiYxgbe06bUXfcYzVw$FwY3RN6s2/LMXKpD98m3vD6x/GROLr.odMKBcQlXlHKBRS9rRy7NpA4s7B9bqp8D0Z6Vykuw8kAdHLyWF.jZrA"
+        client_secret: "$pbkdf2-sha512$310000$VAG66AFQP.HFn0f.mpeDUQ$FK5Msr96voy/q5T9xrFP9dNirFjyS8Y/XIGU2vpMe9TElPIKBq1kSxL74krsMQ33qwK0KxaDxxAWeywbS4AiNw"
         claims_policy: "all"
         public: false
         authorization_policy: "one_factor"
@@ -509,7 +509,7 @@ identity_providers:
       # from (unsigned) userinfo, username = preferred_username.
       - client_id: "j.8guiJ.vm-LBJMVTH.j-9jadqmR5oC.S1eaOAgd71MUXlcleyST010EXB7lEysR7u9QU68t"
         client_name: "FreshRSS"
-        client_secret: "$pbkdf2-sha512$310000$3/p3yTJwPs0tDprgpllm9A$Daq/kwHuPcZh/3bMOR6QIe05vtyhd9jp7oEOfHGzYokrBr9Qr8D69tqGSk1UEscXDjevr4oBZCd1LQG7QFcvlg"
+        client_secret: "$pbkdf2-sha512$310000$jy7E4qPRBReHw9SIFyVApQ$9WEg1YTp6LkoUoA6rFJiwaO1QW.3OcXTSBE6nuCu52j7aWzZteboDmpuSsierUtGmZU0w6/pUY3gY.rHZHK9bw"
         public: false
         authorization_policy: "one_factor"
         consent_mode: "implicit"
@@ -528,7 +528,7 @@ identity_providers:
       # match Forgejo's OIDC client behaviour (mirrors Argo CD).
       - client_id: "U36OqB~9r89pSzAKCYr8OUYSTIoGnSo4VuwoMskqH5zB-bLDQOJAJZnkZhdXZZkfF1ktfR8J"
         client_name: "Forgejo"
-        client_secret: "$pbkdf2-sha512$310000$0SZa5WR9kcNIAuztD/NaQA$ocwGmjXXkDfZndq1RgmMs719bMpxRkdtL7X6GrB.6qb.GRU2sgdzV/qs5AmvY/cvBWgMY/QzL7i3kHWt5gdujg"
+        client_secret: "$pbkdf2-sha512$310000$CqxUa3HCdx4p5OOUD1QsXA$iYdstSP42oYLlRKjxy1rgcy0KwQw/q1OapFC1lKOgzgVyBPcIm8/fKoDwgwiq/3/z3ewKRfW236.H2VQuwDrxg"
         claims_policy: "all"
         public: false
         authorization_policy: "one_factor"
@@ -549,7 +549,7 @@ identity_providers:
       # /login). Requests only openid/profile/email — the app reads no groups.
       - client_id: "kaAmxuYPrOYdslgGuQ5073gXb1-LyY~Z88LnypcJQPDOOV3FR_JanKfoBeoTonXg8QMwzQ9G"
         client_name: "Reckage"
-        client_secret: "$pbkdf2-sha512$310000$yVwZtPDJLVkd5pQrcH68pg$GRWmTx4PbIZrQnH1JavR4Bv6x.du9aoYZWmuyxbZyYGeApCPg5RT5NX8iSohKjZAGj8/zO5WUARMeworVFf5Tw"
+        client_secret: "$pbkdf2-sha512$310000$6MngDRub5rftmBaSROkdxw$pDYg0nISQ48Z8AjmyK10CA6xF6IoGd4iTPbGMSWVuP3Mifv44xje3vYC6.SSGM0Ery2r851WTFUmfFSJ6QyxOQ"
         public: false
         authorization_policy: "one_factor"
         consent_mode: "implicit"
@@ -568,7 +568,7 @@ identity_providers:
       # OIDC is pcab's only auth; /feeds/* bypass it via per-podcast URL tokens.
       - client_id: "vhgmgEbo_H_j27QSNDnQG7YuwihZvr1qnZ_dS2moZa0eDMPLwulMdjb5wgDf92l.Giek9zCI"
         client_name: "pcab"
-        client_secret: "$pbkdf2-sha512$310000$v08Ww/VwiK1pLHZ/r91rxg$LqAuMlDuVS84r.ktO3bM/ErGqYCc5vJ/WbGqN0D9CdiymAhstgoUkgfYdpxjwhQwkj4f.3h8xwomF2jR4/FFgg"
+        client_secret: "$pbkdf2-sha512$310000$EMNX5IBCngvMoKj2BYJjxw$0DTw9TQU9UhiOFL821Nw69y0OFLutWuk88li6pQgVFTaH5hBGQfZ6sAyIkRAtiISs2/951haSBj0ZaTV1h3Nxg"
         public: false
         authorization_policy: "one_factor"
         consent_mode: "implicit"
@@ -592,7 +592,7 @@ identity_providers:
       # the operator grants apps_admin admin on every RenovateJob.
       - client_id: "cP~rEu_wYvlOhPGmPiEJ5IMqgowp4dkcVCyo-3beOvFlEo8.On_4Og2sun77GD~ykuGviOyL"
         client_name: "Renovate Operator"
-        client_secret: "$pbkdf2-sha512$310000$rf0i94xFXOGn8GL0UCBSbA$wYMWnoCPstTQYjIPFronj4SPf7i.7byren0hUaMEW.KgeR/x97COu.DYKN6L29bEu1Pyfoivx5PLQCKO3bj86g"
+        client_secret: "$pbkdf2-sha512$310000$X3pRklTQUPr5oekS/RF2gw$r5fdWFLfRE2fP4NKs/x0IKmv/jZWtPQeX6cKbY9zmq9CvxdcbessZh4YeSkoYIqjx.nf/iQQe0nC.MOYxATK6w"
         claims_policy: "all"
         public: false
         authorization_policy: "two_factor"
@@ -619,7 +619,7 @@ identity_providers:
       # two_factor: the owner's email logs in as the LubeLogger root user.
       - client_id: "LOYWT47d~JAauDOUMEyorQxtRQj9jnq7sql6mGo9v.L_aAu_QeKOI6DApix-yLWk4.~D~J2e"
         client_name: "LubeLogger"
-        client_secret: "$pbkdf2-sha512$310000$keG1qjskO0KV1UlcToc4bw$fsrWXEcKkJaWKkVjAP8ImNH9MLGtZu.W5Ba9zFatdJwRe6UKI3gWLkbw6npCQeJJY8d6pHtzHXo.IxnoU60h1Q"
+        client_secret: "$pbkdf2-sha512$310000$EpGu84lem8vP1BhJOMaVug$M5.pQ5oRuIP69vuURoEqWgLmLrFI3MsA5YdkzxtFcH897FkIq5sIGsEn3tQ4gIOtOq42.tlzTDGfRpq0CcVoww"
         claims_policy: "all"
         public: false
         authorization_policy: "two_factor"
@@ -642,7 +642,7 @@ identity_providers:
       # puts email and preferred_username in the id_token.
       - client_id: "me_0R0jre7EdUOySwABYNX~VDPrKaugwrqq7rD5Sgfnd6ugu.jAJzhbveYRbizgYFRLcD_.P"
         client_name: "q"
-        client_secret: "$pbkdf2-sha512$310000$btx1ToOEXZTTdB2HMiFquA$91dOQ1x5xv1bA4PXJCOteV3CNd46ifGi5GZiDVdiTiNDd4M1v6W5CtMsLHJvOE6ykPUo0X3AZ62BUYXhkd4p.A"
+        client_secret: "$pbkdf2-sha512$310000$OF0eEaiZXo8apMDTjSAG/w$oo3gT0gd4Rayj0I3Mw/oAQqRC.lwgwJ6JsYSFWrsr.3T411/xhUae0JO6swMb8pISVhnayWdb.9.ar9Vvv75jw"
         claims_policy: "all"
         public: false
         authorization_policy: "two_factor"
@@ -664,7 +664,7 @@ identity_providers:
       # Guildhall: restrict authorization to workspace administrators.
       - client_id: "guildhall"
         client_name: "Guildhall"
-        client_secret: "$pbkdf2-sha512$310000$TXi3RvluIsn4B9CwsO1YqQ$vhPVk/2LUJvIbRkInlKWw/gBuWILwmhcpjSUNFt5mI3JFGEp6mJusaoIJeppWyqjfA2eWraRiZ2CYhELC.Bkmw"
+        client_secret: "$pbkdf2-sha512$310000$e/OpvHJ9cRKfLV/.R6xPcw$U66hCtmGt.EgbO8GzF.iY8r2OJzWhqymoanKClBPlwjU5LWrDBJ.TO7QYzkinOORviEBivaSAunh0eY119Ckgw"
         claims_policy: "all"
         public: false
         authorization_policy: "guildhall_admin"
@@ -683,7 +683,7 @@ identity_providers:
       # the id_token: apps_admin becomes the Paperless superuser on every login.
       - client_id: "kdPru4jDSJzFT5UMB5.Z2ZOjmZFGpAyOTohpNu-qdK..OGV.ptzM~HQuAaRQ~wkS-KFA~C88"
         client_name: "Paperless"
-        client_secret: "$pbkdf2-sha512$310000$xp6BrWX1N/SYlqYXJrLMIg$hmDdi.gS6kGHSJ1qOstO5HMHfDeu2g91FREzZG4tyIHm0Kzwu/JEi1a4rS1JeYswEDfRdHapqSFA1eHmsi2gCQ"
+        client_secret: "$pbkdf2-sha512$310000$2tEcXzUZ.mttWYov0DlOnw$knqhff.E8wPi03kqPj0d02i31H84B9rZRdk.oRCJWG0Mh1jGfl0puJHpAlfI.jkwjjZjlvUlIGWfxa/r1EQgxw"
         claims_policy: "all"
         public: false
         authorization_policy: "paperless_users"
@@ -702,7 +702,7 @@ identity_providers:
       # apps_admin only (all Paperless-AI accounts share full settings access).
       - client_id: "0qE_3E41qgsoqwBUqnhPkqnfbT~11BBSL.fhI3ZpMX_j~X4H_UX5VZ63gKVd52CsxC6QX_FL"
         client_name: "Paperless-AI"
-        client_secret: "$pbkdf2-sha512$310000$4YmuLnwKnOOGhT5V0vp/iA$CWyXdZtmbIJksUxnBaxHoDrQZf4EAuawnXK65vbSo3J97uvl9fa5M4NkGejf8kziISSUWNKuXzlzh2G69paZmw"
+        client_secret: "$pbkdf2-sha512$310000$Cy2rWasz2ZfFu99i7n.liA$he3bQWuauCcNg7pcmfAgiTtaVY0iN.sxNPAfMnqbGpRZZJKMQlddmQ3jDmSusALZGsDjKTtewMc9wzYGfq3Bug"
         claims_policy: "all"
         public: false
         authorization_policy: "paperless_ai_admins"
@@ -723,7 +723,7 @@ identity_providers:
       # puts email in the id_token: BirdNET-Go matches it against its userId list.
       - client_id: "sZFNEeDf46NVNe0~48~kDisvVI49z3qUA5GN8FNx62~33bStK6ESrtpJ-_ynOL5Ho.LapLD9"
         client_name: "BirdNET-Go"
-        client_secret: "$pbkdf2-sha512$310000$3TyDfVaauphNYs25FOHJjw$03ebYnp4FHW.magv57KWznXrXyJFOkD3krbmGb.KeK0kL4xixNE4SZWSPCkpNsBeUvoWcJev37MoZTD.EWuSew"
+        client_secret: "$pbkdf2-sha512$310000$Q1c/FyaXMjLhhF/nFv8zjQ$1biQ/RBzCZyP26AuxbjoRUeq4eyG6NW0xBPhUw4uDvaf1rSH/3HKA0VGOinPNR1dsDQR4V3vImwCTuNsWbf61A"
         claims_policy: "all"
         public: false
         authorization_policy: "birdnet_go_admins"
