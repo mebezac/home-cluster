@@ -16,7 +16,7 @@ spec:
     - repoURL: https://pkgs.tailscale.com/helmcharts
       chart: tailscale-operator
       # changelog: patches - commits via gh api repos/tailscale/tailscale/compare/vOLD...vNEW (tailscale.com/changelog, GH releases and PR body are stubs); chart diff (helm template --version X, then diff) is usually appVersion only. Proxy image tag = chart appVersion unless proxyConfig.image is set
-      targetRevision: 1.104.7
+      targetRevision: 1.106.4
       helm:
         releaseName: tailscale-operator
         valueFiles:
