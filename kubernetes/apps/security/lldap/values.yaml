@@ -62,6 +62,10 @@ controllers:
           LLDAP_HTTP_URL: https://lldap.laboratory.casa
           LLDAP_LDAP_PORT: &ldapPort 3890
           LLDAP_LDAP_BASE_DN: dc=laboratory,dc=casa
+          # The admin password follows LLDAP_LDAP_USER_PASS (1Password item lldap-secret) on
+          # every start. Without this, lldap uses that value only when it creates the DB, so a
+          # rotated value would lock out the bootstrap job. Rotate: change the item, restart.
+          LLDAP_FORCE_LDAP_USER_PASS_RESET: always
         envFrom:
           - secretRef:
               name: lldap-secret
