@@ -291,8 +291,8 @@ def cmd_set(a):
             f["value"] = val
         changed.append(k)
     item["tags"] = sorted(set(item.get("tags", [])) | set(a.tag or []))
-    out = json.loads(op(["item", "edit", item["id"], "--vault", VAULT, "--format", "json",
-                         "--template", "/dev/stdin"], stdin=json.dumps(item)))
+    out = json.loads(op(["item", "edit", item["id"], "--vault", VAULT, "--format", "json"],
+                        stdin=json.dumps(item)))
     print(f"SET {a.title}: changed {','.join(changed) or '-'}; tags {','.join(out.get('tags', []))}")
 
 
