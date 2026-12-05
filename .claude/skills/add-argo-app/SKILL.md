@@ -12,7 +12,7 @@ description: >-
   fit this repo's style), presents the optional choices via the question tool
   for a fully-fleshed-out — not bare-bones — deploy, then scaffolds the full
   directory (values.yaml + Argo Application,
-  plus ksops secret files when needed), wires the house patterns (internal
+  plus ExternalSecrets from 1Password when needed), wires the house patterns (internal
   Envoy Gateway HTTPRoute on laboratory.casa, Longhorn persistence, runAs 3000 security context,
   central Postgres (CNPG-managed role + Database), central valkey, a Kopiur
   backup for every stateful PVC), pins images to tag@sha256,
@@ -25,7 +25,7 @@ description: >-
 # Add a new ArgoCD app (bjw-s app-template, GitOps-first)
 
 Scaffold a new application so ArgoCD deploys it: an app directory with
-`values.yaml` (+ ksops secret files if needed) and an Argo `Application`
+`values.yaml` (+ ExternalSecrets if needed) and an Argo `Application`
 manifest. **Never** `kubectl apply` / `helm install` — edit files, commit, push;
 the app-of-apps parent picks it up and ArgoCD reconciles. Use the kubernetes +
 argocd MCP only to *verify* the result.
@@ -199,7 +199,7 @@ pin down the repo-side choices:
    For a skip, add a comment in the Argo app that says why, and add the
    PVC to the skip list in `kubernetes/apps/kopiur-system/kopiur/backup-coverage-rule.yaml`;
    otherwise alert `PVCNotBackedUp` fires after 24 h.
-6. **Secrets.** 0a's secret env → ksops (Phase 2); non-secret env → `env:`.
+6. **Secrets.** 0a's secret env → 1Password + ExternalSecret (Phase 2); non-secret env → `env:`.
 7. **Database.** 0a's Postgres dep → **CNPG-managed role + Database on the central cluster** (Phase 3), not
    a bundled DB. redis → central valkey. Any other datastore → confirm with user.
 
@@ -336,62 +336,38 @@ spec:
   each with its own `releaseName` — mirror an existing multi-source app like
   `kubernetes/argo/apps/immich/`.
 
-## Phase 2 — Secrets (ksops, only if needed)
+## Phase 2 — Secrets (External Secrets + 1Password, only if needed)
 
-Three files in the app dir. Never invent a `type:` — use bare `stringData`.
+Secret values go into 1Password (vault `homelab`), never into git. **SOPS is frozen: never
+create a `*.sops.yaml` file.** One Secret = one item (Secure Note, title = the Secret name,
+one concealed field per key). The tool makes the item and the ExternalSecret:
 
-`secret-generator.yaml`:
-```yaml
-apiVersion: viaduct.ai/v1
-kind: ksops
-metadata:
-  name: <app>-secret-generator
-  annotations:
-    config.kubernetes.io/function: |
-      exec:
-        path: ksops
-files:
-  - ./<app>-secret.sops.yaml
-```
-
-`kustomization.yaml`:
-```yaml
-apiVersion: kustomize.config.k8s.io/v1beta1
-kind: Kustomization
-generators:
-  - secret-generator.yaml
-```
-
-`<app>-secret.sops.yaml` — write the real values in **plaintext** first, then
-**encrypt it yourself in place** (you have SOPS access now):
-```yaml
-apiVersion: v1
-kind: Secret
-metadata:
-  name: <app>-secret
-  namespace: <namespace>
-stringData:
-  API_KEY: <real-value>
-```
 ```bash
-sops --encrypt --in-place kubernetes/apps/<namespace>/<app>/<app>-secret.sops.yaml
+OP_SERVICE_ACCOUNT_TOKEN="$(cat ~/.config/op/claude-workstation.token)" \
+  .taskfiles/secrets/op-secret.py new --name <app>-secret --namespace <namespace> \
+  --dir kubernetes/apps/<namespace>/<app> \
+  --field SECRET_KEY=gen:64 --field API_KEY=env:API_KEY --rotation manual
 ```
-`.sops.yaml`'s creation rules auto-match `kubernetes/**/*.sops.yaml` (age
-recipient + `encrypted_regex: ^(data|stringData)$`), and `SOPS_AGE_KEY_FILE` is
-already exported via mise — so no flags/keys needed. **Never commit the
-plaintext**: encrypt before `git add`, and verify with
-`grep -q ENC\\[ <file>` (or eyeball that `stringData` values show `ENC[...]`).
-**NEVER commit or push the age PRIVATE key** (`age.key`, `*.agekey`, `*.key`) or
-any decrypted key material — they're gitignored; keep it that way. Only the
-public age *recipient* belongs in a tracked file (`.sops.yaml`).
 
-Editing an existing secret: `sops <file>` opens the decrypted buffer, or
-`sops set <file> '["stringData"]["KEY"]' '"value"'` for a one-shot change;
-read a value with `sops decrypt <file>`. Re-encryption is automatic on save.
+- `KEY=gen[:LEN]` for values the app only needs to be random (session keys, internal
+  tokens, passwords between our own services). These get the tag `rotation/agent`.
+- `KEY=env:VAR` for a value the user gave you (a third-party API key): export it, never put
+  it on a command line. `--rotation manual` for those, and for any key that encrypts data or
+  pairs devices (rotating it breaks something).
+- Then list the file in the app's `kustomization.yaml`:
+  ```yaml
+  apiVersion: kustomize.config.k8s.io/v1beta1
+  kind: Kustomization
+  resources:
+    - <app>-secret.externalsecret.yaml
+  ```
+- A value that contains another secret (`DATABASE_URL` with the role password, a redis URL
+  with the valkey password) is a template in the ExternalSecret, not a copy: see Phase 3.
 
 Wire it into the container with `envFrom: [{ secretRef: { name: <app>-secret } }]`
 For non-secret config files use a kustomize `configMapGenerator`
-(AGENTS.md → ConfigMaps).
+(AGENTS.md → ConfigMaps). Change a value later with
+`.taskfiles/secrets/op-secret.py set <title> --field KEY=gen:64`.
 
 ## Phase 3 — Central Postgres (only if the app needs a DB)
 
@@ -401,26 +377,44 @@ the `database` namespace (deep-dive 2026-10-23 WEB-1; all apps migrated off
 postgres-init). Model = `kubernetes/apps/lubelog/lubelog/` plus its entries in
 `kubernetes/apps/database/postgres-17-cluster/`.
 
-Generate ONE random password for the role, then put it in two places:
+The role password lives in ONE 1Password item, `pg-role-<app>`, used twice:
 
-1. **Role secret in the database namespace**:
-   `kubernetes/apps/database/postgres-17-cluster/roles/<app>.sops.yaml`, listed in
-   that dir's `secret-generator.yaml`. Keys `username` + `password` are required
-   by CNPG; the reload label makes CNPG apply password changes. No `type:`.
-   ```yaml
-   apiVersion: v1
-   kind: Secret
-   metadata:
-     name: pg-role-<app>
-     labels:
-       cnpg.io/reload: "true"
-   stringData:
-     username: <app>
-     password: <generated>
+1. **Item + role Secret in the database namespace**:
+   ```bash
+   OP_SERVICE_ACCOUNT_TOKEN="$(cat ~/.config/op/claude-workstation.token)" APP_NAME=<app> \
+     .taskfiles/secrets/op-secret.py new --name pg-role-<app> --namespace database \
+     --dir kubernetes/apps/database/postgres-17-cluster/roles \
+     --field username=env:APP_NAME --field password=gen:40 --rotation agent
    ```
-2. **The app's own ksops secret**: whatever the app reads (`DATABASE_URL`,
-   `DB_PASSWORD`, ...) with that same password. Host:
-   `postgres-17-cluster-rw.database.svc.cluster.local`, port 5432, db + user = `<app>`.
+   Then add the CNPG reload label (CNPG applies password changes only with it) under
+   `spec.target.template` of the written `roles/pg-role-<app>.externalsecret.yaml`:
+   ```yaml
+       template:
+         engineVersion: v2
+         metadata:
+           labels:
+             cnpg.io/reload: "true"
+   ```
+   and list the file in `kubernetes/apps/database/postgres-17-cluster/kustomization.yaml`
+   `resources:`.
+2. **The app's ExternalSecret** reads the same item and builds what the app reads
+   (`DATABASE_URL`, `DB_PASSWORD`, ...) with a template. Host
+   `postgres-17-cluster-rw.database.svc.cluster.local`, port 5432, db + user = `<app>`:
+   ```yaml
+     target:
+       name: <app>-secret
+       template:
+         engineVersion: v2
+         data:
+           DATABASE_URL: "postgresql://<app>:{{ .pg_password }}@postgres-17-cluster-rw.database.svc.cluster.local:5432/<app>"
+           SECRET_KEY: "{{ .SECRET_KEY }}"
+     data:
+       - secretKey: pg_password
+         remoteRef: { key: pg-role-<app>, property: password }
+       - secretKey: SECRET_KEY
+         remoteRef: { key: <app>-secret, property: SECRET_KEY }
+   ```
+   A template replaces the whole Secret data: list every key the app needs in it.
 
 Then add the role and database in the same commit:
 ```yaml
@@ -458,8 +452,8 @@ and clears on its own. Check with
 
 For redis, don't deploy one — point the app at
 `valkey.valkey.svc.cluster.local:6379`, with a free DB index (agent memory `valkey-db-allocation`) and its own ACL user: a `user <app> on
-`>pw ~* &* resetdbs db=<n> +@all -@admin -flushall -swapdb +client|list` line in
-`kubernetes/apps/valkey/valkey/valkey-conf.sops.yaml` (valkey restarts on the change), and the
+`>pw ~* &* resetdbs db=<n> +@all -@admin -flushall -swapdb +client|list` line in the
+`valkey.conf` field of the 1Password item `valkey-secret` (valkey restarts on the change), and the
 app logs in with that username, e.g. `redis://<app>:<pw>@valkey.valkey.svc.cluster.local:6379/<n>`.
 There is no shared password: `default` is castopod's (DB 2 only).
 
@@ -524,6 +518,5 @@ There is no shared password: `default` is castopod's (DB 2 only).
   chart-managed PVC names").
 - **Unconsumed `ref:` panics the app-controller** — only include it when a
   second source references `$<app>-repo`.
-- **Encrypt secrets before committing.** You have SOPS access
-  (`sops --encrypt --in-place` on the `*.sops.yaml`); never `git add` a
-  plaintext secret — verify `ENC[...]` first.
+- **No secret values in git**, encrypted or not: they go into 1Password (Phase 2).
+  SOPS is frozen; never create a `*.sops.yaml` file.

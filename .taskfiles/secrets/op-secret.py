@@ -18,6 +18,7 @@ Item convention (one item per Kubernetes Secret):
 
 Subcommands
   new      create an item with new random values and write its ExternalSecret
+  set      change values in an existing item (KEY=gen[:LEN] or KEY=env:VAR), add tags
   migrate  move the Secrets of one ksops generator from SOPS to 1Password, as-is
            (values unchanged), and rewrite the kustomization to ExternalSecrets
 
@@ -248,8 +249,8 @@ def cmd_new(a):
             fields.append((k, os.environ[how[4:]])); classes[k] = a.rotation
         else:
             raise SystemExit(f"FAIL: --field {k}=gen[:N] or {k}=env:VAR")
-    repo_root = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True,
-                               text=True).stdout.strip()
+    repo_root = subprocess.run(["git", "-C", a.dir, "rev-parse", "--show-toplevel"],
+                               capture_output=True, text=True).stdout.strip()
     title = a.title or a.name
     if item_exists(title):
         raise SystemExit(f"FAIL: item {title} exists")
@@ -260,6 +261,35 @@ def cmd_new(a):
     open(out, "w").write(externalsecret(a.name, None, title, [k for k, _ in fields], set(),
                                         a.type, {}, {}, [f"From 1Password (vault {VAULT}, item \"{title}\"), not SOPS."]))
     print(f"ITEM {title}: {len(fields)} fields; wrote {rel} (add it to the kustomization resources)")
+
+
+def cmd_set(a):
+    r = subprocess.run(["op", "item", "get", a.title, "--vault", VAULT, "--format", "json", "--reveal"],
+                       capture_output=True, text=True)
+    if r.returncode:
+        raise SystemExit(f"FAIL: op item get {a.title}: {r.stderr.strip()}")
+    item = json.loads(r.stdout)
+    fields = item.setdefault("fields", [])
+    changed = []
+    for spec in a.field or []:
+        k, _, how = spec.partition("=")
+        if how.startswith("gen"):
+            n = int(how.split(":")[1]) if ":" in how else 48
+            val = secrets.token_urlsafe(n)[:n]
+        elif how.startswith("env:"):
+            val = os.environ[how[4:]]
+        else:
+            raise SystemExit(f"FAIL: --field {k}=gen[:N] or {k}=env:VAR")
+        f = next((x for x in fields if x.get("label") == k), None)
+        if f is None:
+            fields.append({"id": re.sub(r"[^A-Za-z0-9]", "_", k)[:60], "type": "CONCEALED", "label": k, "value": val})
+        else:
+            f["value"] = val
+        changed.append(k)
+    item["tags"] = sorted(set(item.get("tags", [])) | set(a.tag or []))
+    out = json.loads(op(["item", "edit", item["id"], "--vault", VAULT, "--format", "json",
+                         "--template", "/dev/stdin"], stdin=json.dumps(item)))
+    print(f"SET {a.title}: changed {','.join(changed) or '-'}; tags {','.join(out.get('tags', []))}")
 
 
 def main():
@@ -280,8 +310,12 @@ def main():
     n.add_argument("--title")
     n.add_argument("--type", help="Secret type, if not Opaque")
     n.add_argument("--note")
+    st = sp.add_parser("set")
+    st.add_argument("title")
+    st.add_argument("--field", action="append", help="KEY=gen[:LEN] or KEY=env:VAR")
+    st.add_argument("--tag", action="append", help="add a tag, e.g. rotated/2026-12")
     a = p.parse_args()
-    {"migrate": cmd_migrate, "new": cmd_new}[a.cmd](a)
+    {"migrate": cmd_migrate, "new": cmd_new, "set": cmd_set}[a.cmd](a)
 
 
 if __name__ == "__main__":

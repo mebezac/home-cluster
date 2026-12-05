@@ -8,8 +8,8 @@ description: >-
   won't be public", or names an app they don't want advertised in the public
   home-cluster repo. Runs the exact
   same workflow as `add-argo-app` — subagent deep-read of the upstream docs,
-  AskUserQuestion for optional add-ons, values.yaml + Argo Application + ksops
-  secrets (encrypted with sops yourself), house patterns, tag@sha256 pins,
+  AskUserQuestion for optional add-ons, values.yaml + Argo Application +
+  ExternalSecrets from 1Password, house patterns, tag@sha256 pins,
   GitOps commit+push, MCP verification — but every file, commit, and push goes
   to `../home-cluster-private`, wired in via the `private-apps` app-of-apps, and
   nothing about the app may leak into the public repo.
@@ -166,25 +166,28 @@ Argo Application's repo source:
 (and `targetRevision` of the chart = the grepped version). Same `ref:` rule — only
 with a consuming `$<app>-repo/...` valueFiles entry.
 
-### Phase 2 — secrets: encrypt yourself, from INSIDE the private repo
+### Phase 2 — secrets: External Secrets + 1Password
 
-Same three files and same rule as add-argo-app (write plaintext, encrypt in
-place, verify, *then* `git add`). The only difference is where sops runs — sops
-picks its `.sops.yaml` by walking up from the **cwd**, so run it from `$P`:
+Secret values go into 1Password (vault `homelab`), never into git. **SOPS is frozen: never
+create a `*.sops.yaml` file.** The tool lives in the public repo but writes only into the
+`--dir` you give it (run it from `$P`), so nothing reaches the public repo:
 
 ```bash
-cd /Users/zac/projects/lab_casa/home-cluster-private && \
-  sops --encrypt --in-place kubernetes/apps/<ns>/<app>/<app>-secret.sops.yaml && \
-  grep -q 'ENC\[' kubernetes/apps/<ns>/<app>/<app>-secret.sops.yaml && echo ENCRYPTED
+OP_SERVICE_ACCOUNT_TOKEN="$(cat ~/.config/op/claude-workstation.token)" \
+  ../home-cluster/.taskfiles/secrets/op-secret.py new --name <app>-secret --namespace <ns> \
+  --dir kubernetes/apps/<ns>/<app> \
+  --field SECRET_KEY=gen:64 --field API_KEY=env:API_KEY --rotation manual
 ```
-Decrypt/edit likewise from `$P` (`SOPS_AGE_KEY_FILE` points at `$P/age.key` under
-that repo's mise env; the public repo's key is identical if mise didn't load).
-The private repo's `CLAUDE.md`/`AGENTS.md` once said "never encrypt, leave
-plaintext" — that rule is **retired**; the user chose self-encryption for this
-skill (2026-10-01).
 
-Never `git add` `age.key`, `admin.key`, `ca.key`, or the `.decrypted~*` files
-that sit in that tree (gitignored — keep it that way).
+- `KEY=gen[:LEN]` for random internal values (tag `rotation/agent`); `KEY=env:VAR` for a
+  value the user gave you (export it, never put it on a command line), with
+  `--rotation manual` for third-party keys and keys that encrypt data.
+- List the written `<app>-secret.externalsecret.yaml` under `resources:` in the app's
+  `kustomization.yaml`. The item is tagged `repo/home-cluster-private`; its title and note
+  are in 1Password only, not in any public file.
+- A value that contains another secret (a DB URL with the role password) is a template in
+  the ExternalSecret: see `../home-cluster/AGENTS.md` "Values built from other secrets".
+- Change a value later: `../home-cluster/.taskfiles/secrets/op-secret.py set <title> --field KEY=gen:64`.
 
 ### Phase 4 — commit, push, verify
 

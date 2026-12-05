@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-This is a home Kubernetes cluster repository using ArgoCD for GitOps. Applications are deployed using Helm charts with custom values, and secrets are managed using SOPS encryption with ksops.
+This is a home Kubernetes cluster repository using ArgoCD for GitOps. Applications are deployed using Helm charts with custom values. Secrets come from 1Password (vault `homelab`) through External Secrets; SOPS/ksops is frozen and being removed.
 
 ## Repository Structure
 
@@ -12,9 +12,8 @@ This is a home Kubernetes cluster repository using ArgoCD for GitOps. Applicatio
 ```
 kubernetes/apps/<namespace>/<app-name>/
 ├── values.yaml                 # Helm chart values
-├── kustomization.yaml          # Kustomize configuration (if secrets exist)
-├── secret-generator.yaml       # ksops secret generator (if secrets exist)
-└── <secret-name>.sops.yaml     # SOPS-encrypted secrets (if needed)
+├── kustomization.yaml          # Kustomize configuration (if secrets or extra manifests exist)
+└── <secret-name>.externalsecret.yaml  # ExternalSecret: a Secret from 1Password (if needed)
 ```
 
 ### ArgoCD Applications
@@ -65,32 +64,53 @@ route:
 **Chart Repository Changes:**
 - Replace `https://bjw-s.github.io/helm-charts/` with `ghcr.io/bjw-s-labs/helm`
 
-### 3. Secret Management
-When secrets are needed, create three files:
+### 3. Secret Management (External Secrets + 1Password)
+Secret values live in 1Password, vault `homelab`, never in git. External Secrets
+(ClusterSecretStore `onepassword-connect`) makes each Kubernetes Secret from one item.
+**SOPS is frozen (2026-12-04): never create or add values to a `*.sops.yaml` file.** See
+"Secret Patterns" below for the few files that still use it.
 
-**secret-generator.yaml:**
-```yaml
-apiVersion: viaduct.ai/v1
-kind: ksops
-metadata:
-  name: <app-name>-secret-generator
-  annotations:
-    config.kubernetes.io/function: |
-      exec:
-        path: ksops
-files:
-  - ./<secret-file>.sops.yaml
+One Secret = one 1Password item (Secure Note, title = the Secret name, one concealed field per
+key with the key as its label). Make both with the tool (it needs PyYAML through `uv`):
+```bash
+OP_SERVICE_ACCOUNT_TOKEN="$(cat ~/.config/op/claude-workstation.token)" \
+  .taskfiles/secrets/op-secret.py new --name <app>-secret --namespace <namespace> \
+  --dir kubernetes/apps/<namespace>/<app> \
+  --field SECRET_KEY=gen:64 --field API_KEY=env:API_KEY --rotation manual
 ```
+- `KEY=gen[:LEN]` makes a new random value. `KEY=env:VAR` takes a value you were given (a
+  third-party key) from an environment variable. Never put a value on the command line.
+- `--rotation`: the class of the `env:` values. `manual` = only the owner can rotate it
+  (third-party keys, keys that encrypt data or pair devices). `gen` values are always `agent`.
+- It writes `<name>.externalsecret.yaml` in `--dir`. Add that file to the app's
+  `kustomization.yaml` under `resources:`.
 
-**kustomization.yaml:**
+Item tags: `k8s`, `ns/<namespace>`, `repo/<repo>`, and the rotation tags `rotation/agent`
+(an agent can rotate at least one value alone), `rotation/manual` (at least one value needs the
+owner) and `rotated/<yyyy-mm>` (every agent value has a new value since the move off SOPS).
+
+Change a value: `.taskfiles/secrets/op-secret.py set <title> --field KEY=gen[:LEN]` (or
+`KEY=env:VAR`; `--tag rotated/<yyyy-mm>` adds a tag). External Secrets updates the Secret
+within `refreshInterval` (1h); to update at once:
+`kubectl -n <ns> annotate externalsecret <name> force-sync=$(date +%s) --overwrite`.
+Restart the app if it reads the value only at start (reloader does this for annotated apps).
+
+A value built from other secrets (a `DATABASE_URL` with the role password) uses a template in
+the ExternalSecret, so the password exists in one item only:
 ```yaml
-apiVersion: kustomize.config.k8s.io/v1beta1
-kind: Kustomization
-generators:
-  - secret-generator.yaml
+  target:
+    name: <app>-secret
+    template:
+      engineVersion: v2
+      data:
+        DATABASE_URL: "postgresql://<app>:{{ .pg_password }}@postgres-17-cluster-rw.database.svc.cluster.local:5432/<app>"
+        API_KEY: "{{ .API_KEY }}"
+  data:
+    - secretKey: pg_password
+      remoteRef: { key: pg-role-<app>, property: password }
+    - secretKey: API_KEY
+      remoteRef: { key: <app>-secret, property: API_KEY }
 ```
-
-**<secret-file>.sops.yaml:** (write plaintext values, then `sops --encrypt --in-place` it yourself before committing)
 
 ### 3b. Backups (Kopiur) — house rule
 
@@ -294,11 +314,17 @@ Three Gateways, all in `network`, GatewayClass `envoy` (Envoy Gateway, Argo app 
 
 ## Secret Patterns
 
-- Never commit unencrypted secrets — encrypt with `sops --encrypt --in-place <file>.sops.yaml` before `git add`, and verify `stringData` values show `ENC[...]`
-- Encrypt/edit secrets directly yourself: `.sops.yaml` creation rules auto-match `kubernetes/**/*.sops.yaml` and `SOPS_AGE_KEY_FILE` is exported via mise (`.mise.human.toml`, loaded only with `MISE_ENV=human`; agents use `MISE_ENV=agent`), so no flags are needed (`sops <file>` to edit, `sops decrypt <file>` to read)
-- **NEVER commit or push the age PRIVATE key** (`age.key`, `*.agekey`, `*.key`) or any decrypted key material — these are gitignored; only the public age recipient goes in `.sops.yaml`
-- Use descriptive names for secret files (e.g., `authelia-initdb-secret.sops.yaml`)
-- Multiple secrets can be referenced in one secret-generator
+- **Never commit a secret value**, encrypted or not. Values go into 1Password only (see 3.).
+- **SOPS is frozen.** Do not create a `*.sops.yaml` file or add a value to one. The files that
+  still exist are moved by `.taskfiles/secrets/op-secret.py migrate` and then deleted. Until
+  they move, you may edit only these, with `sops <file>` (`SOPS_AGE_KEY_FILE` comes from
+  `.mise.human.toml`, which loads only with `MISE_ENV=human`): the lldap bootstrap users and
+  groups, the DNSEndpoints and ClusterIssuers (config kept private, not Secrets), and the
+  `argo-system` Secrets.
+- **NEVER commit or push the age PRIVATE key** (`age.key`, `*.agekey`, `*.key`) or any
+  decrypted key material. These are gitignored.
+- The 1Password Connect credentials and token are the only secrets outside the `homelab`
+  vault: `task bootstrap:apps` makes them from the owner's Private vault with `op`.
 
 ## Development Notes
 
@@ -310,6 +336,6 @@ Three Gateways, all in `network`, GatewayClass `envoy` (Envoy Gateway, Argo app 
 - when possible run containers as user 3000
 - I use a central PG database (CNPG `postgres-17-cluster`) where possible. CNPG creates each app's role and database (`managed.roles` + a `Database` CR in `kubernetes/apps/database/postgres-17-cluster/`); do NOT add a postgres-init init container or put the superuser password in an app namespace. See @kubernetes/apps/lubelog/lubelog/ and the add-argo-app skill Phase 3
 - I use a central valkey deployment as my redis equivalent. Each app gets its own DB index and its own
-  ACL user limited to that index (`user` lines in `kubernetes/apps/valkey/valkey/valkey-conf.sops.yaml`);
-  there is no shared password. See the add-argo-app skill Phase 3
+  ACL user limited to that index (`user` lines in the `valkey.conf` field of the 1Password item
+  `valkey-secret`); there is no shared password. See the add-argo-app skill Phase 3
 - ALWAYS pin container images to a concrete version-number tag plus sha256 digest (e.g. `tag: 3.1.2@sha256:...`). NEVER use `latest` — it breaks Renovate version tracking and makes rollbacks ambiguous. Only fall back to `latest@sha256:...` when the image publishes no versioned tags at all.

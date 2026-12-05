@@ -27,7 +27,7 @@ This document provides comprehensive guidelines for developing, deploying, and m
 1. [Directory Structure](#directory-structure)
 2. [Argo CD Application Definition](#argo-cd-application-definition)
 3. [Values.yaml Configuration](#valuesyaml-configuration)
-4. [Secrets Management with ksops](#secrets-management-with-ksops)
+4. [Secrets Management (External Secrets + 1Password)](#secrets-management-external-secrets--1password)
 5. [Routing (HTTPRoutes)](#routing-httproutes)
 6. [Persistence Configuration](#persistence-configuration)
 7. [Security Context](#security-context)
@@ -44,8 +44,7 @@ Each application follows a consistent directory structure:
 kubernetes/apps/<namespace>/<app-name>/
 ├── kustomization.yaml          # Required if using secrets or configmaps
 ├── values.yaml                 # Helm chart values
-├── secret-generator.yaml       # ksops generator (if secrets needed)
-├── <app-name>-secret.sops.yaml # SOPS-encrypted secrets (if needed)
+├── <app-name>-secret.externalsecret.yaml  # a Secret from 1Password (if secrets needed)
 └── <config-file>.yaml          # Additional configs (configmaps, etc.)
 
 kubernetes/argo/apps/<namespace>/<app-name>.yaml  # Argo CD Application definition
@@ -239,82 +238,76 @@ service:
 
 ---
 
-## Secrets Management with ksops
+## Secrets Management (External Secrets + 1Password)
 
-### Required Files
+Secret values live in 1Password, vault `homelab`, never in git. External Secrets (Argo app
+`external-secrets`, ClusterSecretStore `onepassword-connect`, through the
+`onepassword-connect` app) makes each Kubernetes Secret from one 1Password item.
 
-When an app needs secrets, create these files:
+**SOPS is frozen (2026-12-04).** Never create a `*.sops.yaml` file or add a value to one.
+The files that remain move with `.taskfiles/secrets/op-secret.py migrate` and are then
+deleted. Until then you may edit only the lldap bootstrap users/groups, the DNSEndpoints and
+ClusterIssuers (config kept private, not Secrets) and the `argo-system` Secrets, with `sops`.
+**NEVER commit the age private key** (`age.key`, `*.agekey`, `*.key`) or any decrypted value.
 
-**1. kustomization.yaml:**
+### New Secret
+
+One Secret = one item: a Secure Note, title = the Secret name, one concealed field per key
+(label = the key). The tool makes the item and the ExternalSecret:
+
+```bash
+OP_SERVICE_ACCOUNT_TOKEN="$(cat ~/.config/op/claude-workstation.token)" \
+  .taskfiles/secrets/op-secret.py new --name <app>-secret --namespace <namespace> \
+  --dir kubernetes/apps/<namespace>/<app> \
+  --field SECRET_KEY=gen:64 --field API_KEY=env:API_KEY --rotation manual
+```
+
+- `KEY=gen[:LEN]`: a new random value. `KEY=env:VAR`: a value you were given, read from an
+  environment variable. Never put a value on a command line.
+- `--rotation` is the class of the `env:` values: `manual` (only the owner can rotate it: a
+  third-party key, or a key that encrypts data or pairs devices) or `agent`.
+- Add the written `<name>.externalsecret.yaml` to `kustomization.yaml` `resources:`.
 
 ```yaml
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-generators:
-  - secret-generator.yaml
+resources:
+  - <app-name>-secret.externalsecret.yaml
 ```
 
-**2. secret-generator.yaml:**
+Tags on every item: `k8s`, `ns/<namespace>`, `repo/<repo>`, plus `rotation/agent` (an agent
+can rotate at least one value alone), `rotation/manual` (at least one value needs the owner)
+and `rotated/<yyyy-mm>` (every agent value is new since the move off SOPS). The item's note
+lists the class of each field.
+
+### Change or rotate a value
+
+```bash
+.taskfiles/secrets/op-secret.py set <title> --field KEY=gen:64 [--tag rotated/2026-12]
+kubectl -n <ns> annotate externalsecret <name> force-sync=$(date +%s) --overwrite  # else within 1h
+```
+
+Restart the app if it reads the value only at start (reloader does it for annotated apps).
+
+### Values built from other secrets
+
+A `DATABASE_URL` that holds the role password uses an ExternalSecret template, so the
+password lives in one item (`pg-role-<app>`) for both the CNPG role and the app:
 
 ```yaml
-apiVersion: viaduct.ai/v1
-kind: ksops
-metadata:
-  name: <app-name>-secret-generator
-  annotations:
-    config.kubernetes.io/function: |
-      exec:
-        path: ksops
-files:
-  - ./<app-name>-secret.sops.yaml
+  target:
+    name: <app>-secret
+    template:
+      engineVersion: v2
+      data:
+        DATABASE_URL: "postgresql://<app>:{{ .pg_password }}@postgres-17-cluster-rw.database.svc.cluster.local:5432/<app>"
+  data:
+    - secretKey: pg_password
+      remoteRef: { key: pg-role-<app>, property: password }
 ```
 
-**3. <app-name>-secret.sops.yaml:** (encrypted with SOPS)
-
-```yaml
-apiVersion: v1
-kind: Secret
-metadata:
-  name: <app-name>-secret
-  namespace: <namespace>
-type: Opaque
-stringData:
-  SECRET_KEY: encrypted-value
-```
-
-**Important:** When creating new secrets:
-
-- Create the secret file with the real plaintext values, then **encrypt it in
-  place yourself**:
-  ```bash
-  sops --encrypt --in-place kubernetes/apps/<namespace>/<app>/<app>-secret.sops.yaml
-  ```
-  `.sops.yaml`'s creation rules auto-match `kubernetes/**/*.sops.yaml` (age
-  recipient + `encrypted_regex: ^(data|stringData)$`) and `SOPS_AGE_KEY_FILE`
-  is exported via mise, so no flags are needed. That export, plus `KUBECONFIG`,
-  `TALOSCONFIG` and the MCP token, comes from `.mise.human.toml`, which loads
-  only with `MISE_ENV=human`; `.mise.toml` holds tool pins only, and agent runs
-  use `MISE_ENV=agent`. Editing/reading an existing
-  secret: `sops <file>`, `sops set <file> '["stringData"]["KEY"]' '"value"'`,
-  or `sops decrypt <file>`.
-- **NEVER commit a plaintext secret.** Encrypt before `git add` and verify the
-  `stringData` values show `ENC[...]` (`grep -q 'ENC\[' <file>`).
-- **NEVER commit the age private key** (`age.key`, `*.agekey`, `*.key`) or any
-  decrypted key material. These are gitignored — keep it that way; never paste a
-  private key into a tracked file, and never push one to GitHub. Only the
-  **public** age recipient belongs in `.sops.yaml`.
-
-### Multiple Secrets
-
-For apps with multiple secrets (e.g., authelia):
-
-```yaml
-# secret-generator.yaml
-files:
-  - ./authelia-initdb-secret.sops.yaml
-  - ./authelia-oidc-private-key.sops.yaml
-  - ./authelia-secret.sops.yaml
-```
+A Secret with a `type` or labels (CNPG `cnpg.io/reload`, Argo repository secrets) sets them
+under `target.template.type` and `target.template.metadata.labels`.
 
 ### ConfigMaps
 
@@ -330,8 +323,6 @@ configMapGenerator:
       - configuration.yaml=./<app-name>-config.yaml
     options:
       disableNameSuffixHash: true
-generators:
-  - secret-generator.yaml
 ```
 
 ---
@@ -676,11 +667,12 @@ containers:
 The central CNPG cluster (`postgres-17-cluster`, namespace `database`) owns every
 app role and database: `managed.roles` in
 `kubernetes/apps/database/postgres-17-cluster/postgres-17-cluster.yaml`, a
-`Database` per app in `databases.yaml`, and the role password in
-`roles/<app>.sops.yaml` (Secret `pg-role-<app>`, keys `username`/`password`,
-label `cnpg.io/reload: "true"`). There is no postgres-init container and no
-superuser password in app namespaces. The app's own secret carries only its
-connection string, with the same password:
+`Database` per app in `databases.yaml`, and the role password in the 1Password
+item `pg-role-<app>` (fields `username`/`password`), which an ExternalSecret in
+`roles/` turns into Secret `pg-role-<app>` with label `cnpg.io/reload: "true"`.
+There is no postgres-init container and no superuser password in app namespaces.
+The app's own ExternalSecret builds its connection string from the same item
+(template, see "Values built from other secrets"):
 
 ```yaml
 controllers:
