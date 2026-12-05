@@ -19,8 +19,24 @@ spec:
   type: egress
   replicas: 1
   hostnamePrefix: defiance-egress
+  proxyClass: defiance-egress
   tags:
     - tag:k8s-defiance
+---
+# The console is behind a subnet route (defiance-router advertises
+# 10.27.10.0/24), and a proxy accepts no subnet routes by default. Keeps the
+# per-proxy metrics of the default ProxyClass (metrics), which this replaces.
+apiVersion: tailscale.com/v1alpha1
+kind: ProxyClass
+metadata:
+  name: defiance-egress
+spec:
+  tailscale:
+    acceptRoutes: true
+  metrics:
+    enable: true
+    serviceMonitor:
+      enable: true
 ---
 apiVersion: v1
 kind: Service
