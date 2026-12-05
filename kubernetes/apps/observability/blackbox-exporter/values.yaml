@@ -5,7 +5,7 @@ image:
   registry: quay.io
   repository: prometheus/blackbox-exporter
   # changelog: GH releases prometheus/blackbox_exporter
-  tag: v0.29.1@sha256:ea1c7aa3ef3f307cd03e85f34abb604478ccb90b567fc690da0cd9776da76b13
+  tag: v0.30.0@sha256:d3ba6493692667093eba46635d7ab4ea31bc462825572990faac0bb824bdbd95
 podSecurityContext:
   # Unprivileged ICMP: lets a non-root process open ping sockets, so the icmp
   # module works without NET_RAW. A namespaced "safe" sysctl.
