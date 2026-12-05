@@ -4,11 +4,11 @@ kind: Kustomization
 resources:
   - ./pdb.yaml
   - ./referencegrant.yaml
+  - authelia-oidc-private-key.externalsecret.yaml
+  - authelia-secret.externalsecret.yaml
 configMapGenerator:
   - name: authelia-config
     files:
       - configuration.yaml=./authelia-config.yaml
     options:
       disableNameSuffixHash: true
-generators:
-  - secret-generator.yaml

@@ -6,3 +6,5 @@ generators:
 
 generatorOptions:
   disableNameSuffixHash: true
+resources:
+  - secret.externalsecret.yaml

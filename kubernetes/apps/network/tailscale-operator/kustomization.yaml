@@ -5,5 +5,4 @@ resources:
   - ./connector.yaml
   - ./prometheusrule.yaml
   - ./proxyclass.yaml
-generators:
-  - ./secret-generator.yaml
+  - operator-oauth.externalsecret.yaml

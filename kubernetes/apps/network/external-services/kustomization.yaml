@@ -4,8 +4,6 @@
 # and an HTTPRoute. Replaces the external-service-ingresses Helm chart.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-generators:
-  - secret-generator.yaml
 resources:
   - ./truenas.yaml
   - ./adguard-pi-02.yaml
@@ -14,3 +12,4 @@ resources:
   - ./frigate.yaml
   - ./silo.yaml
   - ./silo-console.yaml
+  - frigate-proxy-secret.externalsecret.yaml
