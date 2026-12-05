@@ -12,5 +12,7 @@ configMapGenerator:
       - metadata-backfill.py
     options:
       disableNameSuffixHash: true
-generators:
-  - secret-generator.yaml
+resources:
+  - calibre-nextgen-secret.externalsecret.yaml
+  - calibre-nextgen-acsm-activation.externalsecret.yaml
+  - calibre-nextgen-hardcover-secret.externalsecret.yaml

@@ -1,7 +1,5 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-generators:
-  - secret-generator.yaml
 configMapGenerator:
   - name: freshrss-config
     files:
@@ -17,3 +15,5 @@ configMapGenerator:
       - ext/i18n-fr-ext.php
 generatorOptions:
   disableNameSuffixHash: true
+resources:
+  - freshrss-secret.externalsecret.yaml

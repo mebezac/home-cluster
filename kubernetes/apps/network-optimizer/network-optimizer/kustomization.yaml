@@ -7,5 +7,5 @@ configMapGenerator:
       - identity.json
     options:
       disableNameSuffixHash: true
-generators:
-  - secret-generator.yaml
+resources:
+  - network-optimizer-identity-secret.externalsecret.yaml

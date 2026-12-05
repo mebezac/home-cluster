@@ -56,7 +56,7 @@ def create_item(title, fields, tags, notes):
                         stdin=json.dumps(body)))
     got = {f.get("label"): f.get("value") for f in out.get("fields", [])}
     for k, v in fields:
-        if got.get(k) != v:
+        if (got.get(k) or "") != v:
             raise SystemExit(f"FAIL: item {title}: field {k} did not round-trip")
     return out["id"]
 
@@ -174,6 +174,9 @@ def cmd_migrate(a):
     files = [f for d in gen for f in (d.get("files") or [])]
     moved, new_res = [], []
     for f in files:
+        if any(f.endswith(x) for x in (a.skip or [])):
+            print(f"SKIP {f}: --skip")
+            continue
         fpath = os.path.normpath(os.path.join(gdir, f))
         docs = sops_decrypt(fpath)
         if any(d.get("kind") != "Secret" for d in docs):
@@ -299,6 +302,7 @@ def main():
     m.add_argument("generator")
     m.add_argument("--classes", required=True, help="JSON: {\"ns/name\": {\"KEY\": agent|manual|none}}")
     m.add_argument("--titles", help="JSON: {\"ns/name\": \"item title\"} for names used twice")
+    m.add_argument("--skip", action="append", help="leave this file (suffix match) in SOPS")
     m.add_argument("--dry-run", action="store_true")
     n = sp.add_parser("new")
     n.add_argument("--name", required=True, help="the Kubernetes Secret name (and item title)")
