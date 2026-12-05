@@ -127,7 +127,7 @@ redis:
   # changelog: GH releases redis/redis (PR body only links docker-library-redis compare)
   image:
     repository: ecr-public.aws.com/docker/library/redis
-    tag: "8.12.0-alpine@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483"
+    tag: "8.12.1-alpine@sha256:87c61606a75b9881ae72965b6c1e3a6d676294877cad108035812c34b06b7434"
   exporter:
     enabled: true
     # Chart-default image, pinned with a digest; moves with the chart version (Renovate group).
