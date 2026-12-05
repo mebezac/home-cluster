@@ -17,7 +17,7 @@ spec:
     - repoURL: ghcr.io/home-operations/charts
       chart: tuppr
       # changelog: GH releases home-operations/tuppr (v1alpha1: read every release for CRD and policy changes)
-      targetRevision: 0.5.15
+      targetRevision: 0.5.16
       helm:
         releaseName: tuppr
         valueFiles:
