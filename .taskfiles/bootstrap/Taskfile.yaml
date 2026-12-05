@@ -33,6 +33,8 @@ tasks:
       # git: op reads them from the Private vault (needs `op signin` first).
       - kubectl create namespace external-secrets --dry-run=client -o yaml | kubectl apply --server-side --filename -
       - '{{if eq .OP_SECRET_EXISTS "false"}}kubectl --namespace external-secrets create secret generic onepassword-connect-secret --from-literal=1password-credentials.json="$(op read "{{.OP_CONNECT_ITEM}}/credentials-base64")"{{end}}'
+      # The Connect token for External Secrets (ClusterSecretStore onepassword-connect).
+      - '{{if eq .OP_TOKEN_EXISTS "false"}}kubectl --namespace external-secrets create secret generic onepassword-connect-token --from-literal=token="$(op read "{{.OP_CONNECT_ITEM}}/credential")"{{end}}'
       - helmfile --file {{.KUBERNETES_DIR}}/bootstrap/helmfile.yaml apply --skip-diff-on-install --suppress-diff
       - kubectl apply --server-side --filename {{.KUBERNETES_DIR}}/argo
     vars:
@@ -41,6 +43,8 @@ tasks:
       OP_CONNECT_ITEM: op://Private/onepassword-connect homelab-cluster
       OP_SECRET_EXISTS:
         sh: kubectl --namespace external-secrets get secret onepassword-connect-secret &>/dev/null && echo true || echo false
+      OP_TOKEN_EXISTS:
+        sh: kubectl --namespace external-secrets get secret onepassword-connect-token &>/dev/null && echo true || echo false
     preconditions:
       - test -f {{.KUBECONFIG}}
       - test -f {{.KUBERNETES_DIR}}/bootstrap/helmfile.yaml

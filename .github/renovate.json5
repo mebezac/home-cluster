@@ -222,6 +222,32 @@
     },
     {
       description: [
+        "External Secrets Group",
+        "Chart-default image pinned with a digest in our values: the chart and its image must move in one PR, or the chart bump keeps the old image.",
+      ],
+      groupName: "External Secrets",
+      group: {
+        commitMessageTopic: "{{{groupName}}} group",
+      },
+      matchPackageNames: [
+        "external-secrets",
+        "ghcr.io/external-secrets/charts/external-secrets",
+        "ghcr.io/external-secrets/external-secrets",
+      ],
+    },
+    {
+      description: [
+        "1Password Connect Group",
+        "connect-api and connect-sync talk over a bus in one pod: move them in one PR.",
+      ],
+      groupName: "1Password Connect",
+      group: {
+        commitMessageTopic: "{{{groupName}}} group",
+      },
+      matchPackageNames: ["/^ghcr\\.io/1password/connect-/"],
+    },
+    {
+      description: [
         "CloudNativePG Operator Group",
         "Chart-default images pinned with a digest in our values (2026-11-28): the chart and its images must move in one PR, or the chart bump keeps the old image. Exact names: /cloudnative-pg/ would also catch the postgresql images and the barman plugin.",
       ],

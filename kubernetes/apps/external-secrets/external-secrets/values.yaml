@@ -1,0 +1,18 @@
+# External Secrets Operator: makes Kubernetes Secrets from 1Password items (ClusterSecretStore
+# onepassword-connect, through the onepassword-connect app in this namespace).
+installCRDs: true
+serviceMonitor:
+  enabled: true
+# Chart-default image (controller, webhook and cert-controller use the same one), pinned with a
+# digest; moves with the chart version (Renovate group "External Secrets").
+image:
+  repository: ghcr.io/external-secrets/external-secrets
+  tag: "v2.15.0@sha256:6888f243e5f8f7592c6d7fae2a5547c9e33531441b47b53807b9093b25a00e31"
+webhook:
+  image:
+    repository: ghcr.io/external-secrets/external-secrets
+    tag: "v2.15.0@sha256:6888f243e5f8f7592c6d7fae2a5547c9e33531441b47b53807b9093b25a00e31"
+certController:
+  image:
+    repository: ghcr.io/external-secrets/external-secrets
+    tag: "v2.15.0@sha256:6888f243e5f8f7592c6d7fae2a5547c9e33531441b47b53807b9093b25a00e31"
