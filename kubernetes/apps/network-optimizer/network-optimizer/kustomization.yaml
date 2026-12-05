@@ -9,3 +9,4 @@ configMapGenerator:
       disableNameSuffixHash: true
 resources:
   - network-optimizer-identity-secret.externalsecret.yaml
+  - defiance-egress.yaml

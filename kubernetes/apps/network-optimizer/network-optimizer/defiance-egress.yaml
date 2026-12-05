@@ -1,0 +1,65 @@
+# In-cluster name for the UniFi Express 7 at the "defiance" offsite (the in-laws'
+# house), so Network Optimizer can manage that site with no on-site agent. The
+# console sits behind the tailnet subnet router defiance-router (tag:defiance,
+# 10.27.10.0/24), and cluster pods cannot route to the tailnet, so the Tailscale
+# operator runs an egress proxy (in network) and rewrites externalName to point at
+# it. The Argo app ignores that field.
+#
+# In Network Optimizer, the site's console URL and gateway SSH host are
+# defiance-console.network-optimizer.svc.cluster.local.
+#
+# Tailnet identity: tag:k8s-defiance. The tailnet policy (mebezac/tailscale-acl)
+# lets that tag reach 10.27.10.1 on tcp:443, tcp:22 and udp:161 only. The cluster
+# opens every connection; nothing at the site reaches back.
+apiVersion: tailscale.com/v1alpha1
+kind: ProxyGroup
+metadata:
+  name: defiance-egress
+spec:
+  type: egress
+  replicas: 1
+  hostnamePrefix: defiance-egress
+  tags:
+    - tag:k8s-defiance
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: defiance-console
+  annotations:
+    tailscale.com/tailnet-ip: "10.27.10.1"
+    tailscale.com/proxy-group: defiance-egress
+spec:
+  type: ExternalName
+  externalName: placeholder
+  ports:
+    - name: https
+      port: 443
+      protocol: TCP
+    - name: ssh
+      port: 22
+      protocol: TCP
+    - name: snmp
+      port: 161
+      protocol: UDP
+---
+# Network Optimizer runs with hostNetwork, so Cilium sees it as the node (host /
+# remote-node), not as a pod identity. Only the nodes may use the proxy: no other
+# pod in the cluster can reach the defiance site through it. No port list: a
+# ProxyGroup Service maps each port to an allocated pod port (for example
+# 443 -> 10488), and the tailnet grant already limits the ports.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: defiance-egress-ingress
+  namespace: network
+spec:
+  endpointSelector:
+    matchLabels:
+      tailscale.com/managed: "true"
+      tailscale.com/parent-resource: defiance-egress
+      tailscale.com/parent-resource-type: proxygroup
+  ingress:
+    - fromEntities:
+        - host
+        - remote-node
