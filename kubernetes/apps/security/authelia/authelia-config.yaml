@@ -166,7 +166,7 @@ identity_providers:
             subject: group:apps_user
       # OpenCloud (files.laboratory.casa): admins with 2FA, household members with
       # one factor. Everyone else is denied. OpenCloud maps the same two groups to
-      # its admin/user roles (proxy.role_assignment in opencloud-config.sops.yaml).
+      # its admin/user roles (proxy.role_assignment in the 1Password item opencloud-config).
       opencloud_users:
         default_policy: deny
         rules:
@@ -544,7 +544,7 @@ identity_providers:
         userinfo_signed_response_alg: "none"
         token_endpoint_auth_method: "client_secret_basic"
       # Reckage — personal media/collection tracker (git.laboratory.casa/zac/reckage).
-      # Confidential client (secret via SOPS in reckage-secret), client_secret_basic
+      # Confidential client (secret in the 1Password item reckage-secret), client_secret_basic
       # + PKCE S256. Redirect + post-logout derive from PUBLIC_URL (/auth/callback,
       # /login). Requests only openid/profile/email — the app reads no groups.
       - client_id: "kaAmxuYPrOYdslgGuQ5073gXb1-LyY~Z88LnypcJQPDOOV3FR_JanKfoBeoTonXg8QMwzQ9G"
@@ -564,7 +564,7 @@ identity_providers:
         userinfo_signed_response_alg: "none"
         token_endpoint_auth_method: "client_secret_basic"
       # pcab — podcast ad-blocker (github.com/mebezac/pcab). Confidential client
-      # (secret via SOPS in pcab-secret), client_secret_basic + PKCE S256.
+      # (secret in the 1Password item pcab-secret), client_secret_basic + PKCE S256.
       # OIDC is pcab's only auth; /feeds/* bypass it via per-podcast URL tokens.
       - client_id: "vhgmgEbo_H_j27QSNDnQG7YuwihZvr1qnZ_dS2moZa0eDMPLwulMdjb5wgDf92l.Giek9zCI"
         client_name: "pcab"
