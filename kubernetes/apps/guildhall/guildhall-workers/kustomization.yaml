@@ -7,5 +7,8 @@ resources:
   - admission.yaml
   - egress-admission.yaml
   - service-account.yaml
-generators:
-  - secret-generator.yaml
+  - registry-pull.externalsecret.yaml
+  - worker-01-token.externalsecret.yaml
+  - worker-02-token.externalsecret.yaml
+  - worker-03-token.externalsecret.yaml
+  - worker-04-token.externalsecret.yaml

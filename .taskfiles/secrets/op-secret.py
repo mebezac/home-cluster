@@ -142,16 +142,17 @@ def add_resources(kpath, entries):
 
 def drop_generator(kpath, genfile):
     s = open(kpath).read()
-    s = re.sub(rf"^[ \t]*-\s*(\./)?{re.escape(genfile)}\s*\n", "", s, flags=re.M)
+    s = re.sub(rf"^[ \t]*-\s*(\./)?{re.escape(genfile)}[ \t]*(\n|\Z)", "", s, flags=re.M)
     # a generators: key with no items left
     s = re.sub(r"^generators:\s*\n(?=(?:[ \t]*#.*\n)*(?:[A-Za-z]|\Z))", "", s, flags=re.M)
+    s = re.sub(r"^generators:\s*\Z", "", s, flags=re.M)
     open(kpath, "w").write(s)
 
 
 def drop_from_generator(gpath, files):
     s = open(gpath).read()
     for f in files:
-        s = re.sub(rf"^[ \t]*-\s*(\./)?{re.escape(f)}\s*\n", "", s, flags=re.M)
+        s = re.sub(rf"^[ \t]*-\s*(\./)?{re.escape(f)}[ \t]*(\n|\Z)", "", s, flags=re.M)
     open(gpath, "w").write(s)
     import yaml
     left = [d for d in yaml.safe_load_all(s) if d]

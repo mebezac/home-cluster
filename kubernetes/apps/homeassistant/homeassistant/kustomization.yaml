@@ -2,8 +2,8 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: homeassistant
-generators:
-  - secret-generator.yaml
 resources:
   - authelia.yaml
   - configmap.yaml
+  - secrets.externalsecret.yaml
+  - homeassistant-metrics.externalsecret.yaml

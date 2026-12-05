@@ -3,5 +3,8 @@ kind: Kustomization
 resources:
   - private-runner-egress.yaml
   - private-runner-network-policy.yaml
-generators:
-  - secret-generator.yaml
+  - guildhall-secret.externalsecret.yaml
+  - guildhall-runner-secret.externalsecret.yaml
+  - guildhall-registry.externalsecret.yaml
+  - guildhall-host-ssh.externalsecret.yaml
+  - guildhall-builder-transport.externalsecret.yaml

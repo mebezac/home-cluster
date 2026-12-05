@@ -1,8 +1,6 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: observability
-generators:
-  - secret-generator.yaml
 # Custom Homelab dashboards (Grafana folder "Homelab"); the Media one lives in
 # the private repo. The sidecar loads any grafana_dashboard ConfigMap.
 generatorOptions:
@@ -24,3 +22,6 @@ configMapGenerator:
   - name: dashboard-homelab-rightsizing
     files:
       - dashboards/homelab-rightsizing.json
+resources:
+  - grafana-secret.externalsecret.yaml
+  - grafana-image-renderer-secret.externalsecret.yaml
