@@ -64,6 +64,7 @@ spec:
 # pod in the cluster can reach the defiance site through it. No port list: a
 # ProxyGroup Service maps each port to an allocated pod port (for example
 # 443 -> 10488), and the tailnet grant already limits the ports.
+# The monitoring scraper may reach only the proxy's metrics port.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -79,3 +80,12 @@ spec:
     - fromEntities:
         - host
         - remote-node
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            app.kubernetes.io/name: vmagent
+            app.kubernetes.io/instance: victoria-metrics-stack
+      toPorts:
+        - ports:
+            - port: "9002"
+              protocol: TCP

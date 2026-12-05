@@ -47,6 +47,14 @@ spec:
   destination:
     name: in-cluster
     namespace: network-optimizer
+  # The Tailscale operator rewrites the defiance-console egress Service's externalName.
+  ignoreDifferences:
+    - group: ""
+      kind: Service
+      name: defiance-console
+      namespace: network-optimizer
+      jsonPointers:
+        - /spec/externalName
   syncPolicy:
     automated:
       allowEmpty: true
@@ -62,3 +70,4 @@ spec:
         pod-security.kubernetes.io/warn-version: latest
     syncOptions:
       - CreateNamespace=true
+      - RespectIgnoreDifferences=true
