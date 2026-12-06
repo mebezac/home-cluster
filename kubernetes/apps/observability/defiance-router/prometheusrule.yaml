@@ -1,0 +1,118 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/monitoring.coreos.com/prometheusrule_v1.json
+# defiance-router (the Tailscale subnet router at the in-laws' house; infra
+# coreos/defiance-router). Nobody is on site, so these catch what would need
+# a visit or a remote fix. The smartctl-exporter app's SMART rules (sector
+# errors, SMART temperature, NVMe) also cover this disk; the rules here add what
+# they miss for this KingFast SSD (wear is in attribute 169, link errors).
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: defiance-router
+spec:
+  groups:
+    - name: defiance-router
+      rules:
+        - alert: DefianceRouterDown
+          expr: up{job="defiance-router"} == 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: defiance-router is unreachable for 15 min
+            description: >-
+              VictoriaMetrics cannot scrape node_exporter on defiance-router over Tailscale. The
+              remote access to the in-laws' site (the subnet route and Network Optimizer) is down
+              with it. Usual causes: their internet or power is out, or the box is off (BIOS AC
+              Recovery should power it on again). Check `tailscale status` for defiance-router and
+              the egress proxy pod in network (tag:k8s-monitoring).
+        - alert: DefianceRouterSmartctlDown
+          expr: up{job="defiance-router-smartctl"} == 0 and on (instance) up{job="defiance-router"} == 1
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: No SMART data from defiance-router
+            description: >-
+              The box is up, but smartctl_exporter (podman unit smartctl-exporter.service) does
+              not answer, so no SMART alert can fire for its SSD. `tailscale ssh
+              core@defiance-router`, then `systemctl status smartctl-exporter`.
+        - alert: DefianceRouterRebootLoop
+          expr: changes(node_boot_time_seconds{job="defiance-router"}[1h]) >= 2
+          for: 0m
+          labels:
+            severity: warning
+          annotations:
+            summary: defiance-router rebooted {{ $value }} times in 1 h
+            description: >-
+              Zincati reboots at most once a night (03:00-04:00 America/New_York). Repeated boots
+              mean greenboot is failing its checks (it rolls back after 3 tries) or the power is
+              unstable. `sudo journalctl -b -1 -u greenboot-healthcheck` and `rpm-ostree status`.
+        - alert: DefianceRouterUnitFailed
+          expr: node_systemd_unit_state{job="defiance-router", state="failed"} == 1
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: 'defiance-router: systemd unit {{ $labels.name }} failed'
+            description: >-
+              `tailscale ssh core@defiance-router`, then `systemctl status {{ $labels.name }}` and
+              `journalctl -u {{ $labels.name }}`.
+        - alert: DefianceRouterFilesystemFilling
+          expr: >-
+            100 * node_filesystem_avail_bytes{job="defiance-router", mountpoint=~"/sysroot|/boot"}
+            / node_filesystem_size_bytes{job="defiance-router", mountpoint=~"/sysroot|/boot"}
+            < 15
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: 'defiance-router {{ $labels.mountpoint }} has {{ $value | humanize }}% free'
+            description: >-
+              /boot (366 MB) holds the kernels of the OS deployments; a full /boot stops updates.
+              `rpm-ostree cleanup -r` removes the rollback deployment. /sysroot holds /var (logs,
+              container images): check `journalctl --disk-usage` and `podman image prune`.
+        - alert: DefianceRouterMemoryLow
+          expr: >-
+            100 * node_memory_MemAvailable_bytes{job="defiance-router"}
+            / node_memory_MemTotal_bytes{job="defiance-router"}
+            < 10
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: 'defiance-router has {{ $value | humanize }}% memory available'
+            description: >-
+              The box normally has about 90% of its 8 GB free. Find the process with `top` over
+              `tailscale ssh core@defiance-router`.
+        - alert: DefianceRouterHot
+          expr: max by (instance) (node_hwmon_temp_celsius{job="defiance-router", chip=~"platform_coretemp.*"}) > 85
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: 'defiance-router CPU is {{ $value | humanize }} °C'
+            description: >-
+              The Wyse 5070 has no fan and idles near 30 °C. Sustained heat means its vents are
+              blocked or it sits somewhere hot (a closed cabinet, next to the Express 7).
+        - alert: DefianceRouterSSDWear
+          # KingFast SSD: smartctl names attribute 169 Unknown_Attribute; its raw value is the
+          # % of life left (96 on 2026-12-06), so the chart's wear rule does not see it.
+          expr: 100 - smartctl_device_attribute{job="defiance-router-smartctl", attribute_id="169", attribute_value_type="raw"} >= 90
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: 'defiance-router SSD {{ $labels.device }} has used {{ $value | humanize }}% of its life'
+            description: Plan a replacement SSD (and a reinstall from infra coreos/defiance-router) on the next visit.
+        - alert: DefianceRouterSSDLinkErrors
+          # 30 lifetime UDMA CRC errors on 2026-12-06 (historic): alert only on new ones.
+          expr: increase(smartctl_device_attribute{job="defiance-router-smartctl", attribute_name="UDMA_CRC_Error_Count", attribute_value_type="raw"}[1d]) > 0
+          for: 0m
+          labels:
+            severity: warning
+          annotations:
+            summary: 'defiance-router SSD {{ $labels.device }} logged {{ $value | humanize }} new link (CRC) errors today'
+            description: >-
+              CRC errors are transfer errors between the SSD and the board (a loose M.2 seat or
+              connector), not flash wear. A steady rise needs a reseat on the next visit.

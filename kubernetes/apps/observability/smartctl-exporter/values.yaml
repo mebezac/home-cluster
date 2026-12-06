@@ -1,6 +1,8 @@
 fullnameOverride: smartctl-exporter
 # Pinned here (tag@sha256) instead of inheriting the chart appVersion, so Renovate
 # tracks the exporter image on its own. The chart renders "repository:tag".
+# On a bump, also update the same pin by hand in infra: role smartctl_exporter
+# and coreos/defiance-router/defiance-router.bu (Renovate does not read it).
 image:
   repository: quay.io/prometheuscommunity/smartctl-exporter
   # changelog: GH releases prometheus-community/smartctl_exporter
@@ -90,8 +92,9 @@ prometheusRules:
   enabled: true
   rules:
     # These rules have no job filter, so they also cover the off-cluster
-    # exporters: truenas-smartctl (3 NVMe + HDDs) and nuc02-smartctl (1 NVMe +
-    # 1 SATA SSD). In the cluster: a SATA disk on each non-Mac node and an NVMe
+    # exporters: truenas-smartctl (3 NVMe + HDDs), nuc02-smartctl (1 NVMe +
+    # 1 SATA SSD) and defiance-router-smartctl (1 SATA SSD; its wear and CRC
+    # rules are in observability/defiance-router). In the cluster: a SATA disk on each non-Mac node and an NVMe
     # (USB) and an Apple NVMe disk on each talmac. The chart's three NVMe rules (media errors,
     # critical warning, available spare) use their chart defaults.
     smartCTLDeviceSectorErrors:

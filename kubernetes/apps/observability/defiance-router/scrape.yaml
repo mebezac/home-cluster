@@ -1,0 +1,38 @@
+# defiance-router: node_exporter (Fedora's node-exporter package, layered on
+# Fedora CoreOS) and smartctl_exporter (podman container), both on the
+# tailnet IP, through the egress proxy in egress-service.yaml. Own job names
+# (not node-exporter): the stack's default node rules and dashboards assume a
+# Kubernetes node. Alerts: prometheusrule.yaml, plus the smartctl-exporter
+# app's SMART rules (no job filter, so they cover this disk too).
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMStaticScrape
+metadata:
+  name: defiance-router
+spec:
+  jobName: defiance-router
+  targetEndpoints:
+    - targets:
+        - defiance-router-exporters.observability.svc.cluster.local:9100
+      labels:
+        instance: defiance-router
+      path: /metrics
+      # The path crosses the internet over Tailscale (the site's ISP link).
+      scrapeTimeout: 20s
+      interval: 30s
+---
+# SMART for the KingFast 256 GB M.2 SATA SSD (sda, the only disk in use).
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMStaticScrape
+metadata:
+  name: defiance-router-smartctl
+spec:
+  jobName: defiance-router-smartctl
+  targetEndpoints:
+    - targets:
+        - defiance-router-exporters.observability.svc.cluster.local:9633
+      labels:
+        instance: defiance-router
+      path: /metrics
+      # smartctl reads the disk on each scrape; once a minute is plenty.
+      interval: 60s
+      scrapeTimeout: 50s

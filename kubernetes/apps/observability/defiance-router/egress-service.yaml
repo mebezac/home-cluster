@@ -1,0 +1,28 @@
+# In-cluster name for the exporters on defiance-router, the Tailscale subnet
+# router at the "defiance" offsite (the in-laws' house; infra
+# coreos/defiance-router). node_exporter (9100) and smartctl_exporter (9633)
+# listen only on its tailnet IP, and cluster pods cannot route to the tailnet,
+# so the Tailscale operator runs an egress proxy (in network) and rewrites
+# externalName to point at it. The Argo app ignores that field.
+#
+# Tailnet identity: tag:k8s-monitoring (shared with hh-chi-10tb). The tailnet
+# policy (mebezac/tailscale-acl) lets that tag reach tag:defiance on tcp 9100
+# and 9633 only. The cluster opens every connection; nothing at the site
+# reaches back (tag:defiance has no grant).
+apiVersion: v1
+kind: Service
+metadata:
+  name: defiance-router-exporters
+  annotations:
+    tailscale.com/tailnet-ip: 100.68.248.19
+    tailscale.com/tags: tag:k8s-monitoring
+spec:
+  type: ExternalName
+  externalName: placeholder
+  ports:
+    - name: node-exporter
+      port: 9100
+      protocol: TCP
+    - name: smartctl
+      port: 9633
+      protocol: TCP
