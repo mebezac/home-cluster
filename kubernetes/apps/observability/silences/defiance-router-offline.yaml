@@ -1,0 +1,17 @@
+# Who: zac. Why: defiance-router (the in-laws' Tailscale subnet router, Wyse
+# 5070) and the Express 7 are shut down at home from 2026-12-06 until install
+# day at the in-laws' house. Mutes every alert about that box: the
+# DefianceRouter* rules (observability/defiance-router) and the SmartCTL*
+# rules for its SSD, all labelled instance="defiance-router".
+# Ends by itself after 14 days. Delete this file on install day, once
+# up{job="defiance-router"} is 1 again.
+apiVersion: observability.giantswarm.io/v1alpha2
+kind: Silence
+metadata:
+  name: defiance-router-offline
+  namespace: observability
+spec:
+  matchers:
+    - name: instance
+      value: defiance-router
+  duration: 14d
