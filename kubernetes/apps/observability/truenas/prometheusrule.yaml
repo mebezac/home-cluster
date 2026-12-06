@@ -4,8 +4,10 @@
 # and holds SILO A, the NFS PVCs and the media. On 2026-11-19 the HDDs were
 # 1.6% busy (median) and 3.8% (average); the busiest 30 minutes in 7 days
 # stayed under 57% (one-off deletes, and Immich's nightly checksum hour at
-# 22:00 EST). So a sustained 70% means a new load. The HDDs are matched by
-# rotational=1, not by name: sdX names can change on a reboot.
+# 22:00 EST). So a sustained 70% means a new load — except during the
+# scheduled 35-day ZFS scrub on pool data, which reads both mirror HDDs at
+# ~80-90% busy for ~18 hours and is excluded via truenas_zpool_scrub_in_progress.
+# The HDDs are matched by rotational=1, not by name: sdX names can change on a reboot.
 # NAS down / stalled are blackbox-exporter's NASDown / NASServiceUnresponsive.
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
@@ -17,10 +19,14 @@ spec:
       rules:
         - alert: NASDisksBusy
           expr: >-
-            100 * rate(node_disk_io_time_seconds_total{job="truenas"}[5m])
-            * on (instance, device) group_left ()
-            (max by (instance, device) (node_disk_info{job="truenas", rotational="1"}))
-            > 70
+            (
+              100 * rate(node_disk_io_time_seconds_total{job="truenas"}[5m])
+              * on (instance, device) group_left ()
+              (max by (instance, device) (node_disk_info{job="truenas", rotational="1"}))
+              > 70
+            )
+            unless on (instance)
+            (truenas_zpool_scrub_in_progress{job="truenas", pool="data"} == 1)
           for: 30m
           labels:
             severity: warning
