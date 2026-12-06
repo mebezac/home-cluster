@@ -3,7 +3,12 @@ kind: Kustomization
 namespace: observability
 resources:
   - egress-service.yaml
-  - scrape.yaml
+  # PAUSED 2026-12-06: the box is shut down until install day at the in-laws'
+  # house. A failing scrape fires TargetDown and vmagent's TooManyScrapeErrors
+  # and TooManyLogs, which a silence on this box cannot cover without hiding
+  # real scrape errors. Put the line back on install day (and delete
+  # silences/defiance-router-offline.yaml once up{job="defiance-router"} is 1).
+  # - scrape.yaml
   - prometheusrule.yaml
 # The sidecar loads any grafana_dashboard ConfigMap (see grafana/kustomization.yaml).
 generatorOptions:
