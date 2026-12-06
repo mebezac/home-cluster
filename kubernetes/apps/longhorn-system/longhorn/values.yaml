@@ -102,7 +102,7 @@ image:
     supportBundleKit:
       repository: longhornio/support-bundle-kit
       # changelog: GH releases rancher/support-bundle-kit (PR body links SUSE BCI instead)
-      tag: "v0.0.98@sha256:e64a01db35396f967175adcfd0177d2a50e75765c51efe86e55f13f49095d1ae"
+      tag: "v1.1.2@sha256:296351b064625fa0a86333cd4e3d394d4363ada9aa51317f6740c06ea26411e5"
   # changelog: kubernetes-csi/external-{attacher,provisioner,resizer,snapshotter}, node-driver-registrar, livenessprobe CHANGELOG/CHANGELOG-X.Y.md (GH release bodies are stubs)
   csi:
     attacher:
