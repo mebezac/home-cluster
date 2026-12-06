@@ -156,7 +156,7 @@ identity_providers:
         rules:
           - policy: one_factor
             subject: group:apps_admin
-      # Paperless and Calibre-Web NextGen: household members and admins only.
+      # Paperless, Calibre-Web NextGen and TubeHaus: household members and admins only.
       paperless_users:
         default_policy: deny
         rules:
@@ -732,6 +732,26 @@ identity_providers:
         pkce_challenge_method: "S256"
         redirect_uris:
           - "https://bird.laboratory.casa/auth/openid-connect/callback"
+        scopes: ["openid", "profile", "email"]
+        response_types: ["code"]
+        grant_types: ["authorization_code"]
+        userinfo_signed_response_alg: "none"
+        token_endpoint_auth_method: "client_secret_basic"
+      # TubeHaus (tubehaus namespace). Plaintext secret in tubehaus-secret
+      # (HT_OIDC_CLIENT_SECRET). Sends PKCE S256 + client_secret_basic and reads
+      # preferred_username/email from userinfo_endpoint (unsigned JSON).
+      # No OIDC group mapping in TubeHaus: paperless_users gates access to
+      # apps_admin and apps_user (1FA); first OIDC login becomes owner.
+      - client_id: "tm7lvxrCmXKv7fdv-eh5g55bm4urVX1VV.ms9eUHDYDxLu4eCP9h7NqT73.VsV6LNhkG.k4U"
+        client_name: "TubeHaus"
+        client_secret: "$pbkdf2-sha512$310000$xwdr663FvcnEVEsFH4cszA$hugAnaf205P3q.Qv80Q2cJtc55/8MikDBW7qRNMypXzfWIcuq.CcbflbrcudBdu1jl0HyJntcuY0ky6xDn1v7g"
+        public: false
+        authorization_policy: "paperless_users"
+        consent_mode: "implicit"
+        require_pkce: true
+        pkce_challenge_method: "S256"
+        redirect_uris:
+          - "https://tube.laboratory.casa/api/p/auth/oidc/callback"
         scopes: ["openid", "profile", "email"]
         response_types: ["code"]
         grant_types: ["authorization_code"]

@@ -1,0 +1,221 @@
+defaultPodOptions:
+  automountServiceAccountToken: false
+  # Pause container acts as PID 1 and reaps finished yt-dlp/ffmpeg child processes
+  # (Kubernetes equivalent of `init: true` in upstream docker-compose.yml).
+  shareProcessNamespace: true
+  securityContext:
+    seccompProfile: { type: RuntimeDefault }
+
+controllers:
+  tubehaus:
+    strategy: Recreate
+    annotations:
+      reloader.stakater.com/auto: "true"
+    containers:
+      # TubeHaus Python backend + official Cloudflare WARP in proxy mode (127.0.0.1:40000).
+      # WARP lives inside this container so server/parts/warp.py can reconnect/re-register on
+      # YouTube bot-walls. Running warp-svc requires root + NET_ADMIN (no privileged or /dev/net/tun).
+      app:
+        image:
+          repository: ghcr.io/biolend83/tubehaus
+          tag: 2.7.0@sha256:c3849c31aa432ef9ee87b9fbf0ef39c8423b922f62593093f9fc9300341845c9
+        env:
+          TZ: America/New_York
+          HT_BIND: "0.0.0.0"
+          HT_PORT: &apiPort 3010
+          HT_STATE: /data
+          HT_PUBLIC_URL: https://tube.laboratory.casa
+          # Cloudflare WARP proxy mode on 127.0.0.1:40000 with auto-rotation.
+          HT_WARP: "1"
+          # Native Authelia OIDC; local password login/signup and Basic auth disabled.
+          TUBEHAUS_AUTH: accounts
+          HT_ACCOUNTS: "1"
+          HT_OIDC_ISSUER: https://login.laboratory.casa
+          HT_OIDC_CLIENT_ID: "tm7lvxrCmXKv7fdv-eh5g55bm4urVX1VV.ms9eUHDYDxLu4eCP9h7NqT73.VsV6LNhkG.k4U"
+          HT_OIDC_NAME: Authelia
+          HT_OIDC_ONLY: "1"
+          # Disable server-saved videos; keep temp merges and SABR cache on emptyDir.
+          HT_SAVED_MAX_GB: "0"
+          HT_DOWNLOAD_DIR: /data/dl
+          HT_SABR_DIR: /data/sabr
+        envFrom:
+          - secretRef:
+              name: tubehaus-secret
+        probes:
+          startup:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /api/p/health
+                port: *apiPort
+              initialDelaySeconds: 5
+              periodSeconds: 5
+              timeoutSeconds: 5
+              # Cold-start WARP registration + connect loop can take ~70s before the server binds.
+              failureThreshold: 24
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /api/p/health
+                port: *apiPort
+              periodSeconds: 30
+              timeoutSeconds: 10
+              failureThreshold: 3
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /api/p/health
+                port: *apiPort
+              periodSeconds: 15
+              timeoutSeconds: 5
+              failureThreshold: 3
+        securityContext:
+          runAsNonRoot: false
+          runAsUser: 0
+          runAsGroup: 0
+          readOnlyRootFilesystem: false
+          capabilities:
+            add:
+              - NET_ADMIN
+        resources:
+          # Python + WARP + Deno SABR + yt-dlp/ffmpeg + on-demand Whisper (ggml-base-q5_1).
+          requests:
+            cpu: 50m
+            memory: 256Mi
+          limits:
+            memory: 2Gi
+
+      # Caddy web UI + API/stream reverse proxy (serves /srv/web and enforces /api/p/auth/check).
+      web:
+        image:
+          repository: ghcr.io/biolend83/tubehaus-web
+          tag: 2.7.0@sha256:c774c788894050cebb7be9cfbc8438b74a6eedb97c956134dc3a2351b80315cd
+        env:
+          TZ: America/New_York
+          TUBEHAUS_SITE: ":8080"
+          TUBEHAUS_AUTH: accounts
+          TUBEHAUS_SERVER: 127.0.0.1:3010
+        probes:
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /robots.txt
+                port: &webPort 8080
+              periodSeconds: 30
+              timeoutSeconds: 5
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /api/p/health
+                port: *webPort
+              periodSeconds: 15
+              timeoutSeconds: 5
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 3000
+          runAsGroup: 3000
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            memory: 128Mi
+
+      # bgutil PO-token provider for yt-dlp (live streams). Listens on pod loopback 127.0.0.1:4416.
+      pot-provider:
+        image:
+          repository: docker.io/brainicism/bgutil-ytdlp-pot-provider
+          tag: 2.0.2@sha256:d7d34108b76e52c7d3b575fe9e797e4bf41c1b2a08f80c5292eff6f851ce8472
+        args: ["--host", "127.0.0.1"]
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 3000
+          runAsGroup: 3000
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+        resources:
+          requests:
+            cpu: 10m
+            memory: 64Mi
+          limits:
+            memory: 256Mi
+
+service:
+  app:
+    controller: tubehaus
+    ports:
+      http:
+        port: *webPort
+
+route:
+  app:
+    hostnames:
+      - tube.laboratory.casa
+    parentRefs:
+      - name: envoy-internal
+        namespace: network
+        sectionName: https
+    rules:
+      - backendRefs:
+          - identifier: app
+            port: http
+
+persistence:
+  data:
+    type: persistentVolumeClaim
+    suffix: data
+    storageClass: longhorn
+    accessMode: ReadWriteOnce
+    size: 1Gi
+    # A new PVC fills from its latest Kopiur snapshot (Restore tubehaus-data from the
+    # kopiur-backup source in the Argo app); a first install comes up empty.
+    dataSourceRef:
+      apiGroup: kopiur.home-operations.com
+      kind: Restore
+      name: tubehaus-data
+    advancedMounts:
+      tubehaus:
+        app:
+          - path: /data
+            subPath: state
+          - path: /var/lib/cloudflare-warp
+            subPath: warp
+  scratch:
+    type: emptyDir
+    advancedMounts:
+      tubehaus:
+        app:
+          - path: /data/dl
+            subPath: dl
+          - path: /data/sabr
+            subPath: sabr
+          - path: /tmp
+            subPath: tmp
+          - path: /var/tmp
+            subPath: vartmp
+  caddy-tmp:
+    type: emptyDir
+    advancedMounts:
+      tubehaus:
+        web:
+          - path: /data
+            subPath: data
+          - path: /config
+            subPath: config
