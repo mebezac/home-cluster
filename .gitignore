@@ -36,6 +36,7 @@ wiki
 !.claude/
 !.claude/**
 # ...but keep personal machine-local settings and runtime state out
+.agents/mcp_config.json
 .claude/settings.local.json
 .claude/worktrees/
 .claude/scheduled_tasks.lock
