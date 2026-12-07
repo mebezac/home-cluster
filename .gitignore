@@ -39,3 +39,8 @@ wiki
 .claude/settings.local.json
 .claude/worktrees/
 .claude/scheduled_tasks.lock
+# Python bytecode and patch leftovers
+__pycache__/
+*.pyc
+*.orig
+*.rej
