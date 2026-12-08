@@ -1,9 +1,0 @@
-# SwitchBot Plug Mini, MAC a0:76:4e:30:32:08, IoT-Local 10.25.41.111 (unifi-tofu
-# clients.tf). Moved from Tasmota 12.0.2.2 on 2026-12-07.
-substitutions:
-  name: plug-sb-02
-  api_key: !secret plug_sb_02_api_key
-  address: 10.25.41.111
-
-packages:
-  plug: !include packages/switchbot-plug-mini.yaml

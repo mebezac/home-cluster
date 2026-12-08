@@ -119,11 +119,14 @@ persistence:
     type: configMap
     name: esphome-devices
     globalMounts:
-      - path: /config/plug-sb-02.yaml
-        subPath: plug-sb-02.yaml
-        readOnly: true
       - path: /config/plug-sb-03.yaml
         subPath: plug-sb-03.yaml
+        readOnly: true
+      - path: /config/plug-sb-05.yaml
+        subPath: plug-sb-05.yaml
+        readOnly: true
+      - path: /config/plug-sb-08.yaml
+        subPath: plug-sb-08.yaml
         readOnly: true
       - path: /config/packages/switchbot-plug-mini.yaml
         subPath: switchbot-plug-mini.yaml
