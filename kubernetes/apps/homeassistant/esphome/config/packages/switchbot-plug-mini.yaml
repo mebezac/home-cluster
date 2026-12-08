@@ -1,15 +1,24 @@
 # SwitchBot Plug Mini (US, W1901400, ESP32-C3, 4 MB): relay, BL0937 power
 # monitoring and a Home Assistant Bluetooth proxy. Shared by every config/plug-sb-*.yaml,
-# which sets the `name` substitution.
+# which sets the `name` and `api_key` substitutions.
 #
 # The plugs first ran Tasmota and got ESPHome by OTA through Tasmota's file upload
-# (firmware.ota.bin), so they keep Tasmota's old 2x1856 KB partition table. That
-# only works from Tasmota < 12.1 (pre-safeboot layout); a safeboot plug needs serial.
+# (firmware.ota.bin), so they keep Tasmota's old partition table (2x 1856 KB app
+# slots, a small NVS). That only works from Tasmota < 12.1 (pre-safeboot layout); a
+# safeboot plug needs serial. Later updates are normal ESPHome OTA. The small NVS
+# limits the proxy's GATT service cache; a partition-table OTA could grow it but can
+# brick the plug on a power cut, so it is not done.
 # Network: HF_IOT with the IoT-Local PPSK key -> IoT-Local (10.25.41.0/24, no
 # internet), fixed IP from a DHCP reservation in unifi-tofu clients.tf.
-# Kept from the earlier plug-sb configs (2024): no MQTT and no API encryption
-# (a user reported boot loops with that combination), and BLE scanning only while
-# Home Assistant is connected (boot loops on 2023.12+ otherwise).
+#
+# BLE settings follow the official C3 proxy config
+# (github.com/esphome/bluetooth-proxies esp32-generic/esp32-generic-c3.yaml):
+# esp-idf, continuous scanning, no BLE 5.0 sdkconfig (it breaks proxy connections
+# with status 133, and ESPHome 2026.12 rejects it). No web_server: it costs RAM the
+# proxy needs. Revisited 2026-12-07; the 2024 scan-only-while-connected and
+# no-encryption workarounds are gone. If Wi-Fi drops come back, the esp32_ble_tracker
+# docs give the scan-only-while-connected variant (check api.connected with
+# state_subscription_only before stop_scan).
 esphome:
   name: ${name}
   friendly_name: ${name}
@@ -19,27 +28,17 @@ esp32:
   board: esp32-c3-devkitm-1
   framework:
     type: esp-idf
-    sdkconfig_options:
-      CONFIG_BT_BLE_50_FEATURES_SUPPORTED: y
-      CONFIG_BT_BLE_42_FEATURES_SUPPORTED: y
-      CONFIG_ESP_TASK_WDT_TIMEOUT_S: "10"
 
 logger:
 
 api:
-  on_client_connected:
-    - esp32_ble_tracker.start_scan:
-        continuous: true
-  on_client_disconnected:
-    - esp32_ble_tracker.stop_scan:
+  encryption:
+    key: ${api_key}
 
 ota:
   - platform: esphome
 
 safe_mode:
-
-web_server:
-  port: 80
 
 wifi:
   ssid: !secret wifi_ssid
@@ -54,7 +53,6 @@ captive_portal:
 esp32_ble_tracker:
   scan_parameters:
     active: true
-    continuous: false
 
 bluetooth_proxy:
   active: true
@@ -66,6 +64,9 @@ button:
     name: Restart with Factory Default Settings
 
 sensor:
+  # BL0937. current_resistor/voltage_divider are digiblur's values for this plug
+  # (digiblur.com/wiki/devices/plugs/switchbot_15_amp_w1901400); calibrate a plug
+  # against a meter with the calculator on esphome.io/components/sensor/hlw8012.
   - platform: hlw8012
     model: BL0937
     sel_pin:
@@ -89,6 +90,10 @@ sensor:
   - platform: wifi_signal
     name: Wi-Fi Signal
     update_interval: 60s
+  - platform: uptime
+    name: Uptime
+  - platform: internal_temperature
+    name: Internal Temperature
 
 switch:
   - platform: gpio
