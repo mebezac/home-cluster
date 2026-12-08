@@ -134,6 +134,9 @@ persistence:
       - path: /config/plug-sb-11.yaml
         subPath: plug-sb-11.yaml
         readOnly: true
+      - path: /config/plug-sb-12.yaml
+        subPath: plug-sb-12.yaml
+        readOnly: true
       - path: /config/packages/switchbot-plug-mini.yaml
         subPath: switchbot-plug-mini.yaml
         readOnly: true
