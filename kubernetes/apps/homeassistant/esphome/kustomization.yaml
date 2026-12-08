@@ -12,7 +12,6 @@ configMapGenerator:
       - config/plug-sb-05.yaml
       - config/plug-sb-08.yaml
       - config/plug-sb-11.yaml
-      - config/plug-sb-12.yaml
       - config/packages/switchbot-plug-mini.yaml
 generatorOptions:
   disableNameSuffixHash: true
