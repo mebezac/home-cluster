@@ -3,6 +3,7 @@
 substitutions:
   name: plug-sb-03
   api_key: !secret plug_sb_03_api_key
+  address: 10.25.41.110
 
 packages:
   plug: !include packages/switchbot-plug-mini.yaml

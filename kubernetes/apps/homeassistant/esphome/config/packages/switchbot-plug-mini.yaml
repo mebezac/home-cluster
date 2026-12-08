@@ -43,6 +43,9 @@ safe_mode:
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password_local
+  # The dashboard and OTA reach the plug by this IP: mDNS (<name>.local) does not
+  # cross from the cluster to IoT-Local, so without it the dashboard shows Offline.
+  use_address: ${address}
   # Fallback hotspot when the Wi-Fi is gone, for the captive portal.
   ap:
     ssid: ${name}-fallback

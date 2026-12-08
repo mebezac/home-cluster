@@ -50,6 +50,17 @@ controllers:
             memory: 4Gi
 
 defaultPodOptions:
+  affinity:
+    # Builds run as many compile jobs as the node has cores: prefer the talmacs
+    # (12 cores) over the 4-core nodes; still schedules elsewhere when they are down.
+    nodeAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          preference:
+            matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: In
+                values: [talmac-01, talmac-02, talmac-03]
   securityContext:
     runAsNonRoot: true
     runAsUser: 3000
