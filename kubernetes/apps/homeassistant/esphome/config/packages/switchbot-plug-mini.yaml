@@ -5,7 +5,8 @@
 # The plugs first ran Tasmota and got ESPHome by OTA through Tasmota's file upload
 # (firmware.ota.bin), so they keep Tasmota's old partition table (2x 1856 KB app
 # slots, a small NVS). That only works from Tasmota < 12.1 (pre-safeboot layout); a
-# safeboot plug needs serial. Later updates are normal ESPHome OTA. The small NVS
+# safeboot plug first needs ESPHome's partition table by OTA (see plug-sb-04.yaml).
+# Later updates are normal ESPHome OTA. The small NVS
 # limits the proxy's GATT service cache; a partition-table OTA could grow it but can
 # brick the plug on a power cut, so it is not done.
 # Network: HF_IOT with the IoT-Local PPSK key -> IoT-Local (10.25.41.0/24, no
@@ -106,9 +107,30 @@ switch:
     pin: GPIO6
     restore_mode: RESTORE_DEFAULT_OFF
     on_turn_on:
-      - light.turn_on: white_led
+      - if:
+          condition:
+            switch.is_on: led_follows_relay
+          then:
+            - light.turn_on: led
     on_turn_off:
-      - light.turn_off: white_led
+      - light.turn_off: led
+  # Off = the white LED stays dark when the relay turns on (a bedroom plug). The LED
+  # light itself is still in HA, for manual use.
+  - platform: template
+    name: LED Follows Relay
+    id: led_follows_relay
+    icon: mdi:led-on
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    on_turn_on:
+      - if:
+          condition:
+            switch.is_on: relay
+          then:
+            - light.turn_on: led
+    on_turn_off:
+      - light.turn_off: led
 
 binary_sensor:
   - platform: gpio
@@ -123,17 +145,20 @@ binary_sensor:
     on_press:
       - switch.toggle: relay
 
+# The white LED, dimmable from HA. The relay turns it on at its last brightness.
+# It restores its own state at boot, so it does not depend on the relay's boot order.
 light:
-  - platform: binary
-    internal: true
-    name: White LED
-    id: white_led
-    output: white_output
+  - platform: monochromatic
+    name: LED
+    id: led
+    icon: mdi:led-on
+    output: led_output
+    default_transition_length: 0s
     restore_mode: RESTORE_DEFAULT_OFF
 
 output:
-  - platform: gpio
-    id: white_output
+  - platform: ledc
+    id: led_output
     pin:
       number: GPIO7
       inverted: true
