@@ -2,14 +2,14 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: homeassistant
 # Device configs are edited here (not in the dashboard) and mounted read-only.
-# No devices right now (the plug-sb plugs were retired 2026-11-06). To add one,
-# put it in config/<name>.yaml and restore this block and the `devices` mount in
-# values.yaml:
-#   configMapGenerator:
-#     - name: esphome-devices
-#       files:
-#         - config/<name>.yaml
-#   generatorOptions:
-#     disableNameSuffixHash: true
+# New device: add config/<name>.yaml here and a mount for it under `devices` in
+# values.yaml. SwitchBot plugs share config/packages/switchbot-plug-mini.yaml.
+configMapGenerator:
+  - name: esphome-devices
+    files:
+      - config/plug-sb-03.yaml
+      - config/packages/switchbot-plug-mini.yaml
+generatorOptions:
+  disableNameSuffixHash: true
 resources:
   - esphome-secret.externalsecret.yaml

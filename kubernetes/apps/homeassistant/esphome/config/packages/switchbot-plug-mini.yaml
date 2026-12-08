@@ -1,0 +1,136 @@
+# SwitchBot Plug Mini (US, W1901400, ESP32-C3, 4 MB): relay, BL0937 power
+# monitoring and a Home Assistant Bluetooth proxy. Shared by every config/plug-sb-*.yaml,
+# which sets the `name` substitution.
+#
+# The plugs first ran Tasmota and got ESPHome by OTA through Tasmota's file upload
+# (firmware.ota.bin), so they keep Tasmota's old 2x1856 KB partition table. That
+# only works from Tasmota < 12.1 (pre-safeboot layout); a safeboot plug needs serial.
+# Network: HF_IOT with the IoT-Local PPSK key -> IoT-Local (10.25.41.0/24, no
+# internet), fixed IP from a DHCP reservation in unifi-tofu clients.tf.
+# Kept from the earlier plug-sb configs (2024): no MQTT and no API encryption
+# (a user reported boot loops with that combination), and BLE scanning only while
+# Home Assistant is connected (boot loops on 2023.12+ otherwise).
+esphome:
+  name: ${name}
+  friendly_name: ${name}
+
+esp32:
+  variant: ESP32C3
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+    sdkconfig_options:
+      CONFIG_BT_BLE_50_FEATURES_SUPPORTED: y
+      CONFIG_BT_BLE_42_FEATURES_SUPPORTED: y
+      CONFIG_ESP_TASK_WDT_TIMEOUT_S: "10"
+
+logger:
+
+api:
+  on_client_connected:
+    - esp32_ble_tracker.start_scan:
+        continuous: true
+  on_client_disconnected:
+    - esp32_ble_tracker.stop_scan:
+
+ota:
+  - platform: esphome
+
+safe_mode:
+
+web_server:
+  port: 80
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password_local
+  # Fallback hotspot when the Wi-Fi is gone, for the captive portal.
+  ap:
+    ssid: ${name}-fallback
+    password: !secret wifi_password_local
+
+captive_portal:
+
+esp32_ble_tracker:
+  scan_parameters:
+    active: true
+    continuous: false
+
+bluetooth_proxy:
+  active: true
+
+button:
+  - platform: safe_mode
+    name: (Safe Mode)
+  - platform: factory_reset
+    name: Restart with Factory Default Settings
+
+sensor:
+  - platform: hlw8012
+    model: BL0937
+    sel_pin:
+      number: GPIO20
+      inverted: true
+    cf_pin: GPIO18
+    cf1_pin: GPIO19
+    current_resistor: 0.0011
+    voltage_divider: 1450
+    current:
+      name: Amps
+    voltage:
+      name: Volts
+    power:
+      name: Watts
+      accuracy_decimals: 0
+    energy:
+      name: Energy
+    update_interval: 3s
+    change_mode_every: 4
+  - platform: wifi_signal
+    name: Wi-Fi Signal
+    update_interval: 60s
+
+switch:
+  - platform: gpio
+    name: Relay
+    id: relay
+    device_class: outlet
+    pin: GPIO6
+    restore_mode: RESTORE_DEFAULT_OFF
+    on_turn_on:
+      - light.turn_on: white_led
+    on_turn_off:
+      - light.turn_off: white_led
+
+binary_sensor:
+  - platform: gpio
+    internal: true
+    name: Button
+    pin:
+      number: GPIO2
+      mode: INPUT_PULLUP
+      inverted: true
+    filters:
+      - delayed_on: 10ms
+    on_press:
+      - switch.toggle: relay
+
+light:
+  - platform: binary
+    internal: true
+    name: White LED
+    id: white_led
+    output: white_output
+    restore_mode: RESTORE_DEFAULT_OFF
+
+output:
+  - platform: gpio
+    id: white_output
+    pin:
+      number: GPIO7
+      inverted: true
+
+status_led:
+  pin:
+    number: GPIO8
+    inverted: true

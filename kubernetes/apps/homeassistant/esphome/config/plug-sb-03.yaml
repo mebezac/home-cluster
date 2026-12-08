@@ -1,0 +1,7 @@
+# SwitchBot Plug Mini, MAC 60:55:f9:3d:ad:80, IoT-Local 10.25.41.110 (unifi-tofu
+# clients.tf). Moved from Tasmota 12.0.2.2 on 2026-12-07.
+substitutions:
+  name: plug-sb-03
+
+packages:
+  plug: !include packages/switchbot-plug-mini.yaml
