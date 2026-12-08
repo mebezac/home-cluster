@@ -7,6 +7,7 @@ namespace: homeassistant
 configMapGenerator:
   - name: esphome-devices
     files:
+      - config/plug-sb-02.yaml
       - config/plug-sb-03.yaml
       - config/packages/switchbot-plug-mini.yaml
 generatorOptions:

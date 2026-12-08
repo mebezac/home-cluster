@@ -119,6 +119,9 @@ persistence:
     type: configMap
     name: esphome-devices
     globalMounts:
+      - path: /config/plug-sb-02.yaml
+        subPath: plug-sb-02.yaml
+        readOnly: true
       - path: /config/plug-sb-03.yaml
         subPath: plug-sb-03.yaml
         readOnly: true
