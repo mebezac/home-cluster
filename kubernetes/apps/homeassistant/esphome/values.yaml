@@ -128,6 +128,9 @@ persistence:
       - path: /config/plug-sb-05.yaml
         subPath: plug-sb-05.yaml
         readOnly: true
+      - path: /config/plug-sb-06.yaml
+        subPath: plug-sb-06.yaml
+        readOnly: true
       - path: /config/plug-sb-08.yaml
         subPath: plug-sb-08.yaml
         readOnly: true

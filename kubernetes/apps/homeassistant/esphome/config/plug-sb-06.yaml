@@ -1,0 +1,11 @@
+# SwitchBot Plug Mini "6", MAC a0:76:4e:34:d0:b4, IoT-Local 10.25.41.117 (unifi-tofu
+# clients.tf). Retired 2026-11-06 (902686d5) while it ran an old ESPHome with the static
+# IP 10.25.30.136 from the flat network; back on 2026-12-10, flashed through that old
+# firmware's web_server upload from a host on its VLAN.
+substitutions:
+  name: plug-sb-06
+  api_key: !secret plug_sb_06_api_key
+  address: 10.25.41.117
+
+packages:
+  plug: !include packages/switchbot-plug-mini.yaml
