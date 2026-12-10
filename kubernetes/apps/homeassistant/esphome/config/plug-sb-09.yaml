@@ -1,0 +1,11 @@
+# SwitchBot Plug Mini "9", MAC 60:55:f9:42:0e:60, IoT-Local 10.25.41.116 (unifi-tofu
+# clients.tf). Moved from Tasmota 14.0.0.1 (safeboot layout) like plug-sb-04: a small
+# first image with `allow_partition_access: true`, then ESPHome's partition table over
+# the air (esphome.io/guides/migrate_sonoff_tasmota), then this config.
+substitutions:
+  name: plug-sb-09
+  api_key: !secret plug_sb_09_api_key
+  address: 10.25.41.116
+
+packages:
+  plug: !include packages/switchbot-plug-mini.yaml
