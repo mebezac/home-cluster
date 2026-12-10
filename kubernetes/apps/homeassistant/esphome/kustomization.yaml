@@ -10,7 +10,6 @@ configMapGenerator:
       - config/plug-sb-03.yaml
       - config/plug-sb-04.yaml
       - config/plug-sb-05.yaml
-      - config/plug-sb-06.yaml
       - config/plug-sb-08.yaml
       - config/plug-sb-09.yaml
       - config/plug-sb-11.yaml
