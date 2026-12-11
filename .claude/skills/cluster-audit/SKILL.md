@@ -131,7 +131,7 @@ namespaces explicitly so nothing is audited twice or missed:
 | Security/GitOps | `security`, `cert-manager`, `argo-system`, `forgejo` |
 | Media | `jellyfin`, `immich`, `audiobookshelf`, `calibre-nextgen`, `romm`, `music-assistant`, `lychee`, `downloads`, `gluetun-proxy`, `ps5` (private) |
 | Home automation | `homeassistant`, `birdnet-go` |
-| Web apps | `n8n`, `umami`, `jotty`, `lubelog`, `changedetection`, `trek`, `reckage`, `heremag`, `owncloud`, `pcab`, `default` |
+| Web apps | `n8n`, `umami`, `jotty`, `lubelog`, `changedetection`, `trek`, `reckage`, `heremag`, `opencloud`, `pcab`, `default` |
 | Platform/capacity | rest of kube-system + **cluster-wide node capacity** (per-node MemAvailable 14d minimum, not just requests) |
 | Successors (shared layer) | no namespace: the infrastructure and procedure layers of §4 — Talos/topf, Cilium, Longhorn, CNPG, Envoy Gateway, ArgoCD, VictoriaMetrics, cert-manager, external-dns, cloudflared, Kopiur, sops/ksops, Renovate, mise, plus `.claude/skills/`, `AGENTS.md` and `CLAUDE.md` procedures |
 | Alternatives ×4–5 | §4 "Alternatives": every app, grouped by job (media and downloads; home automation and IoT; productivity and web apps; network, storage and data; observability, GitOps and node) |
@@ -623,11 +623,11 @@ manual operation (data deleted or restarted); and a finding proved wrong.
   and `kubernetes.pod_node_name` (not `node_name`). Use the `victorialogs` MCP tools
   when they are loaded (`query` needs `start`). Else: the server pod has no wget;
   query it from the vmalert pod.
-- **oCIS upload sessions**: "expired" includes complete uploads stuck in
+- **OpenCloud upload sessions**: "expired" includes complete uploads stuck in
   processing, which can be real user files. List with `--json` first. Clean
   partial ones with `--expired --processing=false --clean`. Ask before you clean
-  the processing ones. The CLI only works inside the oCIS pod, because it needs
-  oCIS's 127.0.0.1 services.
+  the processing ones. The CLI only works inside the OpenCloud pod, because it
+  needs OpenCloud's 127.0.0.1 services.
 - **gluetun's firewall blocks all traffic outside the tunnel**, its own server-list
   updater included. Fetch the list in an init container, before the firewall
   starts.

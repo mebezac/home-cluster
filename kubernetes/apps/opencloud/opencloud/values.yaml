@@ -1,4 +1,5 @@
 # OpenCloud replaced oCIS (namespace owncloud) on 2026-11-27 (audit 2026-11-26 #115).
+# oCIS was removed from the cluster on 2026-12-11.
 # Personal-space files were copied over WebDAV with rclone (the upstream migration
 # path: docs.opencloud.eu admin/maintenance/migrate). Shares, links, versions and
 # trash did not move. Login is Authelia OIDC (built-in IdP off); users and their
@@ -48,8 +49,8 @@ controllers:
           PROXY_ENABLE_BASIC_AUTH: false
           IDM_CREATE_DEMO_USERS: false
           # Blobs on SILO A, metadata on the opencloud-data PVC (as oCIS s3ng did).
-          # The bucket is oCIS's: blob keys start with the space id, so the two
-          # installs do not overlap. s3ng talks to S3 only from the server, so the
+          # The bucket and its SILO user keep oCIS's name; blob keys start with
+          # the space id. s3ng talks to S3 only from the server, so the
           # in-cluster path is enough.
           STORAGE_USERS_DRIVER: decomposeds3
           STORAGE_USERS_DECOMPOSEDS3_ENDPOINT: http://silo.network.svc.cluster.local:9000
