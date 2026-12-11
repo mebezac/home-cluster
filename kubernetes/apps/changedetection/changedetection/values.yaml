@@ -51,7 +51,7 @@ controllers:
         image:
           repository: ghcr.io/browserless/chrome
           # changelog: GH releases browserless/browserless (NOT browserless/chrome - image name != repo name); Renovate embeds full notes
-          tag: v2.64.4@sha256:5300151e0f6564eaaf2bca9a8c6c58851637040f946db0173d635c52ce27f1c0
+          tag: v2.66.0@sha256:13e2d7e1703eedb64a7fea835164fc463647ea6c8ada2bbcbbe58d4c29f09687
           pullPolicy: IfNotPresent
         env:
           ENABLE_DEBUGGER: "false"
