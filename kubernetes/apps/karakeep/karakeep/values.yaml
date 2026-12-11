@@ -145,7 +145,7 @@ controllers:
           # and run Admin > Background Jobs > "Reindex All Bookmarks". Upstream pins v1.41.0.
           # MEILI_UPGRADE_DB stays on for good (below): it is a no-op when data.ms already matches,
           # and removing it once made the next bump (#2932) drop the flag in the same rollout.
-          tag: v1.59.0@sha256:159db8c7967f7443f7f4b73fe0382e31cbdc27727641d9867d246c71685ad0e5
+          tag: v1.60.1@sha256:886ac790377daf1aa13a837c59591bd763c3d4917c22e098fa86d684dfdba9e3
         env:
           MEILI_UPGRADE_DB: "true"
           MEILI_NO_ANALYTICS: "true"
