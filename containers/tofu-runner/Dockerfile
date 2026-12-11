@@ -7,7 +7,7 @@
 # laboratory-casa/silo-tofu.
 FROM ghcr.io/opentofu/opentofu:1.13.11-minimal@sha256:e7cb7de7e0da44750e7023987ce7a9792c32965a538d21427dce33015fdb607e AS tofu
 
-FROM docker.io/library/alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+FROM docker.io/library/alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
 RUN apk add --no-cache bash ca-certificates curl git jq
 COPY --from=tofu /usr/local/bin/tofu /usr/local/bin/tofu
 # The job pod runs as 3000 with a read-only root filesystem. HOME is on the
