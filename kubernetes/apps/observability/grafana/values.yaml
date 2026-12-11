@@ -44,7 +44,7 @@ imageRenderer:
     # changelog: GH releases grafana/grafana-image-renderer
     # tag@digest in one key, like every other image: with a separate `sha:` key Renovate
     # bumped only the tag and the old digest won (#2918 would have stayed on v5.12.11).
-    tag: v5.12.12@sha256:7ec15ea713a82d0cc16aaf1575b5416a6f8b178f475f4d1685e3322a5ce3fae3
+    tag: v5.12.14@sha256:fa29ddbfb898d8ad4383257a8652123e9b7de706793d6a3cee204b532d20040a
     pullPolicy: IfNotPresent
   # Grafana 13 needs a shared renderer token (JWT render auth). The chart would generate one
   # with helm lookup, which Argo cannot do, so the token would change on every render; it
