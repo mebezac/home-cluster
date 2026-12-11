@@ -22,7 +22,7 @@ controllers:
           # music_assistant/controllers/music/constants.py, diffed tag-to-tag: unchanged means no
           # migration on our /data PVC. Snapshot the PVC when it does change - a failed migration
           # deletes library.db and forces a full rescan
-          tag: 2.10.14@sha256:7a2c25e78ed47ee2752c6b6e0667e561f9c40195dd1f017d0adf20dedb7ad8e0
+          tag: 2.10.16@sha256:438e425a7490754c6319e7fbacbbd409680922e22a10a991c6b4425101f9c3f6
         env:
           TZ: America/New_York
           LOG_LEVEL: info
