@@ -5,7 +5,7 @@
 # Since OpenTofu 1.10 the official image is a binary donor only: copy tofu out
 # of the -minimal image. Keep this tofu version equal to the mise pin in
 # laboratory-casa/silo-tofu.
-FROM ghcr.io/opentofu/opentofu:1.13.10-minimal@sha256:5c6cef27227e50060139fec7122c83d14088b5dd2677162545f0e699e1f6196c AS tofu
+FROM ghcr.io/opentofu/opentofu:1.13.11-minimal@sha256:e7cb7de7e0da44750e7023987ce7a9792c32965a538d21427dce33015fdb607e AS tofu
 
 FROM docker.io/library/alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
 RUN apk add --no-cache bash ca-certificates curl git jq
