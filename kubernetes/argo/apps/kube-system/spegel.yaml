@@ -16,7 +16,7 @@ spec:
     - repoURL: ghcr.io/spegel-org/helm-charts
       chart: spegel
       # changelog: GH releases spegel-org/spegel (not in PR body)
-      targetRevision: 0.8.2
+      targetRevision: 0.8.3
       helm:
         releaseName: spegel
         valueFiles:
