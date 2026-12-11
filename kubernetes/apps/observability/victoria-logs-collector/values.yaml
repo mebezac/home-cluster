@@ -5,7 +5,7 @@ image:
   # changelog: GH releases VictoriaMetrics/VictoriaLogs (vlagent ships with VictoriaLogs). Keep equal
   # to the server tag in ../victoria-logs/values.yaml and the chart appVersion - chart bumps no
   # longer move this image.
-  tag: v1.55.0@sha256:8a021af6e46f9fda22d3c7b7152617ef4c55cccd34c855735697083cd9d52e5d
+  tag: v1.56.0@sha256:e23adaea225dfbccb1c7667779e48389225b398570485b43d587e00c46312063
 
 remoteWrite:
   - url: http://victoria-logs-victoria-logs-single-server.observability.svc.cluster.local:9428
