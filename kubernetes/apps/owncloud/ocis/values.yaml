@@ -24,7 +24,7 @@ controllers:
           # changelog: GH releases owncloud/ocis. We use the BUILT-IN IdP + s3ng/SILO, so the
           # PROXY_AUTOPROVISION_* / external-OIDC upgrade notes do not apply.
           # digest-only bumps: the REVISION build-arg is NOT an owncloud/ocis commit; compare `go version -m usr/bin/ocis` (vcs.revision + Go version) from the binary layer via crane blob
-          tag: 8.2.3@sha256:1422882f3d440b7ceea5bc59a057e0e3031ce932554afcec03e10b10c9ee5b5b
+          tag: 9.0.0@sha256:2f25554e54a432468dc1fe66a4403dc54c2b16fbd97d029be81ede5b8173359a
         env:
           DEMO_USERS: false
           OCIS_LOG_COLOR: false
