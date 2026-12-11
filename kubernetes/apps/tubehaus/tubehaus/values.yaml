@@ -18,7 +18,7 @@ controllers:
       app:
         image:
           repository: ghcr.io/biolend83/tubehaus
-          tag: 2.7.0@sha256:c3849c31aa432ef9ee87b9fbf0ef39c8423b922f62593093f9fc9300341845c9
+          tag: 2.8.0@sha256:860167076c6371d3ef98c95abe6987fadd48d53204c71b87c1bb6e84b8b80507
         env:
           TZ: America/New_York
           HT_BIND: "0.0.0.0"
