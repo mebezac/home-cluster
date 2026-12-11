@@ -73,7 +73,7 @@ controllers:
           # LDAP or HTTP/2 - so TLS/auth CVEs and TLS feature removals (e.g. TLS-SRP dropped in
           # 8.22.0) do not reach us; just confirm -s/-X/-H/-d behaviour is unchanged. Blast radius
           # of a failure: the hourly VPN exit-IP rotation misses a cycle and self-heals next run.
-          tag: 8.23.0@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93
+          tag: 8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c
         command: ["/bin/sh", "-c"]
         args:
           # -f/set -e: a failed call must fail the Job. Until 2026-10-02 this
