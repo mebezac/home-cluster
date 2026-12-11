@@ -33,7 +33,7 @@ controllers:
         image:
           repository: docker.io/library/python
           # changelog: docs.python.org/release/<version>/whatsnew/changelog.html
-          tag: 3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd
+          tag: 3.15.3-alpine@sha256:b46dfd4fb463bacd6f036b9d3aa7022cd407eefcee67e238ae25d8ce5817b4e3
         command: ["python3", "/scripts/render.py"]
         env:
           TZ: America/New_York
