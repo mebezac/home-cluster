@@ -29,7 +29,7 @@ controllers:
           # for config.json / DB migrations before bumping. SYSTEM_PROMPT below is a frozen
           # copy of the default prompt: diff src/server/config/defaults.ts between the old
           # and new tag on every bump and carry over upstream changes.
-          tag: 4.8.1@sha256:901f52eab095d5558bdaaaf0216da140d192a01fed832100d630da5595f3e608
+          tag: 4.9.4@sha256:351c6805540b348b688327d5299c8dc96c510e58edb4333c49f14d6ebce2d38c
         env:
           TZ: America/New_York
           # Envoy terminates TLS: trust one hop so the login rate limit sees the client IP
