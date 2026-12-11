@@ -41,7 +41,7 @@ controllers:
       app: &scanapp
         image: &scanimage
           repository: docker.io/devzwf/brscan-skey
-          tag: 1.0.2@sha256:c8207dcf4ebafa2374aca16e6daa22900b18998a8d41e7d6a681795cfcc751b5
+          tag: 1.0.2@sha256:2927ffe48e953e296ac55fed96db618e8944984766e38b5418c52fb625f09d2e
         # TrueNAS /mnt/data/10tb uses NFSv4 ACLs (aclmode=restricted), which rejects
         # chmod() with EPERM even as root. Upstream scantofile.sh uses `install -m 0664`,
         # leaving the PDF stranded in .brscan-tmp/. Patch that line to stream + chown so
