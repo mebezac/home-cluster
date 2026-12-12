@@ -287,7 +287,7 @@ syncJob:
   # Pinned to the chart default; must move with the chart (Renovate group).
   image:
     repository: ghcr.io/victoriametrics/sync-job
-    tag: v0.0.18@sha256:1fdd38d82e100429b138d8500425773d6d319a35a53478a66ee20dff392e6117
+    tag: v0.0.20@sha256:ebd9bb386c9efed68bbcc81941f796c30a0080dae810c6cd4f0033b74513fdda
 
 # Default scrape configs for K8s components
 defaultRules:
