@@ -8,7 +8,7 @@ image:
   registry: docker.io
   repository: grafana/grafana
   # changelog: GH releases grafana/grafana
-  tag: 13.3.2-distroless@sha256:d9425e704fa9dff189966b827fbc9b63befc5b443999c7b82193f1b1a73c74f7
+  tag: 13.4.0-distroless@sha256:c8375d4bd9cdcf5c1fb69c501ed108a775df732778a7e1926f8570ab2b64b88c
 # Startup can take ~2.5 min on a busy node (145 s on 2026-11-27, after the SELinux reboots);
 # the chart's liveness probe (60 s delay + 10 x 10 s) killed it 3 times. The startup probe
 # holds off liveness and readiness for up to 10 min; after that the chart's probes apply.
