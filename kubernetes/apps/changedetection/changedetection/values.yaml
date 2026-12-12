@@ -27,6 +27,9 @@ controllers:
           TZ: America/New_York
           PORT: &port 5000
           USE_X_SETTINGS: 1
+          # Only the Envoy proxy pods may set X-Forwarded-*. Their IPs change, so trust the
+          # pod CIDR (podSubnets in kubernetes/bootstrap/talos/all/10-cluster.yaml).
+          USE_X_SETTINGS_TRUSTED_PROXIES: 10.69.0.0/16
           # Links in notifications ({{ base_url }}); the UI field is empty, so env wins.
           BASE_URL: https://changedetection.laboratory.casa
           PLAYWRIGHT_DRIVER_URL: ws://localhost:3000/?stealth=1&--disable-web-security=true&--user-data-dir=~/browserless-cache-123
