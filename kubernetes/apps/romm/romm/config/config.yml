@@ -2,7 +2,10 @@
 # Mounted read-only, so the UI cannot edit exclusions or platform bindings
 # (RomM shows the config as not writable): change them here.
 emulatorjs:
-  cache_limit: null
+  # 5.5 moved cache_limit to cache.limit (the old key still works, with a warning).
+  cache:
+    enabled: true
+    limit: null
   controls: {}
   debug: false
   settings: {}
