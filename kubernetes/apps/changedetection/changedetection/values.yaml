@@ -32,6 +32,8 @@ controllers:
           PLAYWRIGHT_DRIVER_URL: ws://localhost:3000/?stealth=1&--disable-web-security=true&--user-data-dir=~/browserless-cache-123
           # The image's HOME is /root, which uid 3000 cannot write.
           HOME: /tmp
+          # 0.71+ refuses a Settings proxy at a private address; the gluetun proxy is one.
+          ALLOW_PROXIES_IANA_PRIVATE: "true"
         securityContext:
           runAsUser: 3000
           runAsGroup: 3000
