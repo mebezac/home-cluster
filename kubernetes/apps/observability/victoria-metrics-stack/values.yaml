@@ -32,6 +32,12 @@ defaultDashboards:
     # kubernetes-system-api-server reads raw metrics and stays.
     apiserver:
       enabled: false
+    # Chart 0.100 turns the kube-prometheus compute-resources dashboards off. Keep the two
+    # that show requests and limits next to use per workload (for resource sizing).
+    k8s-resources-workload:
+      enabled: true
+    k8s-resources-workloads-namespace:
+      enabled: true
 
 # Enable Prometheus CRD conversion for smooth migration
 victoria-metrics-operator:
