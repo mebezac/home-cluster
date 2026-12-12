@@ -67,6 +67,12 @@ spec:
     - description: every Deployment fully ready (stands in for the skill gate "0 non-ready pods")
       apiVersion: apps/v1
       kind: Deployment
+      # A Deployment that waits by design for a host outside the cluster (one that is often
+      # off) opts out with this label; otherwise it blocks every upgrade.
+      labelSelector:
+        matchExpressions:
+          - key: tuppr.laboratory.casa/skip-health-check
+            operator: DoesNotExist
       expr: object.spec.replicas == 0 || (has(status.readyReplicas) && status.readyReplicas >= object.spec.replicas)
     - description: every StatefulSet fully ready
       apiVersion: apps/v1
