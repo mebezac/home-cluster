@@ -14,9 +14,7 @@ controllers:
     # The role and database are CNPG-managed (database/postgres-17-cluster: managed.roles +
     # databases.yaml), so there is no postgres-init container and no superuser password here.
     initContainers:
-      # The entrypoint's create-user fails if data/users/zac already exists, so clear
-      # a half-made user dir (no config.php yet). A real user is never touched.
-      clean-user:
+      prepare-data:
         image: &image
           repository: docker.io/freshrss/freshrss
           # changelog: GH releases FreshRSS/FreshRSS. Debian image only: the Alpine one has no OIDC module.
@@ -24,7 +22,17 @@ controllers:
         command:
           - /bin/sh
           - -c
-          - '[ -f /var/www/FreshRSS/data/users/zac/config.php ] || rm -rf /var/www/FreshRSS/data/users/zac'
+          - |
+            set -e
+            runuser -u www-data -- php /config/sync-db-password.php
+            # Clear a half-made user directory before the entrypoint creates the user.
+            [ -f /var/www/FreshRSS/data/users/zac/config.php ] || rm -rf /var/www/FreshRSS/data/users/zac
+        env:
+          DB_PASSWORD:
+            valueFrom:
+              secretKeyRef:
+                name: freshrss-secret
+                key: DB_PASSWORD
         securityContext:
           allowPrivilegeEscalation: false
     containers:
@@ -84,7 +92,7 @@ controllers:
             --language en
             --no-default-feeds
         envFrom:
-          # DB_PASSWORD (must match database/postgres-17-cluster/roles/freshrss.sops.yaml),
+          # DB_PASSWORD comes from the same 1Password item as the CNPG role.
           # FRESHRSS_PASSWORD (unused with OIDC), API_PASSWORD (mobile apps),
           # OIDC_CLIENT_ID/SECRET/CRYPTO_KEY, LLM_API_KEY (Anthropic, read once by config-user.custom.php).
           - secretRef:
@@ -159,6 +167,9 @@ persistence:
     name: freshrss-config
     advancedMounts:
       freshrss:
+        prepare-data:
+          - path: /config
+            readOnly: true
         app:
           - path: /config
             readOnly: true

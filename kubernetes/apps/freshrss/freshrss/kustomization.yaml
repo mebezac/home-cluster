@@ -5,6 +5,7 @@ configMapGenerator:
     files:
       - config/config-user.custom.php
       - config/prompt.md
+      - config/sync-db-password.php
   # Vendored extension (see ext/SOURCE.txt); mounted with items so i18n/ keeps its layout.
   - name: freshrss-ext-llm
     files:
