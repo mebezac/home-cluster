@@ -27,7 +27,7 @@ spec:
       # - No effect here: smartShutdownTimeout stays 180 (stored in the live spec), no legacy
       #   minSyncReplicas/maxSyncReplicas, no walStorage, no alert on cnpg_collector_sync_replicas,
       #   Kubernetes 1.36 is supported (1.35-1.37). Check plugin-barman-cloud support of 1.31.
-      targetRevision: 0.29.2
+      targetRevision: 0.30.0
       helm:
         releaseName: cloudnative-pg
         valueFiles:
