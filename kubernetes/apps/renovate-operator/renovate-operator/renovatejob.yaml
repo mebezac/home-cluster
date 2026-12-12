@@ -18,7 +18,7 @@ spec:
   # when PRs may open; Dashboard/PR checkboxes run immediately via the webhook.
   schedule: "0 * * * *"
   # changelog: GH releases renovatebot/renovate (list releases between tags; same source as npm:renovate in .mise.toml)
-  image: ghcr.io/renovatebot/renovate:45.30.0@sha256:1a33589d035629e8dfcd7791d557e5847174af8ac7277ff73677a43d39c6cc01
+  image: ghcr.io/renovatebot/renovate:45.30.3@sha256:5dacf9cbea381b9861468c9f23198b7067ceef6d15e74c1667f7120b7ec5751f
   parallelism: 1
   affinity:
     # Prefer the talmacs (12 cores, 32 GB each); still schedules elsewhere when they are full or down.
