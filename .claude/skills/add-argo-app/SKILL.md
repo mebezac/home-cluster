@@ -439,6 +439,11 @@ spec:
   owner: <app>
   ensure: present
   databaseReclaimPolicy: retain
+  # CNPG 1.31+ revokes CONNECT from PUBLIC on a database a Database CR creates.
+  # The owner can still connect; pgadmin (pg_read_all_data) needs this grant.
+  permissions:
+    connect:
+      - name: pgadmin
 ```
 Needs extensions? List them under the Database's `spec.extensions` (CNPG
 creates them as superuser) instead of granting the app more rights.
