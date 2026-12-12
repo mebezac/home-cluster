@@ -94,7 +94,7 @@ controllers:
       web:
         image:
           repository: ghcr.io/biolend83/tubehaus-web
-          tag: 2.8.0@sha256:23abbc025af28bf53e6db34d61961fbaf199aa4529bb5ecd731af8edd99b6741
+          tag: 2.9.0@sha256:c6e40c7848a8fc06731f86f4ee1fc9c88484c186fb4a4d8c4dc5192acb1c36f6
         env:
           TZ: America/New_York
           TUBEHAUS_SITE: ":8080"
