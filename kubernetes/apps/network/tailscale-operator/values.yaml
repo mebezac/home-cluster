@@ -9,7 +9,7 @@ operatorConfig:
   # Chart-default image, pinned with a digest; moves with the chart version (Renovate group).
   image:
     repository: tailscale/k8s-operator
-    tag: "v1.104.7@sha256:51ba104ff02afcc39f93189415c8b2f44fb6037e8592d626bfa52c3c8afc02f6"
+    tag: "v1.106.5@sha256:bddda358922c3788b1da3d772249320fdb87e75b6955a1311ef2973e32565fce"
   resources:
     requests:
       cpu: 100m
@@ -24,4 +24,4 @@ proxyConfig:
   # Changing it restarts every tailscale proxy pod.
   image:
     repository: tailscale/tailscale
-    tag: "v1.104.7@sha256:72c1e19e0aedca96b8533bbb0b4368564410ff20b17e53b804eb6c1f04a31be4"
+    tag: "v1.106.5@sha256:9119cc18a8d35d208f30dab95072c4311516c05f2419bc58b6f380008d10b387"
