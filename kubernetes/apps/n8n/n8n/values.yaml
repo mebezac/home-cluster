@@ -72,35 +72,38 @@ controllers:
         envFrom:
           - secretRef:
               name: n8n-secret
+        # /healthz only says the process is up; /healthz/readiness is 200 only when the DB is
+        # connected and migrated. On 2026-12-12 a CNPG switchover left n8n's pool stuck on dead
+        # connections for 30 min while /healthz stayed 200. Liveness now restarts it after 5 min
+        # of DB failure (a switchover takes seconds). Startup allows 15 min for migrations.
         probes:
           startup:
             enabled: true
             custom: true
             spec:
               httpGet:
-                path: /healthz
+                path: /healthz/readiness
                 port: *port
               initialDelaySeconds: 10
               periodSeconds: 5
               timeoutSeconds: 3
-              failureThreshold: 30
+              failureThreshold: 180
           liveness:
             enabled: true
             custom: true
             spec:
               httpGet:
-                path: /healthz
+                path: /healthz/readiness
                 port: *port
-              initialDelaySeconds: 30
               periodSeconds: 30
               timeoutSeconds: 5
-              failureThreshold: 3
+              failureThreshold: 10
           readiness:
             enabled: true
             custom: true
             spec:
               httpGet:
-                path: /healthz
+                path: /healthz/readiness
                 port: *port
               initialDelaySeconds: 10
               periodSeconds: 10
