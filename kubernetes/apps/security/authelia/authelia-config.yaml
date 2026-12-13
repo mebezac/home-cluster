@@ -761,7 +761,8 @@ identity_providers:
       # vikunja-secret (VIKUNJA_AUTH_OPENID_PROVIDERS_AUTHELIA_CLIENTSECRET).
       # Vikunja web does not send PKCE; client_secret_basic + claims_policy "all"
       # (email/preferred_username in id_token). Loopback redirect URIs enable the
-      # desktop app OIDC flow. paperless_users gates access to apps_admin + apps_user (1FA).
+      # desktop app OIDC flow, and mdone://oidc-callback enables the mDone iOS app.
+      # paperless_users gates access to apps_admin + apps_user (1FA).
       - client_id: "W~e3tKs9paNaDcH7rYf3xBhn~JlB-sT15LTf8xd_~W.T9cqw_HHO.f8Yr~L06Mml3Gd.9Z0R"
         client_name: "Vikunja"
         client_secret: "$pbkdf2-sha512$310000$4FLhbx25tZQnspBGnaOVfA$xvXSzs/Vur7bR2wmcNbU7iWSQBfo3NDkOZbZTjIZdZAVj0pbTLpbP.NjLAqToeqKy6Tyb/ShFECiJE9RWwY4qQ"
@@ -774,6 +775,7 @@ identity_providers:
           - "https://tasks.laboratory.casa/auth/openid/authelia"
           - "http://127.0.0.1/auth/openid/authelia"
           - "http://127.0.0.1"
+          - "mdone://oidc-callback"
         scopes: ["openid", "profile", "email"]
         response_types: ["code"]
         grant_types: ["authorization_code"]
