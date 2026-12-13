@@ -276,17 +276,19 @@
     },
     {
       description: [
-        "Gate Longhorn CSI sidecar and support-bundle-kit minor/major bumps on the Dependency Dashboard:",
-        "Renovate can propose sidecars ahead of the Longhorn chart/manager release, and longhorn-manager hardcodes",
-        "sidecar feature flags (#2973: csi-resizer v2.3.1 dropped RecoverVolumeExpansionFailure -> CrashLoop on",
-        "longhorn-manager v1.13.0, longhorn#14249). Approve once a Longhorn chart release ships those sidecars.",
+        "Gate every Longhorn CSI sidecar and support-bundle-kit bump (patch too) on the Dependency Dashboard:",
+        "they follow the Longhorn release, not upstream. Renovate proposes plain upstream tags ahead of the chart,",
+        "and longhorn-manager hardcodes sidecar feature flags (#2973: csi-resizer v2.3.1 dropped",
+        "RecoverVolumeExpansionFailure -> CrashLoop on longhorn-manager v1.13.0, longhorn#14249).",
+        "On a Longhorn chart bump, set these tags by hand to deploy/longhorn-images.txt of that release: from 1.13.1",
+        "Longhorn ships its own rebuilds with a date suffix (csi-attacher v4.13.1-20261126), which Renovate never proposes",
+        "from a plain tag. #2965/#2973/#2976 were closed unmerged for this (2026-12-13).",
       ],
       matchPackageNames: [
         "/^longhornio/csi-/",
         "longhornio/livenessprobe",
         "longhornio/support-bundle-kit",
       ],
-      matchUpdateTypes: ["minor", "major"],
       dependencyDashboardApproval: true,
     },
     {

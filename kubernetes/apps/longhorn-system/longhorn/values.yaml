@@ -85,6 +85,9 @@ httproute:
 # string there makes Longhorn create a new EngineImage / instance managers and
 # upgrade every volume engine. A new string here only restarts pods (the manager
 # DaemonSet all at once, as on any chart bump; running share managers keep theirs).
+# Exception: supportBundleKit and the csi images have their own versions. Renovate
+# holds them for Dependency Dashboard approval; on a chart bump, set them by hand to
+# deploy/longhorn-images.txt of the new Longhorn release (.github/renovate.json5).
 image:
   longhorn:
     manager:
