@@ -25,7 +25,7 @@ controllers:
         image: &image
           repository: ghcr.io/new-usemame/calibre-web-nextgen
           # changelog: PR body (CHANGELOG.md). bootstrap.py/metadata-backfill.py import cps internals (ub, constants, cwa_db_loader, auto_library, config_sql, db, calibre_init, metadata_helper): check those in github.com/new-usemame/Calibre-Web-NextGen/compare
-          tag: v4.1.82@sha256:17ea83dc769496ba021948d7ef8d1b6d1daaf8b10337b3437a2460d765ff5c3d
+          tag: v4.1.84@sha256:7052b4ccce2c7c457146ecd5410648d3f425785b4f29c5a7dc9ad6c17e1a2a6b
         command:
           - /bin/sh
           - -ec
