@@ -757,3 +757,26 @@ identity_providers:
         grant_types: ["authorization_code"]
         userinfo_signed_response_alg: "none"
         token_endpoint_auth_method: "client_secret_basic"
+      # Vikunja (vikunja namespace, tasks.laboratory.casa). Plaintext secret in
+      # vikunja-secret (VIKUNJA_AUTH_OPENID_PROVIDERS_AUTHELIA_CLIENTSECRET).
+      # Vikunja web does not send PKCE; client_secret_basic + claims_policy "all"
+      # (email/preferred_username in id_token). Loopback redirect URIs enable the
+      # desktop app OIDC flow. paperless_users gates access to apps_admin + apps_user (1FA).
+      - client_id: "W~e3tKs9paNaDcH7rYf3xBhn~JlB-sT15LTf8xd_~W.T9cqw_HHO.f8Yr~L06Mml3Gd.9Z0R"
+        client_name: "Vikunja"
+        client_secret: "$pbkdf2-sha512$310000$4FLhbx25tZQnspBGnaOVfA$xvXSzs/Vur7bR2wmcNbU7iWSQBfo3NDkOZbZTjIZdZAVj0pbTLpbP.NjLAqToeqKy6Tyb/ShFECiJE9RWwY4qQ"
+        claims_policy: "all"
+        public: false
+        authorization_policy: "paperless_users"
+        consent_mode: "implicit"
+        require_pkce: false
+        redirect_uris:
+          - "https://tasks.laboratory.casa/auth/openid/authelia"
+          - "http://127.0.0.1/auth/openid/authelia"
+          - "http://127.0.0.1"
+        scopes: ["openid", "profile", "email"]
+        response_types: ["code"]
+        grant_types: ["authorization_code"]
+        access_token_signed_response_alg: "none"
+        userinfo_signed_response_alg: "none"
+        token_endpoint_auth_method: "client_secret_basic"

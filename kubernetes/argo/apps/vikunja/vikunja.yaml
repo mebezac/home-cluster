@@ -1,0 +1,44 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: vikunja
+  namespace: argo-system
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  project: kubernetes
+  sources:
+    - repoURL: https://github.com/mebezac/home-cluster.git
+      path: kubernetes/apps/vikunja/vikunja
+      targetRevision: main
+      ref: vikunja-repo
+    - repoURL: ghcr.io/bjw-s-labs/helm
+      chart: app-template
+      targetRevision: 5.4.0
+      helm:
+        releaseName: vikunja
+        valueFiles:
+          - $vikunja-repo/kubernetes/apps/vikunja/vikunja/values.yaml
+    # Kopiur backups of vikunja-files (kubernetes/charts/kopiur-backup).
+    - repoURL: https://github.com/mebezac/home-cluster.git
+      path: kubernetes/charts/kopiur-backup
+      targetRevision: main
+      helm:
+        releaseName: vikunja-files-backup
+        valuesObject:
+          pvc: vikunja-files
+          tier: standard
+          mover:
+            runAsUser: 3000
+          restore:
+            enabled: true
+  destination:
+    name: in-cluster
+    namespace: vikunja
+  syncPolicy:
+    automated:
+      allowEmpty: true
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

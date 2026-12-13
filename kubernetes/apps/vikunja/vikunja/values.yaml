@@ -1,0 +1,139 @@
+defaultPodOptions:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 3000
+    runAsGroup: 3000
+    fsGroup: 3000
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile: { type: RuntimeDefault }
+
+controllers:
+  vikunja:
+    annotations:
+      reloader.stakater.com/auto: "true"
+    # Database and role are CNPG-managed (database/postgres-17-cluster: managed.roles +
+    # databases.yaml with the unaccent extension); no postgres-init container.
+    containers:
+      app:
+        image:
+          repository: ghcr.io/go-vikunja/vikunja
+          tag: 2.8.0@sha256:35d937baf3b5d5803bed6b9e11d007448b7b536df9e4346dc35551e1072636c3
+        env:
+          TZ: America/New_York
+          VIKUNJA_SERVICE_PUBLICURL: https://tasks.laboratory.casa
+          VIKUNJA_SERVICE_TIMEZONE: America/New_York
+          VIKUNJA_SERVICE_IPEXTRACTIONMETHOD: xff
+          VIKUNJA_SERVICE_TRUSTEDPROXIES: "10.69.0.0/16"
+          VIKUNJA_SERVICE_ENABLEREGISTRATION: "false"
+          VIKUNJA_SERVICE_ENABLECALDAV: "true"
+          VIKUNJA_SERVICE_ENABLELINKSHARING: "false"
+          VIKUNJA_SERVICE_ENABLEEMAILREMINDERS: "false"
+          VIKUNJA_DATABASE_TYPE: postgres
+          VIKUNJA_DATABASE_HOST: postgres-17-cluster-rw.database.svc.cluster.local
+          VIKUNJA_DATABASE_DATABASE: vikunja
+          VIKUNJA_DATABASE_USER: vikunja
+          VIKUNJA_DATABASE_SSLMODE: require
+          # Cluster Valkey requires per-app ACL usernames, which Vikunja's Redis
+          # config does not support; in-memory keyvalue is ideal for a single replica.
+          VIKUNJA_KEYVALUE_TYPE: memory
+          VIKUNJA_METRICS_ENABLED: "true"
+          # OIDC-only login via Authelia (client "Vikunja" in security/authelia/authelia-config.yaml).
+          # Disabling local login does not affect CalDAV or API tokens (users generate tokens in settings).
+          VIKUNJA_AUTH_LOCAL_ENABLED: "false"
+          VIKUNJA_AUTH_OPENID_ENABLED: "true"
+          VIKUNJA_AUTH_OPENID_PROVIDERS_AUTHELIA_NAME: Authelia
+          VIKUNJA_AUTH_OPENID_PROVIDERS_AUTHELIA_AUTHURL: https://login.laboratory.casa
+          VIKUNJA_AUTH_OPENID_PROVIDERS_AUTHELIA_LOGOUTURL: https://login.laboratory.casa/logout
+          VIKUNJA_AUTH_OPENID_PROVIDERS_AUTHELIA_CLIENTID: "W~e3tKs9paNaDcH7rYf3xBhn~JlB-sT15LTf8xd_~W.T9cqw_HHO.f8Yr~L06Mml3Gd.9Z0R"
+          VIKUNJA_AUTH_OPENID_PROVIDERS_AUTHELIA_SCOPE: "openid profile email"
+        envFrom:
+          # Supplies VIKUNJA_DATABASE_PASSWORD (from pg-role-vikunja), VIKUNJA_SERVICE_SECRET,
+          # and VIKUNJA_AUTH_OPENID_PROVIDERS_AUTHELIA_CLIENTSECRET.
+          - secretRef:
+              name: vikunja-secret
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: { drop: ["ALL"] }
+        probes:
+          startup:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /health
+                port: 3456
+              periodSeconds: 5
+              failureThreshold: 30
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /health
+                port: 3456
+              periodSeconds: 30
+              failureThreshold: 3
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /health
+                port: 3456
+              periodSeconds: 10
+              failureThreshold: 3
+        resources:
+          requests:
+            cpu: 15m
+            memory: 64Mi
+          limits:
+            memory: 512Mi
+
+service:
+  app:
+    controller: vikunja
+    ports:
+      http:
+        port: 3456
+
+route:
+  app:
+    hostnames:
+      - tasks.laboratory.casa
+    parentRefs:
+      - name: envoy-external
+        namespace: network
+        sectionName: https
+    rules:
+      - backendRefs:
+          - identifier: app
+            port: http
+
+serviceMonitor:
+  app:
+    service:
+      identifier: app
+    endpoints:
+      - port: http
+        path: /api/v1/metrics
+
+persistence:
+  files:
+    type: persistentVolumeClaim
+    storageClass: longhorn
+    accessMode: ReadWriteOnce
+    suffix: files
+    size: 1Gi
+    # A new PVC fills from its latest Kopiur snapshot (Restore vikunja-files from
+    # the kopiur-backup source in the Argo app), or comes up empty on a first install.
+    dataSourceRef:
+      apiGroup: kopiur.home-operations.com
+      kind: Restore
+      name: vikunja-files
+    globalMounts:
+      - path: /app/vikunja/files
+  tmp:
+    type: emptyDir
+    globalMounts:
+      - path: /tmp

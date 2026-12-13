@@ -226,3 +226,24 @@ spec:
   owner: trek
   ensure: present
   databaseReclaimPolicy: retain
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: vikunja
+spec:
+  cluster:
+    name: postgres-17-cluster
+  name: vikunja
+  owner: vikunja
+  ensure: present
+  databaseReclaimPolicy: retain
+  # Optional accent-insensitive search extension used by Vikunja 2.8+.
+  extensions:
+    - name: unaccent
+      ensure: present
+  # CNPG 1.31+ revokes CONNECT from PUBLIC on a database a Database CR creates.
+  # The owner can still connect; pgadmin (pg_read_all_data) needs this grant.
+  permissions:
+    connect:
+      - name: pgadmin
