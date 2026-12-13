@@ -52,6 +52,14 @@ loop stays for one node, a reinstall, a schematic move, or when tuppr is down.
   leader so it lands on wyse-03 (the last node by name; command in that plan's header).
 - Un-suspend and re-suspend with a git commit (remove/add the `tuppr.home-operations.com/suspend`
   annotation), never kubectl: Argo selfHeal reverts it.
+- After an un-suspend, a plan can go straight to `Completed` with no node upgraded: tuppr skips
+  every node in `status.completedNodes`, and a version bump made while the plan is suspended does
+  not clear that list (seen 2026-12-12 on talmacs). Clear it live:
+  `kubectl annotate talosupgrade <plan> tuppr.home-operations.com/reset="$(date)"`. Never put the
+  reset annotation in git: tuppr removes it, Argo adds it back, and the plan resets again.
+- A Deployment that waits by design for a host outside the cluster carries the label
+  `tuppr.laboratory.casa/skip-health-check` (two private apps use it). Without it, the
+  "every Deployment fully ready" check waits until that host is back.
 - Watch with `kubectl get talosupgrades` and the plan's `.status.message`. A plan that sits in
   HealthChecking is tuppr working as designed: find the check that fails and fix the cause.
 - Afterwards: re-suspend plans 2 and 3, run `task talos:diff` (expect "no changes" on all 8).

@@ -5,6 +5,10 @@
 # Before un-suspending: kubectl -n database get pod -o wide | grep -E 'postgres-17|barman' - the CNPG
 # primary must not share a node with the single barman plugin pod (SKILL.md 2026-10-01 incident),
 # unless the plugin is pinned to the control planes (patches/plugin-barman-cloud-values.diff).
+# After un-suspending: if the plan goes straight to Completed ("Successfully upgraded 3 nodes") and
+# no node upgrades, its status.completedNodes is left from the last rollout (a version bump made while
+# suspended does not clear it). Clear it LIVE, never in git (tuppr removes the annotation; Argo would
+# re-add it and reset again): kubectl annotate talosupgrade <plan> tuppr.home-operations.com/reset="$(date)"
 apiVersion: tuppr.home-operations.com/v1alpha1
 kind: TalosUpgrade
 metadata:
@@ -13,6 +17,7 @@ metadata:
     # After the controller and webhook (wave 0); CRD may not exist on the first dry-run.
     argocd.argoproj.io/sync-wave: "1"
     argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+    tuppr.home-operations.com/suspend: "true"
 spec:
   talos:
     # Same comment + depName as topf.yaml talosVersion, so the Renovate "Talos" group bumps

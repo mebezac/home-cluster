@@ -6,6 +6,10 @@
 # Talos moves leadership to the first other member of the member list (internal/pkg/etcd/etcd.go
 # ForfeitLeadership); the list is ordered by member ID and wyse-03 (28947fb95f797fbf) is first,
 # so one forfeit from either elitebook lands on wyse-03. Check with talosctl etcd status.
+# After un-suspending: if the plan goes straight to Completed ("Successfully upgraded 3 nodes") and
+# no node upgrades, its status.completedNodes is left from the last rollout (a version bump made while
+# suspended does not clear it). Clear it LIVE, never in git (tuppr removes the annotation; Argo would
+# re-add it and reset again): kubectl annotate talosupgrade <plan> tuppr.home-operations.com/reset="$(date)"
 apiVersion: tuppr.home-operations.com/v1alpha1
 kind: TalosUpgrade
 metadata:
