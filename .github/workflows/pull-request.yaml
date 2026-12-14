@@ -50,7 +50,7 @@ jobs:
       pull-requests: write # the diff comment
     env:
       # renovate: datasource=docker depName=dagandersen/argocd-diff-preview
-      DIFF_PREVIEW_IMAGE: dagandersen/argocd-diff-preview:v0.2.18@sha256:8121606a333bc5de9a8d981222f7035f946e970079417ea48bc304d1e94ec332
+      DIFF_PREVIEW_IMAGE: dagandersen/argocd-diff-preview:v0.2.20@sha256:856e34d30b02509adabd24f05af1a12e7e66c561dbb0807f8346e9b3aea3b795
     steps:
       - name: Checkout pull request
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
