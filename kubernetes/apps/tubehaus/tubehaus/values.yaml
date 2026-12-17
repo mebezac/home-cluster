@@ -18,7 +18,7 @@ controllers:
       app:
         image:
           repository: ghcr.io/biolend83/tubehaus
-          tag: 2.9.0@sha256:3a78b11ccd3f73e9c750a157a50f2ff25d963b2475a841ec10e32c01ff7e5762
+          tag: 2.10.0@sha256:49668bd2e873251b250235ff301bd543591e205a4e6b87da457872211d8bdea6
         env:
           TZ: America/New_York
           HT_BIND: "0.0.0.0"
@@ -83,18 +83,19 @@ controllers:
             add:
               - NET_ADMIN
         resources:
-          # Python + WARP + Deno SABR + yt-dlp/ffmpeg + on-demand Whisper (ggml-base-q5_1).
+          # SABR can run three Deno workers alongside the helper, WARP and Python.
+          # This burst exhausted 2Gi during playback retries.
           requests:
             cpu: 50m
-            memory: 256Mi
+            memory: 1Gi
           limits:
-            memory: 2Gi
+            memory: 4Gi
 
       # Caddy web UI + API/stream reverse proxy (serves /srv/web and enforces /api/p/auth/check).
       web:
         image:
           repository: ghcr.io/biolend83/tubehaus-web
-          tag: 2.9.0@sha256:c6e40c7848a8fc06731f86f4ee1fc9c88484c186fb4a4d8c4dc5192acb1c36f6
+          tag: 2.10.0@sha256:7c535999d7391dbab90e8516a3bf847d44c64bf3c7bfb601fcbbd49bf16ab4e4
         env:
           TZ: America/New_York
           TUBEHAUS_SITE: ":8080"
