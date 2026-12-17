@@ -1,0 +1,7 @@
+views:
+  - title: Brew Book
+    path: home
+    type: panel
+    cards:
+      - type: custom:house-folio
+        edition: brew

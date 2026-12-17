@@ -7,3 +7,18 @@ resources:
   - configmap.yaml
   - secrets.externalsecret.yaml
   - homeassistant-metrics.externalsecret.yaml
+configMapGenerator:
+  - name: homeassistant-folio
+    options:
+      disableNameSuffixHash: true
+    files:
+      - folio/today.yaml
+      - folio/brew.yaml
+      - folio/wild.yaml
+      - folio/air.yaml
+      - folio/care.yaml
+  - name: homeassistant-folio-js
+    options:
+      disableNameSuffixHash: true
+    files:
+      - folio/house.js

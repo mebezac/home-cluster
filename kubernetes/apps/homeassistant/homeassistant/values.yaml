@@ -118,6 +118,17 @@ persistence:
     globalMounts:
       - path: /config
 
+  folio:
+    type: configMap
+    name: homeassistant-folio
+    globalMounts:
+      - path: /config/folio
+  folio-js:
+    type: configMap
+    name: homeassistant-folio-js
+    globalMounts:
+      - path: /config/www/folio
+
   config-file:
     type: configMap
     name: homeassistant-config

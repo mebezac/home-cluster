@@ -9,6 +9,43 @@ data:
     # Loads default set of integrations. Do not remove.
     default_config:
 
+    frontend:
+      extra_module_url:
+        - /local/folio/house.js?v=1
+
+    lovelace:
+      dashboards:
+        house-today:
+          mode: yaml
+          title: Daylight
+          icon: mdi:weather-sunset
+          show_in_sidebar: true
+          filename: folio/today.yaml
+        house-brew:
+          mode: yaml
+          title: Brew Book
+          icon: mdi:coffee-outline
+          show_in_sidebar: true
+          filename: folio/brew.yaml
+        house-wild:
+          mode: yaml
+          title: Field Notes
+          icon: mdi:paw-outline
+          show_in_sidebar: true
+          filename: folio/wild.yaml
+        house-air:
+          mode: yaml
+          title: Atmosphere
+          icon: mdi:weather-windy
+          show_in_sidebar: true
+          filename: folio/air.yaml
+        house-care:
+          mode: yaml
+          title: Housekeeping
+          icon: mdi:pulse
+          show_in_sidebar: true
+          filename: folio/care.yaml
+
     # Text to speech
     tts:
       - platform: google_translate
