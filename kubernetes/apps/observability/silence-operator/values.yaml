@@ -8,7 +8,7 @@ image:
   # Must match the chart's appVersion. helm-values cannot read this split `name`/`tag`
   # key; a regex manager in .github/renovate.json5 tracks it, and the silence-operator
   # group puts the chart and image bumps in one PR.
-  tag: 0.22.0@sha256:1163dbc9885e51aaa28a12b6f0b23f634c652c90b3d94bec0d45a7533a589fab
+  tag: 0.23.0@sha256:d4fc0f8c1b55bec5ff4367338067b20ee29e1878e9ea9649578fa19f5d0b653c
 
 # vmalertmanager (VictoriaMetrics operator, chart victoria-metrics-stack). routePrefix
 # is "/", so the API is at /api/v2/silences. No auth inside the cluster.

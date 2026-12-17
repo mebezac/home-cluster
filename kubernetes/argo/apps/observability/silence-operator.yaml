@@ -15,7 +15,7 @@ spec:
     - repoURL: gsoci.azurecr.io/charts/giantswarm
       chart: silence-operator
       # changelog: GH releases giantswarm/silence-operator (CHANGELOG.md); chart version = appVersion = image tag (values.yaml)
-      targetRevision: 0.22.0
+      targetRevision: 0.23.0
       helm:
         releaseName: silence-operator
         valueFiles:
