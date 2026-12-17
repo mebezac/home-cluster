@@ -22,7 +22,7 @@ controllers:
           # a migration does run the app writes its own before-update-N-<ts>.tar.gz into /datastore.
           # Driver contract to re-check on any bump: content_fetchers/__init__.py still reading
           # PLAYWRIGHT_DRIVER_URL (our browserless sidecar).
-          tag: 0.71.3@sha256:0f930879aec40b9b9d1d39b07136962393972c434f6b10b9e25046103c522480
+          tag: 0.71.4@sha256:444db9ddda32fbec09b1026d3f9664367209fa1376b7e4f6cb11660fff45eb05
         env:
           TZ: America/New_York
           PORT: &port 5000
