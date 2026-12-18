@@ -122,7 +122,7 @@ controllers:
       runners:
         image:
           repository: n8nio/runners
-          tag: 2.50.8@sha256:8393f061d696d233d6f09e6fdd5a31cb669cdc9bc215945f159c82d5cecced41
+          tag: 2.50.16@sha256:7ac2b8e0da376b4af41c77dacba0fd7483b4dffe6b73c233e7b058caf312d5bf
         env:
           N8N_RUNNERS_TASK_BROKER_URI: http://127.0.0.1:5679
           N8N_RUNNERS_TASK_TIMEOUT: *taskTimeout
