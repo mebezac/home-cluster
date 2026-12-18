@@ -21,7 +21,7 @@ controllers:
       main:
         image:
           repository: ghcr.io/immich-app/immich-server
-          tag: v3.4.3@sha256:28d427a66d98fd2812211fb596639eab213d3450472b458601cf8de8d2e81440
+          tag: v4.0.0@sha256:88829492f94adbfd74200408039fb0be870ebeff1c374976a55a8bfdc7f90ed0
         env:
           # MUST stay UTC: exiftool-vendored infers the tz of cameras that omit
           # OffsetTimeOriginal (e.g. Panasonic LX10) from Panasonic:TimeStamp, but
@@ -100,7 +100,7 @@ controllers:
       main:
         image:
           repository: ghcr.io/immich-app/immich-server
-          tag: v3.4.3@sha256:28d427a66d98fd2812211fb596639eab213d3450472b458601cf8de8d2e81440
+          tag: v4.0.0@sha256:88829492f94adbfd74200408039fb0be870ebeff1c374976a55a8bfdc7f90ed0
         envFrom:
           - secretRef:
               name: *secret
@@ -148,7 +148,7 @@ controllers:
         image:
           repository: ghcr.io/immich-app/immich-machine-learning
           # changelog: GH releases immich-app/immich (PR body only has compare links). v3 note: migration guide at immich.app/blog/v3-migration; watch ffmpeg config enum changes (libopus→opus). ANY release can carry DB migrations - diff `gh api repos/immich-app/immich/contents/server/src/schema/migrations?ref=<tag>` old vs new (the compare API truncates at 300 files); vchord range = VECTORCHORD_VERSION_RANGE in server/src/constants.ts
-          tag: v3.4.3@sha256:a8a8c972335745250e80b45d4bbaa5f011c3d66f17729f4ecb0ce9147d07525d
+          tag: v4.0.0@sha256:bf48002b2d1a0e0a63fd4c9d9f43e554fc92c3f488bcf11952f3efe33fb5ca87
         env:
           TZ: Etc/UTC
           IMMICH_CONFIG_FILE: /config/immich-config.json
