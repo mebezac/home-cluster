@@ -32,7 +32,8 @@ controllers:
           USE_X_SETTINGS_TRUSTED_PROXIES: 10.69.0.0/16
           # Links in notifications ({{ base_url }}); the UI field is empty, so env wins.
           BASE_URL: https://changedetection.laboratory.casa
-          PLAYWRIGHT_DRIVER_URL: ws://localhost:3000/?stealth=1&--disable-web-security=true&--user-data-dir=~/browserless-cache-123
+          # Let Browserless isolate profiles so concurrent watches do not lock the same directory.
+          PLAYWRIGHT_DRIVER_URL: ws://localhost:3000/?stealth=1&--disable-web-security=true
           # The image's HOME is /root, which uid 3000 cannot write.
           HOME: /tmp
           # 0.71+ refuses a Settings proxy at a private address; the gluetun proxy is one.
