@@ -17,7 +17,7 @@ spec:
     - repoURL: quay.io/jetstack/charts
       chart: cert-manager
       # changelog: GH releases cert-manager/cert-manager (PR body is a compare link only)
-      targetRevision: v1.21.4
+      targetRevision: v1.22.0
       helm:
         releaseName: cert-manager
         valueFiles:
