@@ -125,7 +125,7 @@ controllers:
         image: &mariadb-lts-image
           repository: docker.io/library/mariadb
           # changelog: mariadb.com release notes. Stay on the LTS line: supportType in MariaDB/mariadb-docker versions.json (Renovate caps mariadb below 13)
-          tag: 12.3.4@sha256:627879448e584e4483ca080e2278c504e222324a745185b4e313a4e9a5ae3bba
+          tag: 12.3.4@sha256:b34e1f2b9d369e43e98f3345357ad009bbbe05ccba97c83f1ee616b6f614d021
         args:
           - --datadir=/var/lib/mysql/data
           - --innodb-buffer-pool-size=128M
