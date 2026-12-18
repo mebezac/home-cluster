@@ -14,7 +14,7 @@ spec:
       ref: grafana-repo
     - repoURL: ghcr.io/grafana-community/helm-charts
       chart: grafana
-      targetRevision: 15.4.0
+      targetRevision: 15.4.1
       helm:
         releaseName: grafana
         valueFiles:
