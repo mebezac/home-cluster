@@ -35,7 +35,7 @@ python = "3.15.3"
 # kubectl-cnpg: the CloudNativePG kubectl plugin (status, promote, psql). Keep near the operator
 # version in kubernetes/argo/apps/database/cloudnative-pg.yaml.
 "aqua:cloudnative-pg/cloudnative-pg/kubectl-cnpg" = "1.31.0"
-"aqua:mikefarah/yq" = "4.54.3"
+"aqua:mikefarah/yq" = "4.55.1"
 # pgsty/mc ships `mcli`, the client for SILO (the S3 store, a MinIO fork); minio's mc is not maintained for it.
 # changelog: gh release view <tag> -R pgsty/mc. Keep near the pgsty/silo server tag (infra hh_chi_10tb_silo, truenas-terraform apps.tf)
 "github:pgsty/mc" = "RELEASE.2026-10-26T00-00-00Z"
