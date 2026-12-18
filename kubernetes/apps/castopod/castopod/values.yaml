@@ -46,7 +46,7 @@ controllers:
           repository: docker.io/castopod/castopod
           # changelog: https://code.castopod.org/adaures/castopod/-/releases. DB
           # migrations run at start (spark castopod:database-update).
-          tag: 1.15.7@sha256:9479cd65c4c933bb151838c8da784d284742d56b2fa74ce2cf0be4168f1dc6f0
+          tag: 1.15.8@sha256:5c5f5519b82959ce1d8eb28c1f74ac3d6a1e74faac175c6b025d1c189c3a2291
         env:
           TZ: America/New_York
           # s6-overlay fixes a root-owned /run with a setuid helper, which
