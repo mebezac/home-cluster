@@ -23,6 +23,7 @@ controllers:
           - --host=0.0.0.0
           - --port=8000
           - --workers=4
+          - --caddyfile=/app/docker/Caddyfile
         resources:
           # non-file memory (working_set - active_file), 14d to 2026-10-21: p99 767Mi, max 773Mi.
           requests:
