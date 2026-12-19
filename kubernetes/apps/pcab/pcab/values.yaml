@@ -19,7 +19,7 @@ controllers:
         image:
           repository: ghcr.io/mebezac/pcab
           # changelog: private repo github.com/mebezac/pcab, no release notes - read commits in the local clone ~/projects/pcab (git fetch --tags && git log vOLD..vNEW)
-          tag: v2.4.0@sha256:e19e9b8a3a99444133541de88d79d378561bf1283e2de8d34fea482ea95f9eb8
+          tag: v2.5.0@sha256:bf2e5c39f201b1dffda609e679ec1dd4a55cda6a6048d8b2dcf5b8ddcc652d50
         env:
           TZ: America/New_York
           PORT: "4000"
