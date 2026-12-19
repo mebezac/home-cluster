@@ -92,40 +92,40 @@ image:
   longhorn:
     manager:
       repository: longhornio/longhorn-manager
-      tag: "v1.13.0@sha256:7372f3c59239e9a67c0017b3af32fabdf08c4dcc0631140161da9a47e3b142f0"
+      tag: "v1.13.1@sha256:3f09dedea6a8615ec696c934361d0c152494d1e6336da92e1f90d748b20e5ff9"
     ui:
       repository: longhornio/longhorn-ui
-      tag: "v1.13.0@sha256:f22fb0254ae50195c1635ce428dfae26375956b3d7bd39640fae8fe33a236023"
+      tag: "v1.13.1@sha256:9fd7f90c9fbd2720b7ca8787833a10199271edae51b2cb4c8efd8e45daa87c97"
     shareManager:
       repository: longhornio/longhorn-share-manager
-      tag: "v1.13.0@sha256:53950f78b7af38b8a943c298cd3020622191a4661a13036f69d83c154cc8690d"
+      tag: "v1.13.1@sha256:54a09fa3b02e19e6307ac2aaf7f6f03bd6b7ed0924efd45b8b2c7be72290ecba"
     backingImageManager:
       repository: longhornio/backing-image-manager
-      tag: "v1.13.0@sha256:49779b9a8ab535f1e86d224f8e2eb5c2c3713b8f1783403fe00612a75de2b3b8"
+      tag: "v1.13.1@sha256:83cf117fd4e8d78cd6c1a671f879af6ca3d0fbed1e1ec05bda2b819f1f0fa97d"
     supportBundleKit:
       repository: longhornio/support-bundle-kit
       # changelog: GH releases rancher/support-bundle-kit (PR body links SUSE BCI instead)
-      tag: "v0.0.98@sha256:e64a01db35396f967175adcfd0177d2a50e75765c51efe86e55f13f49095d1ae"
+      tag: "v1.1.5@sha256:7a90628ce7191712f25e728c76e5d7bc3850a7712d846ec2e192c689e771f809"
   # changelog: kubernetes-csi/external-{attacher,provisioner,resizer,snapshotter}, node-driver-registrar, livenessprobe CHANGELOG/CHANGELOG-X.Y.md (GH release bodies are stubs)
   csi:
     attacher:
       repository: longhornio/csi-attacher
-      tag: "v4.13.0@sha256:fef34c2d823b78da7d6c29fdf0f80d236293b0ac06944d14e8c366add880a4c8"
+      tag: "v4.13.1-20261210@sha256:636220028d0d9237af3e81d1d19d3ca2b2def1563b0619ade4f80437403a72c7"
     provisioner:
       repository: longhornio/csi-provisioner
-      tag: "v6.3.0@sha256:2d2694540109d2e8887f62a0bc711aca8d3033e52dddf1c39bb5c65600d9c5af"
+      tag: "v6.4.1-20261210@sha256:b31cce2b41b8871bb3f59a64d69a508b4f51ac5792a810842cb80e004b5bf558"
     resizer:
       repository: longhornio/csi-resizer
-      tag: "v2.2.1@sha256:63d0aef25114d4a682b25afa6d9623a3cfcc19aca910269124408476bbe2c6fd"
+      tag: "v2.3.1-20261210@sha256:92fdd70b7a1dd0abec56e60a484a1a3de0aaef4e8360bd516d8366596202a746"
     snapshotter:
       repository: longhornio/csi-snapshotter
-      tag: "v8.6.0@sha256:2bca9ac55170efa61dc50e5cc8d9550373db2e3e5161d82d3fdaac5c25150360"
+      tag: "v8.7.1-20261210@sha256:97b8c8e099ae4609a0ba678c9237ac0a7b892431ef4417041966be0b71e05bb3"
     nodeDriverRegistrar:
       repository: longhornio/csi-node-driver-registrar
-      tag: "v2.18.0@sha256:085f63e62fea391734f5668d9cbb20ac8788a8e7faea83ce2c994f0cc1834fce"
+      tag: "v2.18.1-20261210@sha256:3bf669e6d40f92a84696454036129693fe91d9a2678fab4ee122f358d4039bdc"
     livenessProbe:
       repository: longhornio/livenessprobe
-      tag: "v2.20.0@sha256:d1199b77452bfc11cfc62feb8a266758fe8d72953e97faac8065941e3767f1a3"
+      tag: "v2.20.1-20261210@sha256:a2f279bac96ebefc6268ae78e2e593bc09e11e60a3bb96112398fb89624b6913"
 persistence:
   defaultClassReplicaCount: 2
   defaultDataLocality: best-effort
