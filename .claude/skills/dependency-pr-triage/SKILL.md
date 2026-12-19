@@ -49,9 +49,21 @@ Renovate is the PR author. Filter with `--author "app/renovate"`.
 
 ## Required tooling
 
-Everything this skill needs is pinned in `.mise.toml`, so prefix a call with
-`mise exec --` (or work inside `mise activate`) rather than assuming a bare
-binary is on `PATH`. `.mise.toml` holds tool pins and tasks only. The
+**Install or update local tools as needed** through the project's version
+manager when the project declares them in `mise.toml`, `.mise.toml`,
+`.tool-versions`, or an equivalent version file. Run from the checkout being
+validated so the manager selects that revision's versions. After a tool bump,
+verify the active version before running checks. For example, in a project
+that declares `aqua:hashicorp/terraform`, run `mise install aqua:hashicorp/terraform`
+then `mise exec -- terraform version`.
+
+Keep project pins and global defaults unchanged. If a missing tool has no
+project declaration, propose a pin separately. If the required version is
+unavailable, report which checks are blocked and continue the rest. Never
+use a global package install or pipe an installer into a shell.
+
+For home-cluster helpers, run `mise exec --` from home-cluster to use its
+own tool pins. Its `.mise.toml` holds tool pins and tasks only. The
 human-only env (age key, kubeconfig, talosconfig, decrypted MCP token) is in
 `.mise.human.toml`, which loads only with `MISE_ENV=human`. Claude Code
 sessions with the owner run with `MISE_ENV=human`, so the repo kubeconfig and
@@ -83,11 +95,6 @@ diff -ru "$tmp/old" "$tmp/new"
 If the session has a scratchpad directory, use that instead of `mktemp`.
 Before you finish, `git status --short` must show no new untracked paths from
 this run.
-
-**Do not install anything.** If a tool is missing, say so and report what you
-could determine without it — never `curl | sh`, never a global package install.
-If a tool is genuinely needed and absent, the fix is to pin it in `.mise.toml`
-so Renovate tracks it, which is a normal repo change for the user to approve.
 
 ## Workflow
 
