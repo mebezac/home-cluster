@@ -1,4 +1,15 @@
 ---
+# Match PostgreSQL placement. Nightly library checksums saturate the Wyse workers.
+defaultPodOptions:
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: In
+                values: [talmac-01, talmac-02, talmac-03]
+
 controllers:
   server:
     annotations:
