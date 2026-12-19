@@ -3,7 +3,6 @@ const editions = {
   today: ["Daylight", "#ffc68b", "#34223d", "#bf5555", "weather-sunset"],
   brew: ["Brew Book", "#ffd79d", "#40231e", "#ab5125", "coffee-outline"],
   wild: ["Field Notes", "#d7ef99", "#103833", "#377757", "paw-outline"],
-  air: ["Atmosphere", "#9ce9ff", "#122b54", "#3279ae", "weather-windy"],
   care: ["Housekeeping", "#e0caff", "#2b2452", "#6653ac", "pulse"],
 };
 const esc = (x) =>
@@ -14,11 +13,6 @@ const esc = (x) =>
 const icon = (name) => `<ha-icon icon="mdi:${name}"></ha-icon>`;
 const fmt = (n) => (n == null ? "—" : Number(n.toFixed(2)).toLocaleString());
 function art(key, night) {
-  const lines = Array.from(
-    { length: 15 },
-    (_, i) =>
-      `<path transform="translate(0 ${i * 9})" d="M-20 110 Q90 0 205 95 T450 30"/>`,
-  ).join("");
   const scenes = {
     today: `<circle cx="242" cy="89" r="56" fill="var(--a)"/>${night ? '<circle cx="220" cy="72" r="52" fill="var(--b)"/>' : ""}
  <path d="M0 200 Q105 30 239 134 T465 60V265H0" fill="var(--c)"/>
@@ -26,7 +20,6 @@ function art(key, night) {
  <path d="M108 179v-61l48-41 48 41v61z" fill="var(--a)"/><path d="M90 128l66-58 65 58M160 178v-36" stroke="var(--b)" stroke-width="13"/>`,
     brew: `<g stroke="var(--a)" stroke-width="4" fill="none"><path d="M130 105h182v19q0 71-91 71t-91-71z" fill="var(--c)"/><path d="M312 114q85-10 0 50M100 196h250M190 89c-34-30 30-30 0-64M220 89c-34-30 30-30 0-78M250 89c-34-30 30-30 0-64"/></g>`,
     wild: `<circle cx="245" cy="111" r="94" fill="var(--a)"/><path fill="var(--b)" d="M130 235l35-160 52 42q23-6 45 0l49-42 28 160"/><path stroke="var(--a)" stroke-width="6" d="M197 151l18 6m45 0 18-6"/><path fill="var(--c)" d="M0 240Q67 86 158 240Q404 116 440 140v100"/>`,
-    air: `<circle cx="250" cy="99" r="70" fill="var(--a)"/><g stroke="var(--c)" stroke-width="4" fill="none">${lines}</g>`,
     care: `<g stroke="var(--a)" fill="none">${[30, 56, 82, 108].map((r) => `<circle cx="227" cy="119" r="${r}"/>`).join("")}<path stroke-width="6" d="M40 119h130l30-56 40 113 28-57h142"/></g>`,
   };
   return `<svg aria-hidden="true" viewBox="0 0 410 230">${scenes[key]}</svg>`;
@@ -347,71 +340,6 @@ class HouseFolio extends HTMLElement {
           )
           .join(""),
       );
-    }
-    if (key === "air") {
-      const pm = "pm2_5",
-        co = "carbon_dioxide",
-        inside = num(indoor + pm),
-        outside = num(outdoor + pm);
-      headline =
-        inside == null || outside == null
-          ? "Awaiting particles"
-          : inside === outside
-            ? "Equal PM₂.₅"
-            : inside < outside
-              ? "Less PM₂.₅ inside"
-              : "Less PM₂.₅ outside";
-      caption =
-        inside == null || outside == null
-          ? "Both monitors are needed to compare."
-          : `${fmt(Math.abs(outside - inside))} ${unit(indoor + pm)} difference · indoor and backyard monitors`;
-      body = group(
-        "The air gap",
-        [indoor, outdoor]
-          .map(
-            (prefix, i) =>
-              metric(
-                prefix + pm,
-                i ? "Yard · PM₂.₅" : "Home · PM₂.₅",
-                display(prefix + pm),
-                display(prefix + "temperature") +
-                  " / " +
-                  display(prefix + "humidity"),
-              ) +
-              metric(
-                prefix + co,
-                i ? "Yard · CO₂" : "Home · CO₂",
-                display(prefix + co),
-                "Tap for history",
-              ),
-          )
-          .join(""),
-        "grid",
-      );
-      for (const [sensor, label] of [
-        [pm, "PM₂.₅"],
-        [co, "Carbon dioxide"],
-        ["pm10", "PM₁₀"],
-        ["voc_index", "VOC index"],
-        ["nox_index", "NOₓ index"],
-      ]) {
-        const max = Math.max(num(indoor + sensor), num(outdoor + sensor), 0.01);
-        body += group(
-          label + "  ·  relative readings",
-          [indoor, outdoor]
-            .map((prefix, i) => {
-              const id = prefix + sensor;
-              return row(
-                id,
-                i ? "Outside" : "Inside",
-                display(id),
-                i ? "tree-outline" : "home-outline",
-                num(id) == null ? null : (100 * num(id)) / max,
-              );
-            })
-            .join(""),
-        );
-      }
     }
     if (key === "care") {
       const active = "sensor.bermuda_global_active_proxy_count",

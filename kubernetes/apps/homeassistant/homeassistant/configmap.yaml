@@ -11,7 +11,7 @@ data:
 
     frontend:
       extra_module_url:
-        - /local/folio/house.js?v=1
+        - /local/folio/house.js?v=2
 
     lovelace:
       dashboards:
@@ -33,12 +33,6 @@ data:
           icon: mdi:paw-outline
           show_in_sidebar: true
           filename: folio/wild.yaml
-        house-air:
-          mode: yaml
-          title: Atmosphere
-          icon: mdi:weather-windy
-          show_in_sidebar: true
-          filename: folio/air.yaml
         house-care:
           mode: yaml
           title: Housekeeping

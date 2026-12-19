@@ -1,7 +1,0 @@
-views:
-  - title: Atmosphere
-    path: home
-    type: panel
-    cards:
-      - type: custom:house-folio
-        edition: air

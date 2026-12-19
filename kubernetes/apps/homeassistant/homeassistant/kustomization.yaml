@@ -15,7 +15,6 @@ configMapGenerator:
       - folio/today.yaml
       - folio/brew.yaml
       - folio/wild.yaml
-      - folio/air.yaml
       - folio/care.yaml
   - name: homeassistant-folio-js
     options:
