@@ -38,8 +38,30 @@ jobs:
           # renovate: datasource=github-releases depName=google/go-containerregistry
           version: v0.22.1
 
+      - name: Detect PCAB changes in same-repository PRs
+        id: pcab
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          changed=$(git diff --name-only HEAD^1 HEAD -- kubernetes/apps/pcab/pcab/values.yaml)
+          if [[ -n "$changed" ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Check changed image references
-        run: python3 .github/scripts/check-images.py
+        env:
+          PCAB_GHCR_TOKEN: ${{ steps.pcab.outputs.changed == 'true' && secrets.PCAB_GHCR_TOKEN || '' }}
+        run: |
+          if [[ -z "$PCAB_GHCR_TOKEN" ]]; then
+            exec python3 .github/scripts/check-images.py
+          fi
+
+          # PCAB is private. Use the base branch's checker and isolate the registry login.
+          DOCKER_CONFIG=$(mktemp -d)
+          export DOCKER_CONFIG
+          trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+          printf '%s' "$PCAB_GHCR_TOKEN" | crane auth login ghcr.io -u mebezac --password-stdin
+          unset PCAB_GHCR_TOKEN
+          git show HEAD^1:.github/scripts/check-images.py | python3 -I -
 
   render-diff:
     name: Render diff

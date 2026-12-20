@@ -6,7 +6,7 @@ defaultPodOptions:
     fsGroup: 3000
     fsGroupChangePolicy: OnRootMismatch
     seccompProfile: { type: RuntimeDefault }
-  # Private ghcr package — pull via the ksops-generated dockerconfigjson secret.
+  # Private GHCR package. External Secrets syncs the pull credentials from 1Password.
   imagePullSecrets:
     - name: pcab-ghcr-pull
 
