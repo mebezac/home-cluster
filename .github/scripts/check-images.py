@@ -140,11 +140,11 @@ def check(ref: str) -> tuple[list[str], list[str]]:
     if digest:
         ok, msg = crane("digest", f"{name}@{digest}")
         if not ok:
-            errors.append(f"digest `{digest}` does not exist in `{name}` ({msg})")
+            errors.append(f"could not verify digest `{digest}` in `{name}` ({msg})")
     if tag:
         ok, tag_digest = crane("digest", f"{name}:{tag}")
         if not ok:
-            errors.append(f"tag `{tag}` does not exist in `{name}` ({tag_digest})")
+            errors.append(f"could not verify tag `{tag}` in `{name}` ({tag_digest})")
         elif digest and tag_digest != digest and not errors:
             ok, manifest = crane("manifest", f"{name}:{tag}")
             children = []
