@@ -327,7 +327,7 @@ ${roomSvg}${outSvg}
     // ---- the sentence ----
     const say = [];
     const lit = Object.keys(ROOMS).filter((a) => lamps(a).some(on));
-    say.push(lit.length ? `Lamp${lit.length > 1 ? "s" : ""} on in the ${list(lit.map(areaName))}.` : "Every lamp is off.");
+    say.push(lit.length ? `Lamp${lit.length > 1 ? "s" : ""} on in the ${list(lit.map(areaName))}.` : Object.keys(ROOMS).flatMap(lamps).some((id) => S(id) == null) ? "No lamp is on, but some do not answer." : "Every lamp is off.");
     for (const p of people) say.push(`${p.name}’s phone is in the ${areaName(p.area)}.`);
     const where = { garage: "by the garage", side_porch: "on the side porch", front_porch: "on the front porch", back_yard: "in the back yard" };
     for (const [n, a] of outside) say.push(`${n} is ${where[a]}.`);
