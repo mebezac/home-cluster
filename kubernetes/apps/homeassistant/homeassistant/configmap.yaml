@@ -13,7 +13,7 @@ data:
       extra_module_url:
         - /local/folio/house.js?v=2
         # Raise v after any change in atlas/: browsers keep /local files for a month.
-        - /local/atlas/atlas.js?v=4
+        - /local/atlas/atlas.js?v=5
 
     lovelace:
       dashboards:

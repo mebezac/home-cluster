@@ -215,7 +215,7 @@ export function mount(root, k) {
   const grains = Array.from({ length: 1500 }, (_, i) => ({ x: rnd(i), y: rnd(i + 5000), r: 1.5 + rnd(i + 9000) * 1.9, a: rnd(i + 700) * 6.3, z: rnd(i + 3300), k: i % 3 })).sort((a, b) => a.y - b.y);
   const fellow = (service, service_data = {}) => k.ws({ type: "call_service", domain: "fellow", service, service_data, return_response: true }).then((r) => r.response);
   const recipe = (name) => recipes.find((r) => r.title === name) || recipes.find((r) => clean(r.title) === clean(name || ""));
-  const toMl = (v) => { const u = k.attr(ID + "last_brew_volume", "unit_of_measurement") || ""; return /gal/i.test(u) ? v * 3785.41 : /oz/i.test(u) ? v * 29.5735 : /^l$/i.test(u) ? v * 1000 : v; };
+  const toMl = (v) => { const u = k.attr(ID + "last_brew_volume", "unit_of_measurement") || ""; return /gal/i.test(u) ? v * 3785.41 : /oz/i.test(u) ? v * 29.5735 : /^l$/i.test(u) ? v * 1000 : u || v > 100 ? v : v * 29.5735; }; // no unit while the sensor is away: a brew is 5 to 51 fl oz, or 150 ml and up
 
   // ---- reading the brewer ----
   const NAMES = (p) => (p === "bloom" ? "Bloom" : p === "drip_finish" ? "Drip down" : p.startsWith("pulse_") ? `Pulse ${p.slice(6)}` : "Pour");
@@ -595,10 +595,18 @@ export function mount(root, k) {
   }
   k.resize($(".view"), size);
   let bw = 0; k.resize($(".body"), (w) => { if (w === bw) return; bw = w; ruler(); buzz(); stain(); });
+  let loading = false;
+  const fine = $(".make .fine").textContent;
   async function start() {
+    if (loading) return;
+    loading = true;
+    try { await load(); } finally { loading = false; }
+  }
+  async function load() {
     try {
       const ids = (await fellow("list_profiles")).profiles;
       recipes = (await Promise.all(ids.map((p) => fellow("get_profile_details", { profile_id: p.id }).then((r) => r.profile, () => null)))).filter((r) => r?.ratio);
+      $(".make .fine").textContent = fine;
     } catch (e) { $(".make .fine").textContent = `The brewer did not send its recipes: ${e.message}. Check the Fellow Aiden integration.`; }
     if (k.signal.aborted) return;
     brews = await records();
@@ -624,5 +632,7 @@ export function mount(root, k) {
   }
   k.every(5e3, () => live && follow().catch(() => {}));
   k.every(6e4, buzz);
+  // Home Assistant can still be starting when the page opens. Ask again when the brewer is back.
+  k.every(1e4, () => !recipes.length && k.st(ID + "total_brews") != null && start().catch(() => {}));
   return { update() { const now = `${k.st("binary_sensor.aiden_brewing")}|${k.st(ID + "total_brews")}`; if (was && now !== was) follow().catch(() => {}); was = now; } };
 }

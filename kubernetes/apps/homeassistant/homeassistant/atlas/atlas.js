@@ -173,8 +173,8 @@ class AtlasCard extends HTMLElement {
           no_attributes: !attrs,
           significant_changes_only: false,
         }),
-      stats: (ids, start, period, types = ["mean"]) =>
-        self._h.callWS({
+      stats: async (ids, start, period, types = ["mean"]) =>
+        ids.length === 0 ? {} : self._h.callWS({
           type: "recorder/statistics_during_period",
           start_time: new Date(start).toISOString(),
           period,
