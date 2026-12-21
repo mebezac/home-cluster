@@ -57,6 +57,7 @@ input.s::-moz-range-thumb{width:22px;height:22px;border-radius:28px;background:#
 .cam{display:block;width:100%;border-radius:12px;aspect-ratio:16/9;object-fit:cover;background:#d8cdd0;cursor:pointer}
 .act{background:#241d35;color:#fff7ea;border-radius:12px;font-weight:700;padding:0 14px;min-height:44px;min-width:44px}
 .chips{display:none}
+@media(min-width:821px) and (max-width:1400px){.wrap{display:flex;flex-direction:column}.say{position:relative;left:0;top:0;max-width:none;display:flex;gap:26px;align-items:center;padding:14px 28px 10px}.say h1{flex:none}.say p{margin:0;max-width:72ch}.view{position:relative;inset:auto;flex:1;min-height:0}}
 @media(max-width:820px){
 .wrap{height:auto;min-height:0;overflow:visible;padding-bottom:20px}
 .view{position:relative;height:54vh;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}

@@ -1,6 +1,6 @@
 // Radio Sky: the Bluetooth devices the proxies hear, drawn as a star atlas around the house.
 const CSS = `
-:host{background:#17325c;color:#f3ead2;font:400 19px/1.45 "Atlas Fell",Georgia,serif}
+:host{container-type:inline-size;background:#17325c;color:#f3ead2;font:400 19px/1.45 "Atlas Fell",Georgia,serif}
 *{box-sizing:border-box}
 i,em{font-family:"Atlas Fell Italic",Georgia,serif;font-style:normal}
 .wrap{display:grid;grid-template-columns:minmax(0,1fr) 372px;min-height:calc(100vh - var(--header-height,56px))}
@@ -28,8 +28,9 @@ button:focus-visible,input:focus-visible{outline:3px solid #b03a25;outline-offse
 .ear span:last-child{text-align:right}
 .tide{display:block;width:100%;height:110px;margin-top:6px}
 section+section{margin-top:28px}
-@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.chart{position:relative;height:min(118vw,72vh);min-height:0;margin-top:0}.head{position:relative;left:0;top:0;padding:16px;max-width:none}.chart{display:contents}.sky{position:relative;height:min(112vw,70vh)}}
-@media(min-width:901px){.sky{position:absolute;inset:0}}
+@container (max-width:1372px){.chart{display:flex;flex-direction:column}.head{position:relative;left:0;top:0;max-width:none;display:flex;gap:30px;align-items:center;padding:20px 30px 6px}.head h1{flex:none}.head p{margin:0;max-width:52ch}.sky{position:relative;flex:1;min-height:0}}
+@container (max-width:860px){.head{display:block}.head p{margin-top:12px}.wrap{grid-template-columns:minmax(0,1fr)}.chart{position:relative;height:min(118vw,72vh);min-height:0;margin-top:0}.head{position:relative;left:0;top:0;padding:16px;max-width:none}.chart{display:contents}.sky{position:relative;height:min(112vw,70vh)}}
+@container (min-width:1373px){.sky{position:absolute;inset:0}}
 `;
 const INK = "#f3ead2";
 export function mount(root, k) {
@@ -86,7 +87,7 @@ export function mount(root, k) {
   // pushed out from the middle as its best signal gets weaker.
   function place() {
     if (!W) return;
-    const cx = W < 700 ? W / 2 : W * 0.57, cy = H * 0.5, R = Math.min(W * 0.92, H * 0.93) * 0.482;
+    const cx = W < 1000 ? W / 2 : W * 0.57, cy = H * 0.5, R = Math.min(W * 0.92, H * 0.93) * 0.482;
     const inside = ears.filter((e) => e.level != null), out = ears.filter((e) => e.level == null);
     const levels = [...new Set(inside.map((e) => e.level))].sort((a, b) => b - a);
     levels.forEach((l, i) => {

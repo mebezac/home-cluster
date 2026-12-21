@@ -56,7 +56,7 @@ dialog img,dialog video{display:block;width:100%;min-height:200px;background:#11
 dialog footer{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 18px}
 dialog footer b{flex:1 1 200px}
 dialog button{background:#fff;color:#000;font-weight:700;padding:0 18px;min-height:44px}
-@media(max-width:900px){main,.more{grid-template-columns:minmax(0,1fr)}.side,.heard{border-left:0}.heads{grid-template-columns:1fr 1fr}.clock{grid-template-columns:1fr;gap:12px}.go{margin:0}.dial{order:-1}h1{flex-basis:100%}}
+@media(max-width:1180px){main,.more{grid-template-columns:minmax(0,1fr)}.side,.heard{border-left:0}.heads{grid-template-columns:1fr 1fr}.clock{grid-template-columns:1fr;gap:12px}.go{margin:0}.dial{order:-1}h1{flex-basis:100%}}
 `;
 export function mount(root, k) {
   const { esc } = k;
