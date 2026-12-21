@@ -2,6 +2,7 @@ Copyright 2023 The Gabarito Project Authors (https://github.com/naipefoundry/gab
 Copyright 2021 The Familjen Grotesk Project Authors (https://github.com/Familjen-Sthlm/Familjen-Grotesk)
 Copyright 2023 The Young Serif Project Authors (https://github.com/noirblancrouge/YoungSerif)
 Copyright (c) 2010, Igino Marini (mail@iginomarini.com)
+Copyright (c) 2015 Jonny Pinhorn (jonpinhorn.typedesign@gmail.com)
 Copyright 2019 The Big Shoulders Project Authors (https://github.com/xotypeco/big_shoulders)
 
 The fonts in this directory are subsets of the originals above.

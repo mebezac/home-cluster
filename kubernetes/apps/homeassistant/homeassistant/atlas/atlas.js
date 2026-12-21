@@ -11,6 +11,7 @@ const FONTS = {
   "Atlas Young": ["youngserif.woff2", "400"],
   "Atlas Fell": ["fell.woff2", "400"],
   "Atlas Fell Italic": ["fell-italic.woff2", "400"],
+  "Atlas Shrikhand": ["shrikhand.woff2", "400"],
   "Atlas Shoulders": ["bigshoulders.woff2", "500 900"],
 };
 const loaded = new Map();

@@ -1,0 +1,7 @@
+views:
+  - title: Bloom
+    path: home
+    type: panel
+    cards:
+      - type: custom:atlas-card
+        page: bloom

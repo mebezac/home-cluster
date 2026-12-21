@@ -13,7 +13,7 @@ data:
       extra_module_url:
         - /local/folio/house.js?v=2
         # Raise v after any change in atlas/: browsers keep /local files for a month.
-        - /local/atlas/atlas.js?v=3
+        - /local/atlas/atlas.js?v=4
 
     lovelace:
       dashboards:
@@ -71,6 +71,12 @@ data:
           icon: mdi:sine-wave
           show_in_sidebar: true
           filename: atlas/volts.yaml
+        house-bloom:
+          mode: yaml
+          title: Bloom
+          icon: mdi:coffee-maker-outline
+          show_in_sidebar: true
+          filename: atlas/bloom.yaml
 
     # Text to speech
     tts:
