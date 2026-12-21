@@ -304,6 +304,27 @@ defaultRules:
   # scheduler + controller-manager rule groups since Talos doesn't expose those
   # components (kubeProxy has no rule group in 0.85).
   rules:
+    # Longhorn's 5s engine polls line up with 5.004s Linux load samples every
+    # ~104 min. Require sustained CPU or I/O pressure on the same node.
+    NodeSystemSaturation:
+      spec:
+        expr: |-
+          (
+            node_load1{job="node-exporter"}
+            / count without (cpu, mode) (node_cpu_seconds_total{job="node-exporter",mode="idle"})
+          ) > 2
+          and on (cluster, instance) (
+            rate(node_pressure_cpu_waiting_seconds_total{job="node-exporter"}[5m]) > 0.50
+            or on (cluster, instance)
+            rate(node_pressure_io_waiting_seconds_total{job="node-exporter"}[5m]) > 0.20
+          )
+        for: 15m
+        annotations:
+          summary: High load with sustained CPU or I/O pressure
+          description: >-
+            Load per core on {{ $labels.instance }} has exceeded 2 for 15 minutes
+            (currently {{ printf "%.2f" $value }}). Over the same period, the
+            5-minute CPU pressure exceeded 50% or I/O pressure exceeded 20%.
     # Several recording rules are legitimately empty here, which trips
     # RecordingRulesNoData (a severity=info false-positive that also drags in
     # InfoInhibitor). count:up0 was the original one; chart 0.96 disables that
