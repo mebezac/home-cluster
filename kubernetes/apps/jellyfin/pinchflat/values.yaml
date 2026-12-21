@@ -1,6 +1,16 @@
 controllers:
   main:
     pod:
+      affinity:
+        # Spread Longhorn engines across the TalMacs. Allow failover to any eligible worker.
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values: [talmac-02]
       securityContext:
         runAsUser: 3000
         runAsGroup: 3000
