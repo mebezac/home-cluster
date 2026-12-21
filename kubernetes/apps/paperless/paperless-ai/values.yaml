@@ -64,6 +64,13 @@ controllers:
           RAG_ENABLED: "yes"
           RAG_EMBEDDING_PROVIDER: custom
           RAG_EMBEDDING_MODEL: qwen/qwen3-embedding-8b
+          # Our rules for the archive chat and the chat about one document (4.12+), added after
+          # the built-in rules (max 4000 characters).
+          RAG_CHAT_INSTRUCTIONS: |-
+            Never estimate or guess an amount, date or account number: copy it exactly as printed in the document, or say that you cannot find it.
+            For a balance or a total, use the line that states it. If you must add amounts from several documents, say so and list each amount with its document.
+            If the excerpts may not contain every matching document, say that the answer may be incomplete.
+            Amounts are in US dollars unless the document shows another currency.
           # --- Processing: every new document (webhook + poll), new tags/correspondents/
           # types allowed, mark processed documents.
           PROCESS_PREDEFINED_DOCUMENTS: "no"
