@@ -1,0 +1,7 @@
+views:
+  - title: Two Legs
+    path: home
+    type: panel
+    cards:
+      - type: custom:atlas-card
+        page: volts

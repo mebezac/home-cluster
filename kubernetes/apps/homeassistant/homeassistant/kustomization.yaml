@@ -21,3 +21,33 @@ configMapGenerator:
       disableNameSuffixHash: true
     files:
       - folio/house.js
+  - name: homeassistant-atlas
+    options:
+      disableNameSuffixHash: true
+    files:
+      - atlas/dollhouse.yaml
+      - atlas/paths.yaml
+      - atlas/blanket.yaml
+      - atlas/sky.yaml
+      - atlas/volts.yaml
+  - name: homeassistant-atlas-js
+    options:
+      disableNameSuffixHash: true
+    files:
+      - atlas/atlas.js
+      - atlas/dollhouse.js
+      - atlas/paths.js
+      - atlas/blanket.js
+      - atlas/sky.js
+      - atlas/volts.js
+  # Subsets of Gabarito, Familjen Grotesk, Young Serif, IM Fell English and Big Shoulders (all OFL).
+  - name: homeassistant-atlas-fonts
+    options:
+      disableNameSuffixHash: true
+    files:
+      - atlas/fonts/bigshoulders.woff2
+      - atlas/fonts/familjen.woff2
+      - atlas/fonts/fell.woff2
+      - atlas/fonts/fell-italic.woff2
+      - atlas/fonts/gabarito.woff2
+      - atlas/fonts/youngserif.woff2

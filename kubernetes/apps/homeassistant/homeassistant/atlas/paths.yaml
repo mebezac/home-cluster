@@ -1,0 +1,7 @@
+views:
+  - title: Desire Paths
+    path: home
+    type: panel
+    cards:
+      - type: custom:atlas-card
+        page: paths

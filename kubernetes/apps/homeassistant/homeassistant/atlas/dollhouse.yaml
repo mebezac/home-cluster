@@ -1,0 +1,7 @@
+views:
+  - title: Dollhouse
+    path: home
+    type: panel
+    cards:
+      - type: custom:atlas-card
+        page: dollhouse

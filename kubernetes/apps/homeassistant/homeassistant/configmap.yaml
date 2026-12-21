@@ -12,6 +12,8 @@ data:
     frontend:
       extra_module_url:
         - /local/folio/house.js?v=2
+        # Raise v after any change in atlas/: browsers keep /local files for a month.
+        - /local/atlas/atlas.js?v=1
 
     lovelace:
       dashboards:
@@ -39,6 +41,36 @@ data:
           icon: mdi:pulse
           show_in_sidebar: true
           filename: folio/care.yaml
+        house-dollhouse:
+          mode: yaml
+          title: Dollhouse
+          icon: mdi:home-silhouette
+          show_in_sidebar: true
+          filename: atlas/dollhouse.yaml
+        house-paths:
+          mode: yaml
+          title: Desire Paths
+          icon: mdi:map-marker-path
+          show_in_sidebar: true
+          filename: atlas/paths.yaml
+        house-blanket:
+          mode: yaml
+          title: Temperature Blanket
+          icon: mdi:tshirt-crew-outline
+          show_in_sidebar: true
+          filename: atlas/blanket.yaml
+        house-sky:
+          mode: yaml
+          title: Radio Sky
+          icon: mdi:star-four-points-outline
+          show_in_sidebar: true
+          filename: atlas/sky.yaml
+        house-volts:
+          mode: yaml
+          title: Two Legs
+          icon: mdi:sine-wave
+          show_in_sidebar: true
+          filename: atlas/volts.yaml
 
     # Text to speech
     tts:

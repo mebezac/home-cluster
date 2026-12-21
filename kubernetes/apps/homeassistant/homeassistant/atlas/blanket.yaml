@@ -1,0 +1,7 @@
+views:
+  - title: Temperature Blanket
+    path: home
+    type: panel
+    cards:
+      - type: custom:atlas-card
+        page: blanket

@@ -1,0 +1,7 @@
+views:
+  - title: Radio Sky
+    path: home
+    type: panel
+    cards:
+      - type: custom:atlas-card
+        page: sky

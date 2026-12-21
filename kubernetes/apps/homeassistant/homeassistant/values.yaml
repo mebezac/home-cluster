@@ -144,6 +144,21 @@ persistence:
     name: homeassistant-folio-js
     globalMounts:
       - path: /config/www/folio
+  atlas:
+    type: configMap
+    name: homeassistant-atlas
+    globalMounts:
+      - path: /config/atlas
+  atlas-js:
+    type: configMap
+    name: homeassistant-atlas-js
+    globalMounts:
+      - path: /config/www/atlas
+  atlas-fonts:
+    type: configMap
+    name: homeassistant-atlas-fonts
+    globalMounts:
+      - path: /config/www/atlas-fonts
 
   config-file:
     type: configMap
