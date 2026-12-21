@@ -102,13 +102,14 @@
       description: [
         "Kubernetes Group",
         "kubelet (topf.yaml kubernetesVersion), the kubectl client and the registry.k8s.io/kubectl image (oCIS cleanup CronJob) move together, as in commit 1ac21971.",
+        "docker.io/alpine/kubectl (l2-fencer) too: a client must stay within ±1 minor of the cluster, and alone it was offered 1.38 for a 1.36 cluster (#3161).",
         "Merging does NOT upgrade the cluster - run `task talos:upgrade-k8s` (dry-run first) before any topf apply.",
       ],
       groupName: "Kubernetes",
       group: {
         commitMessageTopic: "{{{groupName}}} group",
       },
-      matchPackageNames: ["/siderolabs/kubelet/", "aqua:kubernetes/kubectl", "registry.k8s.io/kubectl"],
+      matchPackageNames: ["/siderolabs/kubelet/", "aqua:kubernetes/kubectl", "registry.k8s.io/kubectl", "docker.io/alpine/kubectl"],
     },
     {
       description: [
@@ -321,6 +322,16 @@
       ],
       matchPackageNames: ["victoriametrics/operator"],
       matchUpdateTypes: ["minor", "major"],
+      dependencyDashboardApproval: true,
+    },
+    {
+      description: [
+        "Gate config-reloader patch bumps too: upstream pushed config-reloader-v0.76.1 from a development branch, with no operator",
+        "v0.76.1 release (#3129). Approve only when that operator release exists. Approval is per branch, so a VictoriaMetrics",
+        "patch PR that contains the reloader also waits.",
+      ],
+      matchPackageNames: ["victoriametrics/operator"],
+      matchCurrentValue: "/^config-reloader-v/",
       dependencyDashboardApproval: true,
     },
     {
