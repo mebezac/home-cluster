@@ -1,0 +1,26 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/monitoring.coreos.com/prometheusrule_v1.json
+# VictoriaMetrics and VictoriaLogs map their data files into memory. At the kernel limit
+# (vm.max_map_count, 65530 on our nodes) mmap fails and the process crashes. Both metrics come
+# from the same target, so the labels match. vm_max_map_count exists since VictoriaMetrics
+# v1.159.0; a component without it is not covered. 7-day maximum on 2026-12-21: 2744 (vlsingle).
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: victoria-local
+spec:
+  groups:
+    - name: victoria-local
+      rules:
+        - alert: VictoriaMmappedFilesNearLimit
+          expr: vm_mmapped_files / vm_max_map_count > 0.7
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: '{{ $labels.pod }} uses {{ $value | humanizePercentage }} of its memory map limit'
+            description: >-
+              {{ $labels.namespace }}/{{ $labels.pod }} ({{ $labels.container }}) has too many
+              memory-mapped files for vm.max_map_count. At 100 % it crashes. Look for a growing
+              number of parts (merges that do not keep up), or raise the sysctl in the Talos
+              machine config.

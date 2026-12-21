@@ -7,4 +7,5 @@ resources:
   - rightsizing-rules.yaml
   - etcd-rules.yaml
   - node-rules.yaml
+  - victoria-rules.yaml
   - alertmanager-secret.externalsecret.yaml
