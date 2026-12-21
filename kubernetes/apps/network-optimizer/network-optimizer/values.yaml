@@ -7,6 +7,17 @@ defaultPodOptions:
 
 controllers:
   network-optimizer:
+    pod:
+      affinity:
+        # Spread Longhorn engines across the TalMacs. Allow failover to any eligible worker.
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values: [talmac-01]
     annotations:
       reloader.stakater.com/auto: "true"
     containers:
