@@ -1,4 +1,14 @@
 defaultPodOptions:
+  affinity:
+    # Spread Longhorn engines across the TalMacs. Allow failover to any eligible worker.
+    nodeAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          preference:
+            matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: In
+                values: [talmac-01]
   securityContext:
     # The app container runs as 3000 (below). browserless runs as its own
     # non-root user (999), so runAsUser is set per container, not here.
