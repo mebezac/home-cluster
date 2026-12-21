@@ -47,6 +47,22 @@ controllers:
           capabilities:
             drop:
               - ALL
+        # Readiness only: without it the pod was Ready about 30 s before HA listened, and the
+        # route answered 503. /manifest.json needs no login, so it cannot trip ip_ban. HA serves it
+        # before every integration is loaded. 5 s, so Sonos callbacks (port 1400, same Service)
+        # reach HA soon after it listens. No liveness probe: a slow start or a recorder migration
+        # must not restart HA.
+        probes:
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /manifest.json
+                port: 8123
+              periodSeconds: 5
+              timeoutSeconds: 5
+              failureThreshold: 6
         resources:
           # non-file memory (working_set - active_file), 14d to 2026-10-21: p99 752Mi, max 767Mi.
           requests:
