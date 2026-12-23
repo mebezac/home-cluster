@@ -546,7 +546,7 @@ identity_providers:
       # Reckage — personal media/collection tracker (git.laboratory.casa/zac/reckage).
       # Confidential client (secret in the 1Password item reckage-secret), client_secret_basic
       # + PKCE S256. Redirect + post-logout derive from PUBLIC_URL (/auth/callback,
-      # /login). Requests only openid/profile/email — the app reads no groups.
+      # /login). Reads groups to find its administrators (OIDC_ADMIN_GROUP).
       - client_id: "kaAmxuYPrOYdslgGuQ5073gXb1-LyY~Z88LnypcJQPDOOV3FR_JanKfoBeoTonXg8QMwzQ9G"
         client_name: "Reckage"
         client_secret: "$pbkdf2-sha512$310000$6MngDRub5rftmBaSROkdxw$pDYg0nISQ48Z8AjmyK10CA6xF6IoGd4iTPbGMSWVuP3Mifv44xje3vYC6.SSGM0Ery2r851WTFUmfFSJ6QyxOQ"
@@ -561,6 +561,7 @@ identity_providers:
           - "openid"
           - "profile"
           - "email"
+          - "groups"
         userinfo_signed_response_alg: "none"
         token_endpoint_auth_method: "client_secret_basic"
       # pcab — podcast ad-blocker (github.com/mebezac/pcab). Confidential client
