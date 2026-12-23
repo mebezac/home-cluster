@@ -19,7 +19,7 @@ controllers:
       app:
         image:
           repository: git.laboratory.casa/zac/reckage
-          tag: v2.0.0@sha256:dced2836ec8d1302c73462e9987322fbe1a12d039576d3bc9cae3fe102ff3484
+          tag: v2.1.0@sha256:f325d0d8cd2082a3635e8c3485ecbf990137f8599252767fd6f2230ccc4ada62
         env:
           TZ: America/New_York
           TIMEZONE: America/New_York
@@ -32,6 +32,8 @@ controllers:
           # OIDC_CLIENT_SECRET is a secret (see ksops secret).
           OIDC_ISSUER_URL: https://login.laboratory.casa
           OIDC_CLIENT_ID: "kaAmxuYPrOYdslgGuQ5073gXb1-LyY~Z88LnypcJQPDOOV3FR_JanKfoBeoTonXg8QMwzQ9G"
+          # This group manages providers and their keys on the website.
+          OIDC_ADMIN_GROUP: apps_admin
           # Notifications ship disabled; flip on via the secret's Pushover keys.
           NOTIFICATIONS_ENABLED: "false"
           MUSICBRAINZ_USER_AGENT: "Reckage/1.0 (https://reckage.laboratory.casa)"
