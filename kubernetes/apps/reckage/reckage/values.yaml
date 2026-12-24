@@ -19,7 +19,7 @@ controllers:
       app:
         image:
           repository: git.laboratory.casa/zac/reckage
-          tag: v2.4.1@sha256:9e9a96a65389e34ca7406f9315276e82cc5a696600ef85a8701f4bd3379ff6e8
+          tag: v2.5.0@sha256:7de75e00d0211e506f468aeede6060e0e5be860dcb39600bc01d3d8104b6156b
         env:
           TZ: America/New_York
           TIMEZONE: America/New_York
