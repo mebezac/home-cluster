@@ -59,10 +59,19 @@ spec:
               `tailscale ssh core@defiance-router`, then `systemctl status {{ $labels.name }}` and
               `journalctl -u {{ $labels.name }}`.
         - alert: DefianceRouterFilesystemFilling
+          # /boot sits at about 12% free in normal use: two kernels (booted + rollback) of
+          # about 137 MB each, and ostree prunes the rollback kernel itself when it stages an
+          # update. So /boot alerts only below 5%; /sysroot below 15%.
           expr: >-
-            100 * node_filesystem_avail_bytes{job="defiance-router", mountpoint=~"/sysroot|/boot"}
-            / node_filesystem_size_bytes{job="defiance-router", mountpoint=~"/sysroot|/boot"}
-            < 15
+            (
+              100 * node_filesystem_avail_bytes{job="defiance-router", mountpoint="/sysroot"}
+              / node_filesystem_size_bytes{job="defiance-router", mountpoint="/sysroot"} < 15
+            )
+            or
+            (
+              100 * node_filesystem_avail_bytes{job="defiance-router", mountpoint="/boot"}
+              / node_filesystem_size_bytes{job="defiance-router", mountpoint="/boot"} < 5
+            )
           for: 30m
           labels:
             severity: warning
