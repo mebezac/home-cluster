@@ -65,7 +65,7 @@ log "== 3. topf apply"
 for _ in $(seq 1 18); do topf_dry >/dev/null; d=$?; [ $d != 1 ] && break; sleep 10; done
 if [ "$d" = 2 ] && ! installer_only_diff; then
   log "diff is more than the installer line: staged apply + powercycle"
-  topf apply --nodes-filter "^$H\$" --mode staged --skip-post-apply-checks --confirm=false --colored never 2>&1 | grep -q 'mode=STAGED' || abort "staged apply failed"
+  topf apply --nodes-filter "^$H\$" --mode staged --skip-stabilization --confirm=false --colored never 2>&1 | grep -q 'mode=STAGED' || abort "staged apply failed"
   powercycle_back
   wait_machine_ready || abort "machine not ready after powercycle"
 fi

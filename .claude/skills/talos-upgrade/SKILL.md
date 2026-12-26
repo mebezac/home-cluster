@@ -596,7 +596,7 @@ attribution trailer).
   Firmware reboots took 70-100s and were clean on both elitebooks. If a node answers ping
   but 50000 stays refused for more than 5 minutes, it is hung: ask the user to check the
   screen. A hard power-off falls back to the old slot.
-- **Apply config to control-plane nodes as `--mode staged --skip-post-apply-checks` and then
+- **Apply config to control-plane nodes as `--mode staged --skip-stabilization` and then
   `talosctl reboot --drain --mode powercycle`. Don't use a live no-reboot apply.** On
   wyse-03 the live apply restarted kubelet, the old kubelet ignored SIGTERM, and Talos
   marked the service Failed ("cannot delete running task kubelet"). `service kubelet
