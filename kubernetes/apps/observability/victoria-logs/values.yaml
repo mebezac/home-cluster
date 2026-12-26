@@ -6,7 +6,7 @@ server:
     # appVersion (kubernetes/argo/apps/observability/victoria-logs.yaml) and the vlagent tag in
     # ../victoria-logs-collector/values.yaml - chart bumps no longer move this image. The VM chart
     # strips "@sha256..." from the version label, so the digest is safe here.
-    tag: v1.56.0@sha256:66f069eca6c23ac2480e4344df62e70875834d90659d54897ab8ab46380ab673
+    tag: v1.57.0@sha256:371f181146fcf9c3797f9f0a5dbbde2acf202def80529c455b8e889875ab6e3a
 
   # Data retention period (14 days same as Loki)
   retentionPeriod: 14d
