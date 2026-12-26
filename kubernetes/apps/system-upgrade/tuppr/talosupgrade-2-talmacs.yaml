@@ -17,6 +17,7 @@ metadata:
     # After the controller and webhook (wave 0); CRD may not exist on the first dry-run.
     argocd.argoproj.io/sync-wave: "1"
     argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+    tuppr.home-operations.com/suspend: "true"
 spec:
   talos:
     # Same comment + depName as topf.yaml talosVersion, so the Renovate "Talos" group bumps
@@ -29,11 +30,9 @@ spec:
         operator: In
         values: [talmac-01, talmac-02, talmac-03]
   policy:
-    # talosctl upgrade --reboot-mode=powercycle (jobs.go). Proven 1.14.4 -> 1.14.6: Talos power-cycled
-    # the node itself, exit 0. If the old BootFFFF error returns (installer exit 7, no reboot), the Job
-    # retries twice, then tuppr marks the node failed and the plan Failed (terminal): power-cycle the
-    # node by hand (SKILL.md "Mac notes"), uncordon if needed, then
-    # kubectl annotate talosupgrade talmacs tuppr.home-operations.com/reset="$(date)".
+    # talosctl upgrade --reboot-mode=powercycle (jobs.go). If the Job still fails after its
+    # 2 retries, the plan goes to Failed (terminal): fix the node (SKILL.md "Mac notes"), then clear
+    # it with the reset annotation above.
     rebootMode: powercycle
     drainTimeout: 20m
     timeout: 30m
