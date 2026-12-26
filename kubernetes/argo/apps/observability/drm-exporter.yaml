@@ -16,7 +16,7 @@ spec:
     - repoURL: ghcr.io/home-operations/charts
       chart: drm-exporter
       # changelog: GH releases home-operations/drm-exporter (CHANGELOG.md; chart and image share the version)
-      targetRevision: 0.3.6
+      targetRevision: 0.3.7
       helm:
         releaseName: drm-exporter
         valueFiles:
