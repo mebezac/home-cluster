@@ -52,7 +52,7 @@ if installer_only_diff; then
   log "diff is the installer line only: live apply (no reboot)"
 else
   # Anything more (a volume or kernel change, the 1.14 migration) is staged, then a powercycle.
-  topf apply --nodes-filter "^$H\$" --mode staged --skip-post-apply-checks --confirm=false --colored never 2>&1 | grep -q 'mode=STAGED' || abort "staged apply failed"
+  topf apply --nodes-filter "^$H\$" --mode staged --skip-stabilization --confirm=false --colored never 2>&1 | grep -q 'mode=STAGED' || abort "staged apply failed"
   log "config staged"
   powercycle_wait
   wait_machine_ready || abort "machine not ready after powercycle"
