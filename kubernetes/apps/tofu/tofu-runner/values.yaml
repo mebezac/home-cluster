@@ -106,7 +106,7 @@ podSpecs:
         type: RuntimeDefault
     containers:
       - name: main
-        image: ghcr.io/mebezac/tofu-runner:1.13.12@sha256:72eabc23b1e20f5064d9f1851954a892c2735efa8497b754beb2444338463323
+        image: ghcr.io/mebezac/tofu-runner:1.13.13@sha256:d1173efb3c4581e33efddf0658caf8d229f6990b2bc9caaec36795667bfa9f01
         imagePullPolicy: IfNotPresent
         envFrom:
           - secretRef:
@@ -160,7 +160,7 @@ podSpecs:
         type: RuntimeDefault
     containers:
       - name: main
-        image: ghcr.io/mebezac/tofu-runner:1.13.12@sha256:72eabc23b1e20f5064d9f1851954a892c2735efa8497b754beb2444338463323
+        image: ghcr.io/mebezac/tofu-runner:1.13.13@sha256:d1173efb3c4581e33efddf0658caf8d229f6990b2bc9caaec36795667bfa9f01
         imagePullPolicy: IfNotPresent
         envFrom:
           - secretRef:
