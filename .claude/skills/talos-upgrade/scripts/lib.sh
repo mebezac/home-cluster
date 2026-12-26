@@ -141,8 +141,8 @@ health_gate() {
 # Cordon, Longhorn no-schedule WITHOUT a manual eviction (local replicas re-attach after the
 # reboot), drain. The node drain policy block-for-eviction-if-contains-last-replica evicts the
 # single-replica volumes on cordon and holds the drain until they are rebuilt (SKILL.md step 2).
-# DRAIN_FORCE=1 also deletes bare pods (no controller), e.g. the Guildhall runners in
-# guildhall-workers. Only with the user's OK: nothing re-creates them except Guildhall.
+# DRAIN_FORCE=1 also deletes bare pods (no controller). Only with the user's OK: nothing
+# re-creates them.
 cordon_drain() {
   kubectl cordon "$H" >/dev/null || abort cordon
   kubectl -n longhorn-system patch nodes.longhorn.io "$H" --type=merge \

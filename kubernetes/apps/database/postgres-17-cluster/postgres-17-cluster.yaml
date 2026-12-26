@@ -75,7 +75,7 @@ spec:
   managed:
     roles:
       - name: guildhall
-        ensure: present
+        ensure: absent
         login: true
         inherit: true
         passwordSecret:

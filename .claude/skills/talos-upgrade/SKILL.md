@@ -169,7 +169,7 @@ The whole 1.14.4 → 1.14.6 + k8s 1.36.5 → 1.36.6 rollout on 2026-11-17 took ~
 the etcd leader (elitebook-02) moved leadership to wyse-03 in one election (term 214 → 215);
 etcd went 3.7.2 → 3.7.3 with the node upgrades (STORAGE stays 3.7.0).
 
-`DRAIN_FORCE=1` in front adds `kubectl drain --force` (see the Guildhall gotcha). Ask the
+`DRAIN_FORCE=1` in front adds `kubectl drain --force` (see the bare-pods gotcha). Ask the
 user before using it.
 
 ### First upgrade to 1.14 (one-time topf migration)
@@ -570,12 +570,9 @@ attribution trailer).
   already-upgraded node: `kubectl cnpg promote postgres-17-cluster postgres-17-cluster-<n> -n database`.
   On 2026-11-17 the switchover took ~25 s to `Cluster in healthy state`. CNPG instances
   are not node-pinned: a drain moves them to another node with their Longhorn volume.
-- **Guildhall runner pods block `kubectl drain`** (2026-11-17, talmac-02). Guildhall makes
-  its runners in `guildhall-workers` as bare pods (no controller, `restartPolicy: Never`),
-  so drain stops with "cannot delete Pods that declare no controller". Their data and auth
-  are Longhorn PVCs, so a delete keeps the files, but a running job stops and only Guildhall
-  can start the runner again (it did not come back by itself within an hour). Ask the user,
-  then re-run the script with `DRAIN_FORCE=1`. The reboot kills these pods in any case.
+- **Bare pods (no controller) block `kubectl drain`** with "cannot delete Pods that declare no
+  controller". Nothing re-creates them after a delete, but the reboot kills them in any case. Ask
+  the user, then re-run the script with `DRAIN_FORCE=1`.
 - **The gate ignores a Failed pod of a Job that later completed.** On 2026-11-17 the hourly
   `gluetun-proxy-ip-rotator` failed once (its VPN tunnel was not back after a node upgrade),
   the Job's retry passed, and the leftover Failed pod held the old gate for 20 min.

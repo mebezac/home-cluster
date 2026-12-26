@@ -143,11 +143,6 @@ identity_providers:
         rules:
           - policy: two_factor
             subject: group:apps_admin
-      guildhall_admin:
-        default_policy: deny
-        rules:
-          - policy: one_factor
-            subject: group:apps_admin
       # Grafana: admins only. Its "Paperless" Postgres datasource can read every
       # document's metadata and OCR text, and Grafana OSS lets any Viewer send raw
       # queries to a datasource, so the login itself is the guard.
@@ -660,23 +655,6 @@ identity_providers:
           - "code"
         grant_types:
           - "authorization_code"
-        userinfo_signed_response_alg: "none"
-        token_endpoint_auth_method: "client_secret_basic"
-      # Guildhall: restrict authorization to workspace administrators.
-      - client_id: "guildhall"
-        client_name: "Guildhall"
-        client_secret: "$pbkdf2-sha512$310000$e/OpvHJ9cRKfLV/.R6xPcw$U66hCtmGt.EgbO8GzF.iY8r2OJzWhqymoanKClBPlwjU5LWrDBJ.TO7QYzkinOORviEBivaSAunh0eY119Ckgw"
-        claims_policy: "all"
-        public: false
-        authorization_policy: "guildhall_admin"
-        consent_mode: "implicit"
-        require_pkce: true
-        pkce_challenge_method: "S256"
-        redirect_uris:
-          - "https://guildhall.laboratory.casa/api/auth/oidc/callback"
-        scopes: ["openid", "profile", "email", "groups"]
-        response_types: ["code"]
-        grant_types: ["authorization_code"]
         userinfo_signed_response_alg: "none"
         token_endpoint_auth_method: "client_secret_basic"
       # Paperless-ngx: django-allauth openid_connect (provider_id "authelia" -> the callback
