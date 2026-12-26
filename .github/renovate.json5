@@ -452,6 +452,14 @@
       matchPackageNames: ["/ozark-connect/"],
     },
     {
+      description: ["TubeHaus Group", "The server and web images run in one pod and ship in lockstep."],
+      groupName: "TubeHaus",
+      group: {
+        commitMessageTopic: "{{{groupName}}} group",
+      },
+      matchPackageNames: ["ghcr.io/biolend83/tubehaus", "ghcr.io/biolend83/tubehaus-web"],
+    },
+    {
       description: [
         "VictoriaLogs Group",
         "The server and vlagent images are pinned in values.yaml, so chart bumps no longer move them;",
