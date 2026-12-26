@@ -1,0 +1,25 @@
+---
+# Only the envoy-internal proxy pods may reach Pinchflat. It has no login of its own
+# (Authelia runs at the Gateway), so any other pod could use it without one. Kubelet
+# probes are host traffic, which Cilium allows.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: pinchflat
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: pinchflat
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: network
+          podSelector:
+            matchLabels:
+              gateway.envoyproxy.io/owning-gateway-name: envoy-internal
+      ports:
+        - protocol: TCP
+          port: 80
