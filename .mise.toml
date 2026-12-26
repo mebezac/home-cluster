@@ -42,7 +42,7 @@ python = "3.15.3"
 # changelog: see kubernetes/bootstrap/talos/topf.yaml talosVersion - same release, bump in lockstep (Renovate "Talos" group catches it via github-tags)
 "aqua:siderolabs/talos" = "1.14.8"
 # topf renders + applies Talos machine configs from kubernetes/bootstrap/talos/topf.yaml (replaced archived talhelper)
-"github:postfinance/topf" = "0.6.2"
+"github:postfinance/topf" = "0.7.0"
 "aqua:yannh/kubeconform" = "0.8.0"
 # ksops (the kustomize exec plugin that decrypts *.sops.yaml). Keep = the ksops in the Argo CD repo-server.
 # changelog: GH releases viaduct-ai/kustomize-sops
