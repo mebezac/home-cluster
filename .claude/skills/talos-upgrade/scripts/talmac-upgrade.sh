@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# One talmac: upgrade to topf.yaml talosVersion + topf config. Proven 2026-10-01 (1.14.2 migration,
-# BootFFFF every time) and 2026-11-17 (1.14.4 -> 1.14.6: no BootFFFF, Talos powercycled by itself).
+# One talmac: upgrade to topf.yaml talosVersion + topf config. Proven 2026-10-01 (1.14.2 migration)
+# and 2026-11-17 (1.14.4 -> 1.14.6).
 # Usage: [DRAIN_FORCE=1] mise exec -- bash talmac-upgrade.sh <host> <ip>   (backgrounded, logged)
 # First move the CNPG primary off this node (SKILL.md). Every wait is bounded and logs each pass;
 # any unexpected state prints ABORT and exits non-zero, leaving the node cordoned.
@@ -30,9 +30,10 @@ cordon_drain
 # SKILL.md step 2: no attached volume may keep its last healthy replica on this talmac.
 wait_no_last_replica
 
-log "== 2. upgrade (exit 0 = Talos powercycled itself; BootFFFF exit = we powercycle)"
+log "== 2. upgrade (Talos powercycles the node itself)"
 UL=$(mktemp); talosctl -e $EP -n "$N" upgrade --image "$IMG" --drain=false --reboot-mode powercycle --progress plain --timeout 20m >"$UL" 2>&1; rc=$?
 if [ $rc -ne 0 ]; then
+  # Only the historical BootFFFF abort (SKILL.md "Mac notes") is safe to continue from.
   grep -q "Talos-$TARGET.efi" "$UL" || { tail -20 "$UL"; abort "new UKI was not written (rc=$rc)"; }
   grep -q "BootFFFF" "$UL" || { tail -20 "$UL"; abort "upgrade failed for a reason other than BootFFFF (rc=$rc)"; }
   log "BootFFFF abort; UKI on disk"

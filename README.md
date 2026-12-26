@@ -177,7 +177,7 @@ task talos:upgrade-node NODE=?
 ```
 
 > [!WARNING]
-> Never use `task talos:upgrade-node` on a talmac (T2 Mac): it needs the Longhorn evacuation and BootFFFF/powercycle steps in the `talos-upgrade` skill.
+> Never use `task talos:upgrade-node` on a talmac (T2 Mac): it needs the Longhorn evacuation and a power-cycle reboot, see the `talos-upgrade` skill.
 
 ```sh
 # Upgrade cluster to a newer Kubernetes version

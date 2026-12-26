@@ -9,10 +9,9 @@ description: >-
   installer schematics. Handles the whole node loop: pick a safe order
   (workers → control-plane, non-leaders → etcd-leader last), cordon, drain past
   the Longhorn instance-manager PDB, evacuate single-replica volumes that would
-  otherwise go offline, run `talosctl upgrade --preserve`, ride out the T2 Mac
-  BootFFFF non-fatal error, apply the topf-rendered machine config per node,
-  re-enable scheduling, and confirm every volume / pod / etcd member is healthy
-  before the next node. Knows this repo's topf layout (talhelper is gone),
+  otherwise go offline, run `talosctl upgrade --preserve`, apply the
+  topf-rendered machine config per node, re-enable scheduling, and confirm every
+  volume / pod / etcd member is healthy before the next node. Knows this repo's topf layout (talhelper is gone),
   the talmac T2 Mac constraints (>= v1.14.2 only), and the Longhorn
   gotchas (stale USB mounts, diskUUID mismatch, data-locality PVs, CNPG
   switchover). Reach for this any time a Talos node needs upgrading, reinstalling,
@@ -65,7 +64,7 @@ loop stays for one node, a reinstall, a schematic move, or when tuppr is down.
 - Afterwards: re-suspend plans 2 and 3, run `task talos:diff` (expect "no changes" on all 8).
 
 **First run, 2026-11-28 (v1.14.6 → v1.14.7):** about 9 h wall time, but under 1 h of actual
-upgrades (talmacs 20 min, control planes 10 min, powercycle, no BootFFFF). Two waits at the gate:
+upgrades (talmacs 20 min, control planes 10 min, powercycle). Two waits at the gate:
 1. **jellyfin Pending, every node 0 `gpu.intel.com/i915`** (2 h). Not tuppr: intel device
    plugins 0.37.2 moved the plugin's device mount, but the operator only rewrites the args of an
    existing DaemonSet. Fixed by a rename of the GpuDevicePlugin CR (`intel-gpu/values.yaml`).
@@ -135,8 +134,8 @@ done
 `topf upgrade` exists (pre-pull, cordon+drain with a 5m timeout, kexec reboot, uncordon;
 etcd health is validated server-side on ≥1.13 nodes) but this skill drives
 `talosctl upgrade --image <that image> --preserve` by hand because of the Longhorn
-evacuation (the instance-manager PDB outlasts topf's drain timeout) and the talmac
-BootFFFF/powercycle steps below. Don't use `task talos:upgrade-node` on a talmac.
+evacuation (the instance-manager PDB outlasts topf's drain timeout) and because its kexec
+reboot is wrong for the talmacs and elitebooks (powercycle only). Don't use `task talos:upgrade-node` on a talmac.
 Either way, **the machine config is a separate step**: an upgrade keeps the node's
 current config.
 
@@ -384,10 +383,8 @@ import sys,json;d=json.load(sys.stdin)
 for n,st in d['status']['diskStatus'].items():
     print(n,{c['type']:c['status'] for c in st.get('conditions',[])})"   # Ready:True Schedulable:True
 ```
-Talos already uncordoned the k8s node **on the normal path** (where Talos itself
-drove the reboot). It does NOT on a **talmac you powercycled yourself** after the
-BootFFFF abort — that node returns `Ready,SchedulingDisabled`. Always check and
-uncordon explicitly:
+Talos uncordons the k8s node when Talos itself drove the reboot. A node you rebooted
+yourself returns `Ready,SchedulingDisabled`. Always check, and uncordon if needed:
 ```bash
 kubectl get node $H --no-headers   # if it says Ready,SchedulingDisabled:
 kubectl uncordon $H
@@ -417,78 +414,16 @@ do you move on.
 
 ## Mac (talmac) notes
 
-- **1.14.4 → 1.14.6 (2026-11-17): no BootFFFF at all.** On talmac-03 and talmac-02,
-  `talosctl upgrade --reboot-mode powercycle` returned 0 and Talos powercycled the node
-  itself; it was back on the new version ~4 min after the start. The BootFFFF text below
-  is the older path. `talmac-upgrade.sh` handles both: it powercycles only on a BootFFFF
-  exit.
-- **The BootFFFF "failure" is cosmetic — but the node does NOT reboot itself, you
-  must powercycle it.** In-place upgrade of a talmac reports `failed to create boot
-  entry: BootFFFF: declared length of FilePath … overruns available data` and exits
-  1 — Apple's EFI NVRAM has a malformed variable Talos can't parse. Crucially, the
-  installer fails at the *last* step (writing the EFI boot-entry variable), so the
-  upgrade sequence **aborts before rebooting** — unlike a GRUB node, it does NOT
-  cordon/reboot on its own. The new `Talos-v<ver>.efi` UKI and `BOOTX64.efi` ARE
-  written to disk (confirm the `copying … Talos-v<ver>.efi` line in the log), so the
-  fix is simply to reboot through firmware yourself:
-  ```bash
-  # after the BootFFFF exit-1, the node is still on the OLD version, drained/cordoned.
-  # force a full firmware reboot (NOT a kexec, which would re-boot the old kernel):
-  talosctl -e <endpoint> -n $N reboot --mode=powercycle
-  ```
-  systemd-boot then boots the newest on-disk UKI = the new version. The hardware
-  reset takes ~15-20s to actually trigger, so a version read in that window returns
-  the *old* version from the still-running node. **Do NOT handle that with a
-  "wait for UNREACHABLE" phase** — see the trap below. Just sleep past the reset
-  window, then poll for the target version with a single bounded, always-verbose
-  loop:
-  ```bash
-  TARGET=v1.14.2; EP=10.25.30.45; N=10.25.30.43   # TARGET = topf.yaml talosVersion
-  probe() { timeout 10 talosctl -e $EP -n $N version 2>/dev/null \
-              | grep -A2 Server | grep Tag | awk '{print $2}'; }
-  talosctl -e $EP -n $N reboot --mode=powercycle
-  sleep 45                      # ride out the 15-20s reset trigger + early boot
-  for i in $(seq 1 40); do      # hard bound: ~7 min
-    V=$(probe); echo "t=$((45+i*10))s version=${V:-unreachable}"   # print EVERY pass
-    [ "$V" = "$TARGET" ] && echo BOOTED_NEW && break
-    sleep 10
-  done
-  ```
-  Longhorn disks come back `Ready:False` for ~10-50s post-boot while
-  instance-manager restarts, then flip to Ready — normal, not the diskUUID gotcha.
-- **Never gate on "wait for the node to go UNREACHABLE".** A talmac powercycle can
-  come and go faster than the probe interval, so the unreachable window is often
-  missed entirely and that loop never breaks. Worse, the usual shape
-  (`for …; do sleep 5; [ -z "$(probe)" ] && break; done`) prints **nothing** while
-  it spins, so it burns its full bound — 40 iterations × (5s sleep + up to 10s
-  probe) ≈ 10 minutes of dead silence — and looks exactly like a hung node when the
-  machine is already up and healthy. Poll for the *target version* instead, sleep
-  past the reset window rather than trying to detect it, and **echo on every
-  iteration** so a stall is always distinguishable from a slow boot.
-- **`talosctl version` has NO `--timeout` flag.** Passing one makes the command
-  exit 1 with `unknown flag: --timeout` and print NOTHING to stdout — so a poll
-  loop that greps its output reads every iteration as "unreachable" and spins
-  until the loop bound while the node is actually up and healthy. This is the
-  classic fake-stuck-talmac bug; it also produces a bogus instant "UNREACHABLE at
-  t=5s" in the wait-for-unreachable phase. Wrap the whole call in the shell's
-  `timeout` instead (safe for a read-only `version`; still NEVER for
-  `upgrade`/`reset`):
-  ```bash
-  # reachability probe — note `timeout N talosctl`, NOT `talosctl --timeout`
-  probe() { timeout 10 talosctl -e <endpoint> -n $N version 2>/dev/null \
-              | grep -A2 Server | grep Tag | awk '{print $2}'; }
-  until [ -z "$(probe)" ]; do sleep 5; done          # gone down
-  until [ "$(probe)" = "<version>" ]; do sleep 10; done   # back up on the new version
-  ```
-  If a poll loop ever reports "unreachable" for more than ~3 min, STOP and run the
-  bare command by hand — confirm it's a real outage and not a bad flag swallowing
-  the output.
-- **A powercycled talmac does NOT get auto-uncordoned.** Talos only uncordons the
-  k8s node when *it* drove the reboot (the normal GRUB-node upgrade path). Because
-  the BootFFFF abort means you rebooted the node yourself, it comes back
-  `Ready,SchedulingDisabled` and stays there — you must `kubectl uncordon $H`
-  explicitly in step 6 alongside the Longhorn patch, or the node sits idle and
-  nothing reschedules onto it.
+- **A talmac upgrades like any other worker**: `--reboot-mode powercycle`, and Talos reboots
+  and uncordons the node itself (~4 min from start to the new version). Longhorn disks show
+  `Ready:False` for ~10-50s after the boot while instance-manager restarts; that is normal.
+- **BootFFFF (historical).** Up to the 1.14.2 installer (last seen 2026-10-01) the upgrade
+  failed at its last step with `failed to create boot entry: BootFFFF: declared length of
+  FilePath … overruns available data`, because Talos could not parse an Apple NVRAM entry. No
+  recorded rollout from 1.14.6 (2026-11-17) to 1.14.9 (2026-12-25) hit it. If it returns: the
+  new UKI is already on disk, so run `talosctl reboot --mode=powercycle`, then `kubectl
+  uncordon` the node (and reset the tuppr plan). Don't reinstall. `talmac-upgrade.sh` still
+  handles it. Details: `kubernetes/bootstrap/talos/docs/talmac-1.13-upgrade.md`.
 - **USB ISO reinstall is only for a talmac already bricked** on a non-booting
   stock 1.13.x–1.14.1. Flash the factory `metal-amd64.iso` for schematic `2385c7da…`
   at **v1.14.2+**, boot holding ⌥ → EFI Boot, then
@@ -547,9 +482,6 @@ attribution trailer).
 - **Detached volume `robustness=unknown` is normal** (no attached workload) — not
   a fault. Only `degraded`/`faulted` are real problems.
 - **CNPG primary drain = automatic switchover.** Safe and expected.
-- **Talmac BootFFFF error is non-fatal.** Verify version, don't reinstall. It does
-  mean you must `reboot --mode=powercycle` yourself AND `kubectl uncordon` after —
-  neither happens automatically on that path.
 - **Never pass `--timeout` to `talosctl version`** — the flag doesn't exist, the
   command prints nothing, and version poll loops hang forever on a healthy node.
   Use `timeout 10 talosctl … version` instead. Any "unreachable" streak longer
@@ -610,13 +542,8 @@ attribution trailer).
   secretbox key matches the live one. `KubeAuthenticationConfig` allows anonymous access
   to `/livez`, `/readyz` and `/healthz` only; the old setting was `--anonymous-auth=false`.
   Both are expected.
-- **Talmac on 1.14.2 (proved on talmac-02, 2026-10-01).** The BootFFFF error *still*
-  happens on the 1.14.2 installer: exit code 7, after `Talos-v1.14.2.efi` is copied. Talos
-  1.14 talosctl therefore never reaches its own drain or reboot, so drain first and pass
-  `--drain=false`. The power-cycle takes **~70s** to actually cut power on the Mac (not
-  15-20s); the first boot on the stock factory image then came up in ~85s. The talmac
-  config apply was staged and then a power-cycle. Afterwards `volumestatus e-longhorn-usb`
-  was ready, the Longhorn disks went Ready in ~30s, and the diskUUID was unchanged.
+- **A talmac takes ~70s to actually cut power on a power-cycle**, so it still answers with
+  the old version in that window. The boot itself takes ~85s.
 - **CNPG instances have a single Longhorn replica.** Before 2026-11-28 we let a CNPG
   replica instance go offline for the reboot (CNPG resyncs it). The node drain policy now
   moves its volume on cordon instead: one ~3 GiB rebuild per CNPG volume on the node, and
@@ -633,7 +560,7 @@ attribution trailer).
   instance changes (it rolled the barman sidecar v0.15.1), which means one more primary
   switchover.
 - **Talmac upgrades: run `mise exec -- bash .claude/skills/talos-upgrade/scripts/talmac-upgrade.sh <host> <ip>`** (backgrounded, logged; aborts on anything unexpected; first handle the CNPG-primary note above). It covers cordon → drain →
-  upgrade (powercycle if BootFFFF) → topf apply (live when only the installer line
+  upgrade → topf apply (live when only the installer line
   differs, else staged + powercycle) → verify (volume/mount/`/var`/drift/Longhorn
   diskUUID) → uncordon → gate. Drains took 4.5-6 min on 2026-11-17. The talmac-01 USB
   stick is the **Z-Wave** adapter (zwave-js-ui-0): Z-Wave is down for the whole
