@@ -74,12 +74,6 @@ spec:
   # postgres-init's createuser made: login, inherit, nothing else.
   managed:
     roles:
-      - name: guildhall
-        ensure: absent
-        login: true
-        inherit: true
-        passwordSecret:
-          name: pg-role-guildhall
       - name: freshrss
         ensure: present
         login: true
