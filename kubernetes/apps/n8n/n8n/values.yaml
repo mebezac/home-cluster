@@ -17,7 +17,7 @@ controllers:
           # 10-day minimumReleaseAge in .github/renovate.json5 needs (same digests on both).
           repository: n8nio/n8n
           # changelog: GH releases n8n-io/n8n tag "n8n@<version>" (PR body is a stub; upstream skips some patch numbers - check git refs). Check the target is NOT a GH Pre-release: the age gate can land on an aged beta patch (e.g. x.y.1) while the stable x.y.N is still too young - hand-bump to the newest non-pre-release patch of that minor. For a major, read n8n-io/n8n-docs docs/changelog/v<NN>-breaking-changes.md + Settings > Migration Report, and check startup deprecation warnings in the pod log
-          tag: 2.50.16@sha256:f2531b82433134a65f364167aa6b0e7999475e4b4683a54aedf665aabb75154a
+          tag: 3.7.0@sha256:45b8f6643c86aec8adacf0e511cebb8410d2f32bddea0edf505b8e181455d9e4
         env:
           DB_TYPE: postgresdb
           DB_POSTGRESDB_SCHEMA: public
@@ -122,7 +122,7 @@ controllers:
       runners:
         image:
           repository: n8nio/runners
-          tag: 2.50.16@sha256:7ac2b8e0da376b4af41c77dacba0fd7483b4dffe6b73c233e7b058caf312d5bf
+          tag: 3.7.0@sha256:0ed306393d542d6791b73e20e4338b614777f68ae276963ee1ed7494656313d6
         env:
           N8N_RUNNERS_TASK_BROKER_URI: http://127.0.0.1:5679
           N8N_RUNNERS_TASK_TIMEOUT: *taskTimeout
