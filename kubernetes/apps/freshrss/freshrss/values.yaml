@@ -18,7 +18,7 @@ controllers:
         image: &image
           repository: docker.io/freshrss/freshrss
           # changelog: GH releases FreshRSS/FreshRSS. Debian image only: the Alpine one has no OIDC module.
-          tag: 1.31.0@sha256:31b0acfcb8e11600aa6ce697ff8d9d7ea620c85d766e5e764f487b433d20d066
+          tag: 1.31.1@sha256:53369190b19f3df7a1eff4fbc950b32fb4adf38562869161ce4d6311c9d00c43
         command:
           - /bin/sh
           - -c
