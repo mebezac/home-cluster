@@ -14,14 +14,16 @@ controllers:
         image:
           repository: ghcr.io/advplyr/audiobookshelf
           # changelog: GH releases advplyr/audiobookshelf (full notes in PR body)
-          tag: 2.39.0@sha256:2a75a62a6f03133ec03a9464f925269fb97c9ccc2d044a469641d79297cf10ed
+          tag: 3.0.1@sha256:75bb72d40f0bc36791f24c3a1aef95cd4ddab3e1e39ad5eab9ea4fca91a9ef69
         resources:
-          # 7d metrics (2026-09-08): peak 60Mi, CPU essentially flat.
+          # 3.0 runs its Next.js web client in the server process, so 2.x numbers (peak 78Mi) no
+          # longer apply. Local test of 3.0.1, empty library: 133Mi at start, 466Mi after 300 pages
+          # with no limit. Re-measure once it has run for a week.
           requests:
             cpu: 50m
-            memory: 96Mi
-          limits:
             memory: 256Mi
+          limits:
+            memory: 1Gi
         env:
           AUDIOBOOKSHELF_UID: 3000
           AUDIOBOOKSHELF_GID: 3000
