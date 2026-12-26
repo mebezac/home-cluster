@@ -657,6 +657,28 @@ identity_providers:
           - "authorization_code"
         userinfo_signed_response_alg: "none"
         token_endpoint_auth_method: "client_secret_basic"
+      # Private app (home-cluster-private). Confidential client, client_secret_basic
+      # + PKCE S256. The app reads its claims from the userinfo endpoint.
+      - client_id: "GFWQwYgLKlvVofjU3DhegiotxmvEQmQDyXNVbmfDGo7OrTMskMu2mNjDyQSBTLelQR4E4RRT"
+        client_name: "a"
+        client_secret: "$pbkdf2-sha512$310000$ApKHPOw0myRUBbjRmC7/JQ$Q5eA4RV3BT/slwL.HlfRe5WyG6MNgz3Unip8xUDftdVlHQYGO1y2a0VnAdmxXy6M377ARVHH1gW4NGd9tWpIjg"
+        public: false
+        authorization_policy: "two_factor"
+        consent_mode: "implicit"
+        require_pkce: true
+        pkce_challenge_method: "S256"
+        redirect_uris:
+          - "https://rmab.laboratory.casa/api/auth/oidc/callback"
+        scopes:
+          - "openid"
+          - "profile"
+          - "email"
+        response_types:
+          - "code"
+        grant_types:
+          - "authorization_code"
+        userinfo_signed_response_alg: "none"
+        token_endpoint_auth_method: "client_secret_basic"
       # Paperless-ngx: django-allauth openid_connect (provider_id "authelia" -> the callback
       # path). PKCE is on per app (oauth_pkce_enabled). claims_policy "all" puts groups in
       # the id_token: apps_admin becomes the Paperless superuser on every login.
