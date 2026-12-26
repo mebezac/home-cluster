@@ -3,6 +3,8 @@ kind: Application
 metadata:
   name: guildhall-triage-reader
   namespace: argo-system
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
 spec:
   project: kubernetes
   source:
