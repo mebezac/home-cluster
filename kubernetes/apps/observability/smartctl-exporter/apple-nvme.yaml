@@ -62,6 +62,8 @@ spec:
             - --smartctl.device=/dev/nvme0;nvme
             - --web.listen-address=0.0.0.0:9633
             - --web.telemetry-path=/metrics
+          resources:
+            requests: { cpu: 5m, memory: 16Mi }
           securityContext:
             privileged: true
             runAsUser: 0

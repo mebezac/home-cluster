@@ -19,9 +19,10 @@ server:
   resources:
     requests:
       cpu: 100m
-      memory: 256Mi
+      # non-file memory, 14d to 2026-12-27: p99 456Mi. It was OOM-killed at the 1Gi limit twice in December.
+      memory: 512Mi
     limits:
-      memory: 1Gi
+      memory: 2Gi
 
   route:
     enabled: true

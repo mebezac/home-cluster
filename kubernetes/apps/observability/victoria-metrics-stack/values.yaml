@@ -59,6 +59,11 @@ victoria-metrics-operator:
     enable_converter_ownership: true
   admissionWebhooks:
     policy: Ignore
+  # Requests only, no limit: a killed operator, exporter or kube-state-metrics blinds the alerts.
+  resources:
+    requests:
+      cpu: 30m
+      memory: 120Mi
 
 # VMSingle - replaces Prometheus + Thanos
 vmsingle:
@@ -94,10 +99,10 @@ vmsingle:
         requests:
           storage: 20Gi
     resources:
-      # non-file memory (working_set - active_file), 14d to 2026-10-21: p99 1429Mi, max 1580Mi. CPU p95 232m.
+      # non-file memory (working_set - active_file), 14d to 2026-12-27: p99 1685Mi, max 1786Mi. CPU p95 255m.
       requests:
         cpu: 250m
-        memory: 1536Mi
+        memory: 1850Mi
       limits:
         memory: 4Gi
   route:
@@ -155,10 +160,10 @@ vmagent:
     externalLabels:
       cluster: home-cluster
     resources:
-      # non-file memory (working_set - active_file), 14d to 2026-10-21: p99 255Mi, max 278Mi (scraping every namespace). CPU p95 226m.
+      # non-file memory (working_set - active_file), 14d to 2026-12-27: p99 380Mi, max 418Mi (scraping every namespace). CPU p95 198m.
       requests:
         cpu: 250m
-        memory: 320Mi
+        memory: 416Mi
       limits:
         memory: 1Gi
 
@@ -255,7 +260,7 @@ alertmanager:
     resources:
       requests:
         cpu: 50m
-        memory: 128Mi
+        memory: 32Mi
       limits:
         memory: 256Mi
   route:
@@ -279,6 +284,10 @@ prometheus-node-exporter:
     registry: quay.io
     repository: prometheus/node-exporter
     tag: v1.13.1@sha256:011e2d12c5bff759b90804bda642664775d7b4b127bf5148539bb82d3f590bb7
+  resources:
+    requests:
+      cpu: 15m
+      memory: 24Mi
 
 kube-state-metrics:
   enabled: true
@@ -288,6 +297,11 @@ kube-state-metrics:
     registry: registry.k8s.io
     repository: kube-state-metrics/kube-state-metrics
     tag: v2.21.0@sha256:f087de8d12aa88c73469aaec9e72371c299bab95ee662144ba7a31ce848b0b47
+  # NodeDown and most Kube* alerts depend on it, so it must not be the first pod to be evicted.
+  resources:
+    requests:
+      cpu: 10m
+      memory: 48Mi
 
 # Disable built-in Grafana, use existing
 grafana:

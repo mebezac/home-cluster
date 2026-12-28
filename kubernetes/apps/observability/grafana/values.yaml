@@ -77,10 +77,10 @@ imageRenderer:
           matchLabels:
             kubernetes.io/metadata.name: observability
   resources:
-    # Chromium: idle is small, a render spikes. First guess; right-size from metrics.
+    # Chromium: idle is 13Mi, a render spikes (the limit covers it).
     requests:
       cpu: 20m
-      memory: 256Mi
+      memory: 32Mi
     limits:
       memory: 1Gi
 serviceMonitor:
@@ -159,8 +159,9 @@ plugins:
 # First limit on this container: >= 4x the recorded max, because 5-minute samples miss startup spikes (copyparty, 2026-10-21).
 resources:
   requests:
-    cpu: 30m
-    memory: 160Mi
+    cpu: 50m
+    # non-file memory, 14d to 2026-12-27: p99 342Mi, max 351Mi.
+    memory: 384Mi
   limits:
     memory: 1Gi
 

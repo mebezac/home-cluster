@@ -50,3 +50,5 @@ auth:
   secret:
     name: "prometheus-redis-exporter-secret"
     key: "password"
+resources:
+  requests: { cpu: 10m, memory: 16Mi }

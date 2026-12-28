@@ -13,6 +13,8 @@ image:
 # (IET VIRTUAL-DISK), which smartctl reads as healthy SCSI disks.
 config:
   device_include: "^sda$"
+resources: &resources
+  requests: { cpu: 5m, memory: 16Mi }
 affinity:
   nodeAffinity:
     requiredDuringSchedulingIgnoredDuringExecution:
@@ -42,7 +44,7 @@ extraInstances:
                   operator: In
                   values: ["talmac-01"]
     hostNetwork: false
-    resources: {}
+    resources: *resources
     extraArgs: {}
   - <<: *talmac
     config:
