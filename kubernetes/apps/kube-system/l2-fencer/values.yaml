@@ -6,8 +6,9 @@
 # nothing when 2+ nodes are NotReady, unfence only after 300 s Ready.
 # 180 s and not 120 s: a normal reboot takes 127-133 s (25 Dec), and the fence would only
 # move the leases twice (audit 2026-12-27 #38).
-# DRY_RUN=true: it only logs what it would do. Test plan (#142): a week of
-# dry-run logs, then a node with no lease, then wyse-01, then a kubelet stop.
+# Live since 2026-12-28, after the test plan of #142: a month of dry-run logs, the label on a node
+# with no lease, on elitebook-02 and on wyse-01, then a paused kubelet on elitebook-01 (decision
+# after 183 s, leases gone in 1 s, no failed probe). DRY_RUN=true only logs what it would do.
 defaultPodOptions:
   automountServiceAccountToken: true   # it reads and labels nodes
   priorityClassName: system-cluster-critical
@@ -42,7 +43,7 @@ controllers:
           tag: 1.37.4@sha256:136244cac5bf940974aaf48ff41e9a97337d1c48414609a0bdabad914f483fba
         command: ["/bin/sh", "/scripts/fencer.sh"]
         env:
-          DRY_RUN: "true"
+          DRY_RUN: "false"
           FENCE_AFTER: "180"
           UNFENCE_AFTER: "300"
           INTERVAL: "15"
