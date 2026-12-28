@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: observability
 resources:
   - egress-service.yaml
+  - prometheusrule.yaml
   - scrape.yaml
 # The sidecar loads any grafana_dashboard ConfigMap (see grafana/kustomization.yaml).
 generatorOptions:
