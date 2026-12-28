@@ -36,8 +36,9 @@ spec:
     - url: http://vmalertmanager-victoria-metrics-stack-0.vmalertmanager-victoria-metrics-stack.observability.svc.cluster.local.:9093
   remoteWrite:
     url: http://vmsingle-victoria-metrics-stack.observability.svc:8428/api/v1/write
+  # The base URL: vmalert adds /api/v1/query to it when it restores the alert state at start.
   remoteRead:
-    url: http://vmsingle-victoria-metrics-stack.observability.svc:8428/api/v1/read
+    url: http://vmsingle-victoria-metrics-stack.observability.svc:8428
   resources:
     requests:
       cpu: 10m
