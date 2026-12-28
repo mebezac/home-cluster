@@ -1,0 +1,48 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/monitoring.coreos.com/prometheusrule_v1.json
+# SILO A copies every write to SILO B, the off-site copy. For OpenCloud, Castopod and the Postgres
+# backups, B is the only second copy. SILO keeps these counters in memory: they start at 0 after a
+# restart, and a bucket has no series until its first copy.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: silo
+spec:
+  groups:
+    - name: silo
+      rules:
+        - alert: SiloReplicationFailing
+          expr: sum by (bucket) (minio_bucket_replication_last_hour_failed_count{job="silo"}) > 0
+          for: 2h
+          labels:
+            severity: warning
+          annotations:
+            summary: 'SILO A cannot copy bucket {{ $labels.bucket }} to SILO B'
+            description: >-
+              {{ $value }} objects failed in the last hour, for more than 2 hours. SILO tries again
+              alone, so a short outage of B does not matter. Check that B answers
+              (100.124.255.12:9000), its free disk space, and the `replicator` key (silo-tofu iam/).
+        # Catches a rule that is gone: then nothing fails, and nothing is copied.
+        - alert: SiloReplicationStopped
+          expr: |
+            sum(increase(minio_bucket_replication_sent_count{job="silo", bucket="kopiur"}[26h])) == 0
+              or absent_over_time(minio_bucket_replication_sent_count{job="silo", bucket="kopiur"}[26h])
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: SILO A copied nothing of bucket kopiur to SILO B for 26 h
+            description: >-
+              Kopiur writes backups to SILO A many times a day, so each day must have copies to B.
+              Either the replication rule is gone (silo-tofu buckets/replication.tf), B is down, or
+              Kopiur writes no backups.
+        - alert: SiloMetricsMissing
+          expr: absent(minio_bucket_usage_object_total{job="silo"})
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: No metrics from SILO A
+            description: >-
+              The replication alerts cannot fire. If the NAS is down, NASDown fires as well. If SILO
+              answers 403, the token is wrong: run silo-tofu scripts/metrics-token.sh.

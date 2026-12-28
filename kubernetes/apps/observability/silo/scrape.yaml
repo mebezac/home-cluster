@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/operator.victoriametrics.com/vmstaticscrape_v1beta1.json
+# SILO A (TrueNAS app `silo`), for its replication to SILO B. The token belongs to the SILO user
+# `metrics`, which can read metrics and nothing else (silo-tofu iam/metrics.tf; rotate with
+# silo-tofu scripts/metrics-token.sh). Alerts: prometheusrule.yaml.
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMStaticScrape
+metadata:
+  name: silo
+spec:
+  jobName: silo
+  targetEndpoints:
+    # Per bucket: replication counters, size and object count.
+    - targets:
+        - 10.25.30.36:30200
+      labels:
+        instance: silo-a
+      path: /minio/v2/metrics/bucket
+      interval: 60s
+      scrapeTimeout: 30s
+      bearerTokenSecret: &token
+        name: silo-metrics-secret
+        key: token
+      metricRelabelConfigs:
+        # Keep replication and usage; drop the per-API histograms.
+        - action: keep
+          sourceLabels: [__name__]
+          regex: up|minio_bucket_(replication_(sent|total_failed|last_hour_failed)_(bytes|count)|usage_(object|version|deletemarker)_total|usage_total_bytes)
+    # Whole server: the replication queue.
+    - targets:
+        - 10.25.30.36:30200
+      labels:
+        instance: silo-a
+      path: /minio/metrics/v3/replication
+      interval: 60s
+      scrapeTimeout: 30s
+      bearerTokenSecret: *token
