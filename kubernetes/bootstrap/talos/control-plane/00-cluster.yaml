@@ -28,6 +28,11 @@ resources:
   requests:
     cpu: 500m
     memory: 3Gi
+# Go collects garbage at twice the live heap (~2.1 GiB), so the process grew to 4.3-4.7 GiB on
+# nodes with 8 GiB (audit 2026-12-27 #24). Near this soft limit it collects more often instead.
+# It is not a hard limit: a larger live heap still gets its memory.
+env:
+  GOMEMLIMIT: 3500MiB
 ---
 apiVersion: v1alpha1
 kind: KubeControllerManagerConfig
