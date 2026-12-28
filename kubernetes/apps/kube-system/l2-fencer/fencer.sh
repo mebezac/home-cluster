@@ -3,7 +3,7 @@
 # half-alive cilium-agent releases its LoadBalancer IP leases (audit 2026-11-26 #101).
 set -u
 LABEL=l2.laboratory.casa/fenced
-FENCE_AFTER=${FENCE_AFTER:-120}      # seconds NotReady before fencing
+FENCE_AFTER=${FENCE_AFTER:-180}      # seconds NotReady before fencing
 UNFENCE_AFTER=${UNFENCE_AFTER:-300}  # seconds Ready before unfencing
 INTERVAL=${INTERVAL:-15}
 DRY_RUN=${DRY_RUN:-false}

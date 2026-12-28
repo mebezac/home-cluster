@@ -1,9 +1,11 @@
-# l2-fencer (audit #142): a node that is NotReady for 120 s gets the label
+# l2-fencer (audit #142): a node that is NotReady for 180 s gets the label
 # l2.laboratory.casa/fenced=true (Node and CiliumNode). The Cilium L2 policy
 # (cilium/config/l2.yaml) leaves fenced nodes out, so a half-alive cilium-agent
 # gives up its LoadBalancer IP leases in about 1 s and another node takes them
-# (failover ~3-4.5 min instead of ~64 min). Guards: at most one fenced node,
+# (failover ~4-5.5 min instead of ~64 min). Guards: at most one fenced node,
 # nothing when 2+ nodes are NotReady, unfence only after 300 s Ready.
+# 180 s and not 120 s: a normal reboot takes 127-133 s (25 Dec), and the fence would only
+# move the leases twice (audit 2026-12-27 #38).
 # DRY_RUN=true: it only logs what it would do. Test plan (#142): a week of
 # dry-run logs, then a node with no lease, then wyse-01, then a kubelet stop.
 defaultPodOptions:
@@ -41,7 +43,7 @@ controllers:
         command: ["/bin/sh", "/scripts/fencer.sh"]
         env:
           DRY_RUN: "true"
-          FENCE_AFTER: "120"
+          FENCE_AFTER: "180"
           UNFENCE_AFTER: "300"
           INTERVAL: "15"
         securityContext:
