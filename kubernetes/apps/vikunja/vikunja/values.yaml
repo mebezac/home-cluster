@@ -109,6 +109,24 @@ route:
         namespace: network
         sectionName: https
     rules:
+      # The app serves /api/v1/metrics without a login and this route is on the internet. The RegularExpression
+      # catches other letter cases (same pattern as n8n).
+      - matches:
+          - path:
+              type: PathPrefix
+              value: /api/v1/metrics
+          - path:
+              type: RegularExpression
+              value: "(?i)/api/v1/metrics(/.*)?"
+        filters:
+          - type: ExtensionRef
+            extensionRef:
+              group: gateway.envoyproxy.io
+              kind: HTTPRouteFilter
+              name: block-metrics
+        backendRefs:
+          - identifier: app
+            port: http
       - backendRefs:
           - identifier: app
             port: http
