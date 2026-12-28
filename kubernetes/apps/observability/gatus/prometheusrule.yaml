@@ -19,3 +19,14 @@ spec:
               https://status.laboratory.casa shows the failing condition. "internal" checks
               resolve through k8s-gateway, "external" through 1.1.1.1 (the Cloudflare tunnel
               path), "guest" through k8s-gateway.
+        # A check that fails now and then never fails for 5 min, so the rule above misses it.
+        - alert: GatusEndpointFlaky
+          expr: avg_over_time(gatus_results_endpoint_success{group!="hobby"}[6h]) < 0.98
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: '{{ $labels.name }} ({{ $labels.group }}) passed only {{ $value | humanizePercentage }} of its gatus checks in 6 h'
+            description: >-
+              Short failures that come back (a 503 from Envoy with flag UC, a slow app).
+              https://status.laboratory.casa shows the times.

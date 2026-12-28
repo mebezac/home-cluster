@@ -32,6 +32,9 @@ spec:
       # uploads (copyparty, oCIS, immich) and long downloads. 0s means
       # no cap; a stalled stream is still cut by streamIdleTimeout.
       requestTimeout: 0s
+      # Drop an idle connection to an app before the app does. Many apps close theirs after
+      # 60s; with Envoy's 1h default, a request sent at that moment got a 503 (flag UC).
+      connectionIdleTimeout: 30s
       # Long enough for websockets/noVNC (jdownloader2) and slow uploads.
       streamIdleTimeout: 1h
 ---
