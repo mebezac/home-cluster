@@ -407,7 +407,10 @@ overview grouped by tier, flag every grouped dependency explicitly, then go
 Then let the user decide. They drive — you're surfacing the decision, not making
 it for them. Support at least these outcomes:
 
-- **Merge it** → `gh pr merge <n> --squash`. This repo squash-merges Renovate
+- **Merge it** → `gh pr merge <n> --squash --admin`. The `--admin` is needed since
+  2026-12-28: a ruleset lets only admins and Renovate change `main`, and it blocks a
+  plain merge. It also skips failed checks, so look at `gh pr checks <n>` first.
+  This repo squash-merges Renovate
   PRs (preserves the semantic-commit title with the PR number) and auto-deletes
   the branch. Merging ships it via ArgoCD — confirm before merging anything 🛑.
   After merging, verify the deploy actually landed — see step 7. Watch closely
