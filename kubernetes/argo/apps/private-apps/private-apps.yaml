@@ -4,6 +4,11 @@ kind: Application
 metadata:
   name: private-apps
   namespace: argo-system
+  annotations:
+    # Client-side diff: each server-side diff dry-runs every child Application on kube-apiserver
+    # (14,000 dry runs in 6 h, the largest group; audit 2026-12-27 #24).
+    argocd.argoproj.io/compare-options: ServerSideDiff=false
+    argocd.argoproj.io/manifest-generate-paths: /kubernetes/argo/apps
 spec:
   project: kubernetes
   source:

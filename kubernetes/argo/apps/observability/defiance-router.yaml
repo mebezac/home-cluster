@@ -5,6 +5,10 @@ metadata:
   name: defiance-router
   namespace: argo-system
   annotations:
+    # Skip this app on a push that changes nothing under this path (audit 2026-12-27 #24). Only for
+    # apps with Git sources alone: with a chart source, Argo 3.6 compares again anyway, and a
+    # values change can go unseen (argo-cd#27727, #30245).
+    argocd.argoproj.io/manifest-generate-paths: /kubernetes/apps/observability/defiance-router
     argocd.argoproj.io/sync-wave: "0"
 spec:
   project: kubernetes
