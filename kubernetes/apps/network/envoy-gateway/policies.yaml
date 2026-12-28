@@ -39,8 +39,8 @@ spec:
       streamIdleTimeout: 1h
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.envoyproxy.io/clienttrafficpolicy_v1alpha1.json
-# Client -> Envoy settings for envoy-internal and envoy-external. (A Gateway
-# takes only one ClientTrafficPolicy; envoy-guest has its own below.)
+# Client -> Envoy settings for envoy-external. (A Gateway takes only one
+# ClientTrafficPolicy; envoy-internal and envoy-guest share the one below.)
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: ClientTrafficPolicy
 metadata:
@@ -49,16 +49,11 @@ spec:
   targetRefs:
     - group: gateway.networking.k8s.io
       kind: Gateway
-      name: envoy-internal
-    - group: gateway.networking.k8s.io
-      kind: Gateway
       name: envoy-external
   clientIPDetection:
     xForwardedFor:
       # Trust X-Forwarded-For only from pods. That is the cloudflared tunnels,
-      # which set it to the real visitor IP. LAN clients reach the internal
-      # Gateway with their real IP (Cilium DSR, no SNAT), so it uses the peer
-      # address for them.
+      # which set it to the real visitor IP.
       trustedCIDRs:
         - 10.69.0.0/16
   path:
@@ -97,17 +92,22 @@ spec:
       - http/1.1
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.envoyproxy.io/clienttrafficpolicy_v1alpha1.json
-# Same as `envoy` above, except clientIPDetection. Guests arrive through the
-# Tailscale operator's proxy pod, which SNATs to its pod IP and adds no
+# Same as `envoy` above, except clientIPDetection, for envoy-internal and
+# envoy-guest. No proxy that we trust sits in front of these two. Tailnet clients
+# arrive through a Tailscale proxy pod, which SNATs to its pod IP and adds no
 # X-Forwarded-For, so trusting that header from pods (as `envoy` does for
-# cloudflared) would only let a guest pick their own client IP. Envoy uses the
-# peer address instead: the proxy pod for tailnet clients, the real IP on the LAN.
+# cloudflared) would only let a client pick its own IP (audit 2026-12-27 #41). Envoy
+# uses the peer address instead: the proxy pod for tailnet clients, the real IP on
+# the LAN (Cilium DSR, no SNAT).
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: ClientTrafficPolicy
 metadata:
   name: envoy-guest
 spec:
   targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: envoy-internal
     - group: gateway.networking.k8s.io
       kind: Gateway
       name: envoy-guest
