@@ -71,6 +71,7 @@ jobs:
       contents: read
       pull-requests: write # the diff comment
     env:
+      # changelog: GitHub releases at dag-andersen/argocd-diff-preview (Docker Hub omits the hyphen)
       # renovate: datasource=docker depName=dagandersen/argocd-diff-preview
       DIFF_PREVIEW_IMAGE: dagandersen/argocd-diff-preview:v0.2.20@sha256:856e34d30b02509adabd24f05af1a12e7e66c561dbb0807f8346e9b3aea3b795
     steps:
