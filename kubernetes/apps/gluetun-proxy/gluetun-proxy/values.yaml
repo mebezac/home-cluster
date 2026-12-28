@@ -34,7 +34,8 @@ controllers:
           HTTPPROXY: "on"
           HTTPPROXY_LISTENING_ADDRESS: ":8888"
           HTTPPROXY_STEALTH: "on"
-          SERVER_REGIONS: US East, US Central, US West
+          # No space after a comma: gluetun keeps it in the name and then finds no server.
+          SERVER_REGIONS: US East,US Central,US West
           # Refresh the Windscribe server list daily. With UPDATER_PERIOD=0
           # gluetun used only the list built into the image (1 Oct), and many
           # of those servers are gone: each dead pick cost a 60s TLS timeout
