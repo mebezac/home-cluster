@@ -66,7 +66,7 @@ controllers:
           # 7d metrics (2026-09-08): peak 37Mi, CPU peak 10m.
           requests:
             cpu: 15m
-            memory: 64Mi
+            memory: 75Mi
           limits:
             memory: 192Mi
 configMaps:

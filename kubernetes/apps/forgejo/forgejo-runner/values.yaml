@@ -143,3 +143,11 @@ podSpecs:
           limits:
             memory: 16Gi
     restartPolicy: Never
+
+# The runner container itself (the jobs run in their own pods). Chart default: 256Mi.
+resources:
+  requests:
+    cpu: 5m
+    memory: 48Mi
+  limits:
+    memory: 1Gi

@@ -45,7 +45,8 @@ controllers:
         resources:
           requests:
             cpu: 10m
-            memory: 100Mi
+            # non-file memory, 14d to 2026-12-27: p99 250Mi (dashboard idle; a compile uses up to the limit).
+            memory: 275Mi
           limits:
             memory: 4Gi
 

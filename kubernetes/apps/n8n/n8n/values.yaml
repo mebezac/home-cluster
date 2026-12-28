@@ -153,7 +153,7 @@ controllers:
         resources:
           requests:
             cpu: 5m
-            memory: 64Mi
+            memory: 32Mi
           limits:
             memory: 512Mi
 

@@ -122,7 +122,7 @@ controllers:
         resources:
           requests:
             cpu: 20m
-            memory: 256Mi
+            memory: 288Mi
           limits:
             memory: 1Gi
     pod:

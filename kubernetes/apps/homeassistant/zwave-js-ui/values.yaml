@@ -70,7 +70,7 @@ controllers:
         resources:
           requests:
             cpu: 50m
-            memory: 128Mi
+            memory: 136Mi
           limits:
             memory: 512Mi
             devic.es/zwave: 1

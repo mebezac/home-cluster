@@ -121,7 +121,7 @@ controllers:
           readOnlyRootFilesystem: true
           capabilities: { drop: ["ALL"] }
         resources:
-          requests: { cpu: 50m, memory: 512Mi }
+          requests: { cpu: 50m, memory: 120Mi }
           limits: { memory: 3Gi }
 
 service:

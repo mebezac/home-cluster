@@ -145,10 +145,10 @@ controllers:
               timeoutSeconds: 5
               failureThreshold: 3
         resources:
-          # 14-day memory measurements: p99 1516Mi, max 2056Mi.
+          # non-file memory, 14d to 2026-12-27: p99 1175Mi, max 1202Mi (2056Mi in an earlier window).
           requests:
             cpu: 100m
-            memory: 1.7Gi
+            memory: 1300Mi
           limits:
             memory: 4Gi
 

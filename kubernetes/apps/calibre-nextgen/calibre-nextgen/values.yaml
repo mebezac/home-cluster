@@ -109,7 +109,7 @@ controllers:
               periodSeconds: 15
               timeoutSeconds: 5
         resources:
-          requests: { cpu: 10m, memory: 256Mi }
+          requests: { cpu: 10m, memory: 320Mi }
           limits: { memory: 1536Mi }
 
 service:

@@ -56,12 +56,12 @@ controllers:
           Logging__LogLevel__Default: Information
           Logging__LogLevel__NetworkOptimizer: Information
         resources:
-          # non-file memory (working_set - active_file), 14d to 2026-10-21: p99 411Mi, max 427Mi.
+          # non-file memory (working_set - active_file), 14d to 2026-12-27: p99 817Mi, max 852Mi. CPU p95 139m.
           requests:
-            cpu: 10m
-            memory: 448Mi
+            cpu: 140m
+            memory: 900Mi
           limits:
-            memory: 1Gi
+            memory: 1792Mi
         probes:
           liveness:
             enabled: true

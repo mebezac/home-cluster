@@ -57,12 +57,12 @@ controllers:
             drop:
               - ALL
         resources:
-          # non-file memory (working_set - active_file), 14d to 2026-10-21: p99 ~72Mi.
+          # non-file memory (working_set - active_file), 14d to 2026-12-27: p99 125Mi, max 157Mi.
           requests:
             cpu: 10m
-            memory: 96Mi
+            memory: 140Mi
           limits:
-            memory: 256Mi
+            memory: 320Mi
       browser:
         image:
           repository: ghcr.io/browserless/chrome

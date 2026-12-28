@@ -43,9 +43,10 @@ controllers:
           capabilities:
             drop: ["ALL"]
         resources:
+          # non-file memory, 14d to 2026-12-27: p99 396Mi, max 473Mi. CPU p95 80m.
           requests:
-            cpu: 50m
-            memory: 256Mi
+            cpu: 80m
+            memory: 432Mi
           limits:
             memory: 1Gi
         probes:

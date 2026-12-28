@@ -85,11 +85,12 @@ controllers:
         resources:
           # SABR can run three Deno workers alongside the helper, WARP and Python.
           # This burst exhausted 2Gi during playback retries.
+          # non-file memory, 14d to 2026-12-27: p99 1888Mi, max 2112Mi; it grows with uptime.
           requests:
-            cpu: 50m
-            memory: 1Gi
+            cpu: 75m
+            memory: 2080Mi
           limits:
-            memory: 4Gi
+            memory: 4608Mi
 
       # Caddy web UI + API/stream reverse proxy (serves /srv/web and enforces /api/p/auth/check).
       web:
@@ -154,7 +155,7 @@ controllers:
         resources:
           requests:
             cpu: 10m
-            memory: 64Mi
+            memory: 92Mi
           limits:
             memory: 256Mi
 

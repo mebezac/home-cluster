@@ -62,8 +62,8 @@ controllers:
         resources:
           requests:
             cpu: 25m
-            # non-file memory (working_set - active_file), 14d to 2026-10-21: p99 360Mi, max 360Mi.
-            memory: 400Mi
+            # non-file memory (working_set - active_file), 14d to 2026-12-27: p99 323Mi, max 339Mi.
+            memory: 360Mi
           limits:
             memory: 768Mi
         # Same as upstream charts/trek defaults: startup gives a first boot / long migration 10 min;

@@ -76,7 +76,8 @@ controllers:
         resources:
           requests:
             cpu: 100m
-            memory: 512Mi
+            # non-file memory, 14d to 2026-12-27: p99 361Mi, max 952Mi.
+            memory: 400Mi
           limits:
             memory: 2Gi
 

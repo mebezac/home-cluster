@@ -37,6 +37,11 @@ spec:
     enable: true
     serviceMonitor:
       enable: true
+  statefulSet:
+    pod:
+      tailscaleContainer:
+        resources:
+          requests: { cpu: 10m, memory: 48Mi }
 ---
 apiVersion: v1
 kind: Service
