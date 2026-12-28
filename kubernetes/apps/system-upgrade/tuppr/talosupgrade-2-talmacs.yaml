@@ -36,6 +36,14 @@ spec:
     rebootMode: powercycle
     drainTimeout: 20m
     timeout: 30m
+  # Alertmanager silences while this plan runs: alerts that a node reboot causes by design
+  # (audit 2026-12-27 #42; the list is billimek's). A lease that tuppr renews, so it ends with the
+  # run. NodeDown (critical, 15 min) is left out on purpose: a node that stays down must page.
+  silences:
+    - matchers:
+        - name: alertname
+          matchType: =~
+          value: Kube(PodNotReady|DeploymentReplicasMismatch|StatefulSetReplicasMismatch|PdbNotEnoughHealthyPods|NodeNotReady|NodeUnreachable)|TargetDown|ServiceDown|ScrapePoolHasNoTargets|TooManyScrapeErrors|GatusEndpointDown
   # CEL checks, all must pass before EACH node (re-tried every 30 s, backing off to 5 min; a failing
   # check never fails the run, it waits). `status` is {} when absent, so guard optional fields with has().
   # The built-in gate also runs before each node: k8s node Ready, Talos MachineStatus ready, and etcd

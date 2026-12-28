@@ -25,9 +25,10 @@ prometheusRule:
         description: Redis Exporter has disappeared from Prometheus target discovery.
         summary: Redis Exporter is down.
       expr: absent(up{service="{{ template "prometheus-redis-exporter.fullname" . }}"} == 1)
-      for: 2m
+      # Only the metrics are gone, not valkey itself, and a node reboot takes a few minutes.
+      for: 15m
       labels:
-        severity: critical
+        severity: warning
     # Central valkey runs maxmemory-policy noeviction: at the cap, writes fail
     # (Authelia sessions, immich/BullMQ queues). Peak so far: 297MB of 448MB.
     # (max_bytes > 0: argo's own redis reports no maxmemory, ratio = +Inf.)

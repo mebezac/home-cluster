@@ -12,8 +12,11 @@ spec:
   groups:
     - name: cloudnative-pg
       rules:
+        # The zero after `or` makes these two fire when the pods are gone, but only while
+        # kube-state-metrics is up. With `or vector(0)`, a restart of kube-state-metrics sent a
+        # false critical page on 2026-11-28 (audit 2026-12-27 #42).
         - alert: CNPGClusterDown
-          expr: (sum(kube_pod_status_ready{namespace="database", pod=~"postgres-17-cluster-[0-9]+", condition="true"}) or vector(0)) == 0
+          expr: (sum(kube_pod_status_ready{namespace="database", pod=~"postgres-17-cluster-[0-9]+", condition="true"}) or 0 * sum(up{job="kube-state-metrics"} == 1)) == 0
           for: 2m
           labels:
             severity: critical
@@ -21,7 +24,7 @@ spec:
             summary: "postgres-17-cluster has no ready instance"
             description: "Every app on the central Postgres cluster is down."
         - alert: CNPGInstanceNotReady
-          expr: (sum(kube_pod_status_ready{namespace="database", pod=~"postgres-17-cluster-[0-9]+", condition="true"}) or vector(0)) < 3
+          expr: (sum(kube_pod_status_ready{namespace="database", pod=~"postgres-17-cluster-[0-9]+", condition="true"}) or 0 * sum(up{job="kube-state-metrics"} == 1)) < 3
           for: 15m
           labels:
             severity: warning
