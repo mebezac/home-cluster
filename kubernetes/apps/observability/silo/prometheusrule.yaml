@@ -23,9 +23,13 @@ spec:
               alone, so a short outage of B does not matter. Check that B answers
               (100.124.255.12:9000), its free disk space, and the `replicator` key (silo-tofu iam/).
         # Catches a rule that is gone: then nothing fails, and nothing is copied.
+        # The offset: a series younger than 26 h cannot prove that a day had no copies.
         - alert: SiloReplicationStopped
           expr: |
-            sum(increase(minio_bucket_replication_sent_count{job="silo", bucket="kopiur"}[26h])) == 0
+            (
+              sum(increase(minio_bucket_replication_sent_count{job="silo", bucket="kopiur"}[26h])) == 0
+                and on() count(minio_bucket_replication_sent_count{job="silo", bucket="kopiur"} offset 26h)
+            )
               or absent_over_time(minio_bucket_replication_sent_count{job="silo", bucket="kopiur"}[26h])
           for: 1h
           labels:
