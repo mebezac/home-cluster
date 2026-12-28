@@ -35,10 +35,14 @@ controllers:
     containers:
       opencloud:
         image:
-          repository: docker.io/opencloudeu/opencloud
-          # changelog: GH releases opencloud-eu/opencloud. This repo is the stable
-          # line; opencloud-rolling gets the rolling releases first.
-          tag: 9.1.2@sha256:f0ca354de614f4196ce67e9a2bd896baf3b08e77fe5794ba3c7905b056cf0d66
+          # The Rolling line, since 2026-12-28 (audit 2026-12-27 #40): from April 2027 the
+          # production image (opencloudeu/opencloud) gets fixes only with a subscription.
+          # Rolling is free and has a release every 3 weeks. There is no documented way
+          # back to a lower version: snapshot opencloud-data before a minor or major bump
+          # (`task kopiur:snapshot NS=opencloud PVC=opencloud-data`).
+          repository: docker.io/opencloudeu/opencloud-rolling
+          # changelog: GH releases opencloud-eu/opencloud, the ones marked "rolling release".
+          tag: 9.3.0@sha256:2d3d00e9715293da453c06a5120624eb502fc78ecfe82226da6cb56ff0963278
         env:
           OC_URL: https://files.laboratory.casa
           OC_INSECURE: true
@@ -110,14 +114,13 @@ controllers:
           readiness:
             enabled: true
         resources:
-          # oCIS 7d (2026-09-08): peak 493Mi, p95 428Mi.
+          # non-file memory, 14d to 2026-12-27: p99 166Mi, max 1309Mi (uploads). No CPU limit:
+          # it throttled the upload hashing (audit 2026-12-27 #59).
           requests:
             cpu: 50m
-            memory: 576Mi
+            memory: 192Mi
           limits:
-            # 1000m throttled the upload hashing in the migration copy.
-            cpu: 2000m
-            memory: 1536Mi
+            memory: 3Gi
         securityContext:
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true
