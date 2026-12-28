@@ -43,8 +43,16 @@ hubble:
       enabled: true
   relay:
     enabled: true
+    resources:
+      requests: { cpu: 5m, memory: 20Mi }
   ui:
     enabled: true
+    backend:
+      resources:
+        requests: { cpu: 5m, memory: 16Mi }
+    frontend:
+      resources:
+        requests: { cpu: 5m, memory: 16Mi }
     # hubble.laboratory.casa is a plain HTTPRoute in ./config/hubble-ui.yaml
     # (the chart has no Gateway API option for the UI).
 ipam:
@@ -73,6 +81,8 @@ loadBalancer:
 localRedirectPolicy: true
 operator:
   replicas: 1
+  resources:
+    requests: { cpu: 20m, memory: 72Mi }
   rollOutPods: true
   prometheus:
     enabled: true
@@ -85,6 +95,12 @@ prometheus:
   serviceMonitor:
     enabled: true
     trustCRDsExist: true
+# The agent. non-file memory, 14d to 2026-12-27: p99 454Mi, max 461Mi; CPU p95 219m. No limit on purpose: a
+# killed agent cuts the network of its node. A change here rolls every agent.
+resources:
+  requests:
+    cpu: 220m
+    memory: 512Mi
 rollOutCiliumPods: true
 routingMode: native
 securityContext:
