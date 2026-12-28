@@ -33,3 +33,16 @@ spec:
           annotations:
             summary: 'etcd {{ $labels.instance }} uses {{ $value | humanizePercentage }} of its quota'
             description: 'At 100% etcd goes read-only and the cluster stops accepting changes. Defrag now; if in-use size is the cause, find what grew.'
+        # The upstream etcdHighFsyncDurations fires at 500 ms. This etcd loses its leader long
+        # before that: the weekly trims of 2026-12 reached 66-87 ms and forced an election each
+        # time, while the normal 5m p99 stays below 30 ms. Trim is off on the control planes now
+        # (kubernetes/bootstrap/talos/control-plane/30-ephemeral-trim.yaml).
+        - alert: EtcdSlowDisk
+          expr: |
+            histogram_quantile(0.99, sum by (instance, le) (rate(etcd_disk_wal_fsync_duration_seconds_bucket{job=~".*etcd.*"}[5m]))) > 0.04
+          for: 3m
+          labels:
+            severity: warning
+          annotations:
+            summary: 'etcd {{ $labels.instance }} waits {{ $value | humanizeDuration }} (p99) for its disk'
+            description: 'Slow log writes make etcd lose its leader. Look for heavy disk writes on that node (image pulls, a trim, a backup).'

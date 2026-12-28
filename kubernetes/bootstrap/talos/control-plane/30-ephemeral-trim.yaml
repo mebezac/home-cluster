@@ -1,0 +1,8 @@
+# No online trim of EPHEMERAL (/var) on the control planes: etcd writes its log there, and a trim
+# of the whole disk stalls etcd's fsync long enough to lose the leader (2026-12: every weekly trim
+# of the leader's node forced an election). Workers keep the trim from all/71-filesystem.yaml.
+apiVersion: v1alpha1
+kind: VolumeConfig
+name: EPHEMERAL
+trim:
+  enabled: false
