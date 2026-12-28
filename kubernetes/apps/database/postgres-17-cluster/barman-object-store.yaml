@@ -6,11 +6,11 @@ spec:
   retentionPolicy: 30d
   instanceSidecarConfiguration:
     # The plugin-barman-cloud sidecar in every instance pod had no requests
-    # or limits. 7d (2026-10-03): mem p95 84Mi / peak 188Mi, cpu p95 135m.
+    # or limits. 14d to 2026-12-27: non-file mem p99 31Mi / peak 169Mi, cpu p95 1-19m.
     resources:
       requests:
-        cpu: 150m
-        memory: 128Mi
+        cpu: 25m
+        memory: 48Mi
       limits:
         memory: 384Mi
   # SILO A since 2026-11-01 (the name still says garage: renaming it means a
