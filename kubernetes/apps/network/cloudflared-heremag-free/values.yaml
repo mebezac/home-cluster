@@ -41,18 +41,30 @@ controllers:
           - run
           - "$(TUNNEL_ID)"
         probes:
-          liveness: &probes
+          # Liveness is /healthcheck (the process answers), not /ready: /ready fails when the tunnel has
+          # no connection to Cloudflare, and a restart does not repair an internet outage.
+          liveness:
             enabled: true
             custom: true
             spec:
               httpGet:
-                path: /ready
+                path: /healthcheck
                 port: &port 8080
               initialDelaySeconds: 0
               periodSeconds: 10
               timeoutSeconds: 1
               failureThreshold: 3
-          readiness: *probes
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /ready
+                port: *port
+              initialDelaySeconds: 0
+              periodSeconds: 10
+              timeoutSeconds: 1
+              failureThreshold: 3
         securityContext:
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true
