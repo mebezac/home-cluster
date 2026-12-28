@@ -181,12 +181,17 @@ sidecar:
   datasources:
     enabled: true
     searchNamespace: ALL
+    env: &sidecarEnv
+      # GHSA-7f29-272p-jhjh: without this (off by default) a ConfigMap annotation can make the
+      # sidecar write outside its folder.
+      FOLDER_ANNOTATION_RESTRICT: "true"
   dashboards:
     enabled: true
     labelValue: ""
     label: grafana_dashboard
     folderAnnotation: grafana_folder
     searchNamespace: ALL
+    env: *sidecarEnv
     provider:
       disableDelete: true
       foldersFromFilesStructure: true
