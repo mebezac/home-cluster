@@ -30,7 +30,8 @@ jobs:
       contents: write # push the runners bump to the Renovate branch
     steps:
       - name: Checkout PR branch
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        # The last step pushes with these credentials, and the job uploads no artifact.
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 # zizmor: ignore[artipacked]
         with:
           ref: ${{ github.head_ref }}
 

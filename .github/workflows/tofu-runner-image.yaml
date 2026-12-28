@@ -33,7 +33,9 @@ jobs:
       packages: write
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Read tofu version
         id: version
@@ -71,4 +73,7 @@ jobs:
 
       - name: Digest
         if: github.event_name != 'pull_request'
-        run: echo "ghcr.io/mebezac/tofu-runner:${{ steps.version.outputs.tofu }}@${{ steps.push.outputs.digest }}" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          TOFU: ${{ steps.version.outputs.tofu }}
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: echo "ghcr.io/mebezac/tofu-runner:$TOFU@$DIGEST" >> "$GITHUB_STEP_SUMMARY"

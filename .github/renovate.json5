@@ -4,6 +4,7 @@
     "config:recommended",
     "docker:enableMajor",
     ":automergeBranch",
+    "helpers:pinGitHubActionDigests",
     ":dependencyDashboard",
     ":disableRateLimiting",
     ":semanticCommits",
@@ -41,11 +42,14 @@
   },
   packageRules: [
     {
-      description: ["Auto-merge GitHub Actions for minor and patch"],
+      description: [
+        "Auto-merge GitHub Actions for minor and patch, 7 days after the release: a hijacked release is usually found and removed in that time.",
+      ],
       matchManagers: ["github-actions"],
       automerge: true,
       automergeType: "branch",
       ignoreTests: true,
+      minimumReleaseAge: "7 days",
       matchUpdateTypes: ["minor", "patch"],
     },
     {
