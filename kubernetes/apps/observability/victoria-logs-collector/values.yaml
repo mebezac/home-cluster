@@ -26,6 +26,10 @@ collector:
     - msg
     - log
     - _msg
+    # 1Password Connect
+    - log_message
+    # Envoy access logs have no message; the request path is the most useful line.
+    - x-envoy-origin-path
   includePodLabels: false
   includePodAnnotations: false
   includeNodeLabels: false
