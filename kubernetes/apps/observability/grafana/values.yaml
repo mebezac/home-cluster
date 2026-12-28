@@ -179,8 +179,11 @@ sidecar:
       memory: 384Mi
   # Both sidecars start a health server on 8080 by default, so the second one fails to bind.
   useUniqueHealthPorts: true
+  # skipReload: the reload call needs basic auth, which is off (401). Grafana reads the dashboard
+  # files every 30 s; no ConfigMap in the cluster holds a data source (restart Grafana after one).
   datasources:
     enabled: true
+    skipReload: true
     searchNamespace: ALL
     env: &sidecarEnv
       # GHSA-7f29-272p-jhjh: without this (off by default) a ConfigMap annotation can make the
@@ -188,6 +191,7 @@ sidecar:
       FOLDER_ANNOTATION_RESTRICT: "true"
   dashboards:
     enabled: true
+    skipReload: true
     labelValue: ""
     label: grafana_dashboard
     folderAnnotation: grafana_folder
