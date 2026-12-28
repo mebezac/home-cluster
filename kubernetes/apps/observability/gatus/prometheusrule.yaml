@@ -21,7 +21,12 @@ spec:
               path), "guest" through k8s-gateway.
         # A check that fails now and then never fails for 5 min, so the rule above misses it.
         - alert: GatusEndpointFlaky
-          expr: avg_over_time(gatus_results_endpoint_success{group!="hobby"}[6h]) < 0.98
+          # jdownloader2 has its own limit (95%): its check reads the MyJDownloader cloud link,
+          # which drops 1-5 times a day for up to 7 min and comes back alone (audit 2026-12-27 #159).
+          expr: |-
+            avg_over_time(gatus_results_endpoint_success{group!="hobby",key!="internal_jdownloader2"}[6h]) < 0.98
+              or
+            avg_over_time(gatus_results_endpoint_success{key="internal_jdownloader2"}[6h]) < 0.95
           for: 30m
           labels:
             severity: warning
