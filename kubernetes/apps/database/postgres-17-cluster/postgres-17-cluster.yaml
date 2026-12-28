@@ -237,6 +237,8 @@ spec:
         connectionLimit: 20
         passwordSecret:
           name: pg-role-vikunja
+  # Change CPU and memory of the running pods (Kubernetes 1.33+) with no restart or switchover.
+  resourcesUpdateStrategy: inPlace
   resources:
     # Raised 2026-09-22 from 512Mi/1Gi: romm 5.3.0's startup migration (a
     # full-table UPDATE on roms with new row triggers) OOM-killed the primary
@@ -244,8 +246,9 @@ spec:
     # have ~30Gi each, so a generous ceiling is cheap insurance for app
     # migrations. The effective_cache_size/work_mem notes above were written
     # for 1Gi and are still conservative at this size.
+    # CPU: p95 58-126m per instance, 14d to 2026-12-27 (500m before, audit 2026-12-27 #58).
     requests:
-      cpu: 500m
+      cpu: 150m
       memory: 1Gi
     limits:
       memory: 4Gi
