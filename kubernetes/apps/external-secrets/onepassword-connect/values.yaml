@@ -97,6 +97,25 @@ controllers:
               periodSeconds: 10
         resources: *resources
         securityContext: *securityContext
+      # Connect logs each API request in its database and never deletes the log (about 13 MB a
+      # day, 1Password/connect#90), so the cache volume would be full in Feb 2027. This deletes
+      # events older than 7 days, once a day. Same pod, because the volume is ReadWriteOnce.
+      prune-events:
+        image:
+          repository: docker.io/library/python
+          # changelog: docs.python.org/release/<version>/whatsnew/changelog.html
+          tag: 3.15.3-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b
+        command: ["python3", "-I", "/scripts/prune-events.py"]
+        env:
+          KEEP_DAYS: "7"
+          SQLITE_TMPDIR: /tmp
+        resources:
+          requests:
+            cpu: 5m
+            memory: 32Mi
+          limits:
+            memory: 256Mi
+        securityContext: *securityContext
 
 service:
   app:
@@ -129,3 +148,11 @@ persistence:
     type: emptyDir
     globalMounts:
       - path: /tmp
+  scripts:
+    type: configMap
+    name: onepassword-connect-scripts
+    advancedMounts:
+      onepassword-connect:
+        prune-events:
+          - path: /scripts
+            readOnly: true
