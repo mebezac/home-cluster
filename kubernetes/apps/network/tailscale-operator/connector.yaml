@@ -15,6 +15,7 @@ metadata:
   name: home
 spec:
   hostname: home-connector
+  proxyClass: connector
   tags:
     - tag:k8s-connector
   exitNode: true

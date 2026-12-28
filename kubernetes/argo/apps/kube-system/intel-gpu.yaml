@@ -19,6 +19,8 @@ spec:
       targetRevision: 0.37.3
       helm:
         releaseName: intel-device-plugins-operator
+        valueFiles:
+          - $repo/kubernetes/apps/kube-system/intel-gpu/operator-values.yaml
         valuesObject:
           manager:
             # Chart-default image, pinned with a digest; moves with the chart version (Renovate group).

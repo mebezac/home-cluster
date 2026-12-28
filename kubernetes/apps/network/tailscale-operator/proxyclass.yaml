@@ -10,3 +10,25 @@ spec:
     enable: true
     serviceMonitor:
       enable: true
+  # The operator sets 1m and 1Mi. non-file memory of the proxies, 14d to 2026-12-27: p99 33-45Mi.
+  statefulSet:
+    pod:
+      tailscaleContainer:
+        resources:
+          requests: { cpu: 10m, memory: 48Mi }
+---
+# The Connector `home` (exit node and subnet router): p99 61Mi, max 65Mi.
+apiVersion: tailscale.com/v1alpha1
+kind: ProxyClass
+metadata:
+  name: connector
+spec:
+  metrics:
+    enable: true
+    serviceMonitor:
+      enable: true
+  statefulSet:
+    pod:
+      tailscaleContainer:
+        resources:
+          requests: { cpu: 10m, memory: 72Mi }

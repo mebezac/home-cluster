@@ -1,4 +1,12 @@
 installScope: cluster
+# The controller. non-file memory, 14d to 2026-12-27: p99 186Mi, max 211Mi. The first limit, so more than
+# 4x the max (the chart warns of a burst at start).
+resources:
+  requests:
+    cpu: 50m
+    memory: 205Mi
+  limits:
+    memory: 1Gi
 features:
   # Copy the kopiur-silo Secret into an app namespace for each mover run (needs
   # secrets create/patch/delete cluster-wide). Kopiur deletes the copy when the

@@ -28,6 +28,7 @@ resources:
     cpu: 10m
     memory: 64Mi
   limits:
+    cpu: null # the chart sets 500m; house rule: no CPU limits
     memory: 256Mi
 
 # Chart default already: non-root (uid 1000), read-only root FS, no privilege escalation,

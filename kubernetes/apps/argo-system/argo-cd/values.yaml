@@ -102,11 +102,11 @@ controller:
     repository: quay.io/argoproj/argocd
     tag: "v3.6.7@sha256:a7a33ec4006a976e962585ba7333777e5c065ba92e7860b4d5f8a91f6e826910"
   replicas: 1
-  # non-file memory (working_set - active_file), 14d to 2026-10-21: p99 790Mi, max 1079Mi (2026-10-02 audit saw 1599Mi). CPU p95 90m.
+  # non-file memory (working_set - active_file), 14d to 2026-12-27: p99 859Mi, max 2643Mi. CPU p95 197m.
   resources:
     requests:
-      cpu: 100m
-      memory: 896Mi
+      cpu: 200m
+      memory: 944Mi
     # First limit on this container: >= 4x the recorded max, because 5-minute samples miss startup spikes (copyparty, 2026-10-21).
     limits:
       memory: 6Gi
@@ -128,8 +128,13 @@ redis:
   image:
     repository: ecr-public.aws.com/docker/library/redis
     tag: "8.12.2-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2"
+  # non-file memory p99 86Mi; the exporter 13Mi.
+  resources:
+    requests: { cpu: 10m, memory: 96Mi }
   exporter:
     enabled: true
+    resources:
+      requests: { cpu: 5m, memory: 16Mi }
     # Chart-default image, pinned with a digest; moves with the chart version (Renovate group).
     image:
       repository: ghcr.io/oliver006/redis_exporter
@@ -146,6 +151,8 @@ server:
     repository: quay.io/argoproj/argocd
     tag: "v3.6.7@sha256:a7a33ec4006a976e962585ba7333777e5c065ba92e7860b4d5f8a91f6e826910"
   replicas: 1
+  resources:
+    requests: { cpu: 10m, memory: 72Mi }
   allowAnyNamespace: true
   httproute:
     enabled: true
@@ -249,6 +256,8 @@ applicationSet:
   image:
     repository: quay.io/argoproj/argocd
     tag: "v3.6.7@sha256:a7a33ec4006a976e962585ba7333777e5c065ba92e7860b4d5f8a91f6e826910"
+  resources:
+    requests: { cpu: 10m, memory: 60Mi }
   metrics:
     enabled: true
     serviceMonitor:

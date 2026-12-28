@@ -17,6 +17,7 @@ resources:
     cpu: 10m
     memory: 32Mi
   limits:
+    cpu: null # the chart sets 500m; house rule: no CPU limits
     memory: 128Mi
 metrics:
   serviceMonitor:

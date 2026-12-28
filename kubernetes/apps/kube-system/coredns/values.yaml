@@ -5,6 +5,14 @@ image:
   repository: coredns/coredns
   tag: "1.15.0@sha256:0a9d8c8ddf34347eb59aad9a8784f0710de88d6d112726d11d271f9bc6daca26"
 k8sAppLabelOverride: kube-dns
+# No CPU limit: the chart default (100m) throttled 4 % of the periods (audit 2026-12-27 #64).
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: null
+    memory: 128Mi
 serviceAccount:
   create: true
 service:

@@ -50,6 +50,14 @@ spec:
     usernameExpr: "policyName"
   maintenance:
     namespace: kopiur-system
+    # Only the maintenance Jobs, not the backup movers (moverDefaults below). non-file memory,
+    # 14d to 2026-12-27: p99 997Mi, max 1030Mi; they had no request, so a full node killed them first.
+    mover:
+      resources:
+        requests:
+          memory: 1126Mi
+        limits:
+          memory: 2Gi
   moverDefaults:
     securityContext:
       runAsUser: 3000

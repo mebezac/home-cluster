@@ -10,12 +10,19 @@ prometheus:
 image:
   repository: quay.io/jetstack/cert-manager-controller
   tag: "v1.22.0@sha256:cf1702d844d598bb53e8a4dd4effe4f841b3794859283f82fb8f450dd0e46802"
+# Requests from 14 days of data (audit 2026-12-27 #63).
+resources:
+  requests: { cpu: 5m, memory: 40Mi }
 webhook:
+  resources:
+    requests: { cpu: 5m, memory: 24Mi }
   # Chart-default image, pinned with a digest; moves with the chart version (Renovate group).
   image:
     repository: quay.io/jetstack/cert-manager-webhook
     tag: "v1.22.0@sha256:22153db422d5069ee492b77d62891e4b8b9ab9dd11f18eaee0ff24d4af89ee5b"
 cainjector:
+  resources:
+    requests: { cpu: 5m, memory: 144Mi }
   # Chart-default image, pinned with a digest; moves with the chart version (Renovate group).
   image:
     repository: quay.io/jetstack/cert-manager-cainjector

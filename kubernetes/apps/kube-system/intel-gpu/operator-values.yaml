@@ -1,0 +1,10 @@
+---
+# Values for the intel-device-plugins-operator chart (values.yaml is for the GPU plugin chart).
+# The GPU plugin's own CPU limit (100m) comes from the operator's code; its CR has no field for it.
+resources:
+  requests:
+    cpu: 10m
+    memory: 100Mi
+  limits:
+    cpu: null # the chart sets 100m; house rule: no CPU limits
+    memory: 120Mi

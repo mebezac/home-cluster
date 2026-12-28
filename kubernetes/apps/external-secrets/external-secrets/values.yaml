@@ -8,11 +8,18 @@ serviceMonitor:
 image:
   repository: ghcr.io/external-secrets/external-secrets
   tag: "v3.0.0@sha256:2400b8eb28f4e58ddfba772facbe46bb8cffd0dae3c8d66a75bfe8744d1c2069"
+# Requests from 14 days of data (audit 2026-12-27 #63).
+resources:
+  requests: { cpu: 10m, memory: 80Mi }
 webhook:
+  resources:
+    requests: { cpu: 5m, memory: 64Mi }
   image:
     repository: ghcr.io/external-secrets/external-secrets
     tag: "v3.0.0@sha256:2400b8eb28f4e58ddfba772facbe46bb8cffd0dae3c8d66a75bfe8744d1c2069"
 certController:
+  resources:
+    requests: { cpu: 5m, memory: 72Mi }
   image:
     repository: ghcr.io/external-secrets/external-secrets
     tag: "v3.0.0@sha256:2400b8eb28f4e58ddfba772facbe46bb8cffd0dae3c8d66a75bfe8744d1c2069"
