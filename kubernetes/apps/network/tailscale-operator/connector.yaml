@@ -24,4 +24,3 @@ spec:
       - 10.25.30.117/32 # envoy-internal
       - 10.25.30.122/32 # envoy-external
       - 10.25.30.119/32 # envoy-guest
-  proxyClass: metrics
