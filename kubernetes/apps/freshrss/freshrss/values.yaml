@@ -98,14 +98,24 @@ controllers:
           - secretRef:
               name: freshrss-secret
         probes:
-          liveness: &probe
+          liveness:
             enabled: true
             custom: true
             spec:
               tcpSocket:
                 port: &port 8080
               periodSeconds: 30
-          readiness: *probe
+          # Not Ready when FreshRSS cannot use its database: the route then answers 503 and gatus
+          # alerts. Liveness stays on TCP, because a restart does not repair Postgres.
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              exec:
+                command: ["php", "/config/db-probe.php"]
+              periodSeconds: 60
+              timeoutSeconds: 10
+              failureThreshold: 3
           # First start installs, creates the user and refreshes every feed before Apache listens.
           startup:
             enabled: true
