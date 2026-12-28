@@ -245,7 +245,7 @@
       group: {
         commitMessageTopic: "{{{groupName}}} group",
       },
-      matchPackageNames: ["/^ghcr\\.io/1password/connect-/"],
+      matchPackageNames: ["/^(docker\\.io/|ghcr\\.io/)?1password/connect-/"],
     },
     {
       description: [

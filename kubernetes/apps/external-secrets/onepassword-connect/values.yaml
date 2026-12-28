@@ -30,9 +30,10 @@ controllers:
       # with 1Password.com. They talk over a bus on fixed localhost ports.
       api:
         image:
-          repository: ghcr.io/1password/connect-api
+          # Docker Hub, not ghcr.io: 1Password's publish of 1.8.5 (security fixes) to ghcr.io failed.
+          repository: docker.io/1password/connect-api
           # changelog: github.com/1Password/connect CHANGELOG.md. Bump api and sync together.
-          tag: 1.8.4@sha256:37cf4d505f5c7bb08fa9290a2c44295646cbbaac960452667da9c499a78c3cc9
+          tag: 1.8.5@sha256:9b653c5e6dc66e7cf61f247a27044b8bb2abecc7a55911eb32916d4fbfb3be12
         env: &env
           XDG_DATA_HOME: /config
           # SQLite needs a writable temp folder for some writes (an item delete). With a
@@ -74,8 +75,8 @@ controllers:
           capabilities: { drop: ["ALL"] }
       sync:
         image:
-          repository: ghcr.io/1password/connect-sync
-          tag: 1.8.4@sha256:739688254d7a5ae757860e4165e925eb30028c71496299518c84d0361245d9bc
+          repository: docker.io/1password/connect-sync
+          tag: 1.8.5@sha256:3e4210b2fd11871782d4aaf9c46c132787c97456f2c857986b38dd0465527020
         env:
           <<: *env
           OP_HTTP_PORT: "8081"
