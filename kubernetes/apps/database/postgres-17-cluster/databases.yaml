@@ -6,6 +6,11 @@
 # never drops the database; drop it by hand when an app is decommissioned.
 # Encoding/locale are left unset: every existing database is UTF8 / C (the cluster's
 # initdb default), which is what CREATE DATABASE gives a new one anyway.
+#
+# permissions (audit 2026-12-27 #32): only the owner, pgadmin and the metrics exporter may
+# connect. PostgreSQL lets every role connect by default, and CNPG changes that only on the
+# databases it creates (1.31+), so each database states it. Grants come before the revoke, so
+# no role loses access in between. Removing an entry here changes nothing in PostgreSQL.
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
 metadata:
@@ -17,6 +22,12 @@ spec:
   owner: lubelog
   ensure: present
   databaseReclaimPolicy: retain
+  permissions:
+    connect:
+      - name: cnpg_metrics_exporter
+      - name: pgadmin
+      - name: public
+        type: revoke
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
@@ -29,6 +40,12 @@ spec:
   owner: pcab
   ensure: present
   databaseReclaimPolicy: retain
+  permissions:
+    connect:
+      - name: cnpg_metrics_exporter
+      - name: pgadmin
+      - name: public
+        type: revoke
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
@@ -41,6 +58,12 @@ spec:
   owner: reckage
   ensure: present
   databaseReclaimPolicy: retain
+  permissions:
+    connect:
+      - name: cnpg_metrics_exporter
+      - name: pgadmin
+      - name: public
+        type: revoke
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
@@ -53,6 +76,12 @@ spec:
   owner: grafana
   ensure: present
   databaseReclaimPolicy: retain
+  permissions:
+    connect:
+      - name: cnpg_metrics_exporter
+      - name: pgadmin
+      - name: public
+        type: revoke
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
@@ -65,6 +94,12 @@ spec:
   owner: lychee
   ensure: present
   databaseReclaimPolicy: retain
+  permissions:
+    connect:
+      - name: cnpg_metrics_exporter
+      - name: pgadmin
+      - name: public
+        type: revoke
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
@@ -77,6 +112,12 @@ spec:
   owner: n8n
   ensure: present
   databaseReclaimPolicy: retain
+  permissions:
+    connect:
+      - name: cnpg_metrics_exporter
+      - name: pgadmin
+      - name: public
+        type: revoke
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
@@ -89,6 +130,12 @@ spec:
   owner: romm
   ensure: present
   databaseReclaimPolicy: retain
+  permissions:
+    connect:
+      - name: cnpg_metrics_exporter
+      - name: pgadmin
+      - name: public
+        type: revoke
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
@@ -101,6 +148,12 @@ spec:
   owner: formbricks
   ensure: present
   databaseReclaimPolicy: retain
+  permissions:
+    connect:
+      - name: cnpg_metrics_exporter
+      - name: pgadmin
+      - name: public
+        type: revoke
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
@@ -113,6 +166,12 @@ spec:
   owner: forgejo
   ensure: present
   databaseReclaimPolicy: retain
+  permissions:
+    connect:
+      - name: cnpg_metrics_exporter
+      - name: pgadmin
+      - name: public
+        type: revoke
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
@@ -125,6 +184,12 @@ spec:
   owner: lldap
   ensure: present
   databaseReclaimPolicy: retain
+  permissions:
+    connect:
+      - name: cnpg_metrics_exporter
+      - name: pgadmin
+      - name: public
+        type: revoke
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
@@ -137,6 +202,12 @@ spec:
   owner: authelia
   ensure: present
   databaseReclaimPolicy: retain
+  permissions:
+    connect:
+      - name: cnpg_metrics_exporter
+      - name: pgadmin
+      - name: public
+        type: revoke
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
@@ -149,6 +220,12 @@ spec:
   owner: freshrss
   ensure: present
   databaseReclaimPolicy: retain
+  permissions:
+    connect:
+      - name: cnpg_metrics_exporter
+      - name: pgadmin
+      - name: public
+        type: revoke
 ---
 # OpenTofu state for every IaC repo: schema per root (silo_buckets, silo_iam, ...).
 # The tofu pg backend makes its own schemas and tables.
@@ -163,6 +240,12 @@ spec:
   owner: tofu
   ensure: present
   databaseReclaimPolicy: retain
+  permissions:
+    connect:
+      - name: cnpg_metrics_exporter
+      - name: pgadmin
+      - name: public
+        type: revoke
 ---
 # Terraform state for truenas-terraform and cloudflare-terraform: schemas
 # truenas and cloudflare. In the cluster (Longhorn), so a NAS rebuild can still
@@ -178,6 +261,12 @@ spec:
   owner: terraform
   ensure: present
   databaseReclaimPolicy: retain
+  permissions:
+    connect:
+      - name: cnpg_metrics_exporter
+      - name: pgadmin
+      - name: public
+        type: revoke
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
@@ -190,6 +279,13 @@ spec:
   owner: paperless
   ensure: present
   databaseReclaimPolicy: retain
+  permissions:
+    connect:
+      - name: cnpg_metrics_exporter
+      - name: pgadmin
+      - name: grafana_reader
+      - name: public
+        type: revoke
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
@@ -202,6 +298,12 @@ spec:
   owner: gatus
   ensure: present
   databaseReclaimPolicy: retain
+  permissions:
+    connect:
+      - name: cnpg_metrics_exporter
+      - name: pgadmin
+      - name: public
+        type: revoke
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
@@ -214,6 +316,12 @@ spec:
   owner: trek
   ensure: present
   databaseReclaimPolicy: retain
+  permissions:
+    connect:
+      - name: cnpg_metrics_exporter
+      - name: pgadmin
+      - name: public
+        type: revoke
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
@@ -230,8 +338,9 @@ spec:
   extensions:
     - name: unaccent
       ensure: present
-  # CNPG 1.31+ revokes CONNECT from PUBLIC on a database a Database CR creates.
-  # The owner can still connect; pgadmin (pg_read_all_data) needs this grant.
   permissions:
     connect:
+      - name: cnpg_metrics_exporter
       - name: pgadmin
+      - name: public
+        type: revoke

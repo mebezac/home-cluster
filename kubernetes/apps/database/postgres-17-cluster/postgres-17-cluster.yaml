@@ -29,7 +29,7 @@ spec:
     # the planner ran on stock image defaults that did not match the 1Gi
     # container limit below.
     #
-    # Every parameter here has pg_settings context 'user', i.e. it applies by
+    # Every parameter here has pg_settings context 'user' or 'superuser', i.e. it applies by
     # RELOAD - no restart, no switchover, no blip for the 13 databases that
     # share this cluster. shared_buffers is deliberately absent because it is
     # context 'postmaster' and would force a rolling restart (see below).
@@ -48,6 +48,11 @@ spec:
       # 800MB worst case against a 1Gi limit - the classic way to OOM a shared
       # cluster. Raise the memory limit first if this ever needs to grow.
       work_mem: "4MB"
+      # A client that leaves a transaction open holds its locks and stops vacuum. The server
+      # ends such a session after 10 min (audit 2026-12-27 #32). Not a limit on long queries.
+      idle_in_transaction_session_timeout: "10min"
+      # Log each statement that takes 1 s or more, so a slow query can be found in VictoriaLogs.
+      log_min_duration_statement: "1s"
     #
     # NOT changed: shared_buffers stays at CNPG's 128MB. Measured before
     # touching it - cache hit ratio is 99.98% overall (worst database:
@@ -72,48 +77,57 @@ spec:
   # Every attribute CNPG manages is enforced: an unset one falls back to the CNPG default
   # (login defaults to FALSE), so each role states login: true. The values match what
   # postgres-init's createuser made: login, inherit, nothing else.
+  # connectionLimit: 20 keeps one leaking app from taking all 100 connections (audit
+  # 2026-12-27 #32). The highest 21-day peak of one role was 12 (vikunja).
   managed:
     roles:
       - name: freshrss
         ensure: present
         login: true
         inherit: true
+        connectionLimit: 20
         passwordSecret:
           name: pg-role-freshrss
       - name: gatus
         ensure: present
         login: true
         inherit: true
+        connectionLimit: 20
         passwordSecret:
           name: pg-role-gatus
       - name: lubelog
         ensure: present
         login: true
         inherit: true
+        connectionLimit: 20
         passwordSecret:
           name: pg-role-lubelog
       - name: pcab
         ensure: present
         login: true
         inherit: true
+        connectionLimit: 20
         passwordSecret:
           name: pg-role-pcab
       - name: reckage
         ensure: present
         login: true
         inherit: true
+        connectionLimit: 20
         passwordSecret:
           name: pg-role-reckage
       - name: grafana
         ensure: present
         login: true
         inherit: true
+        connectionLimit: 20
         passwordSecret:
           name: pg-role-grafana
       - name: lychee
         ensure: present
         login: true
         inherit: true
+        connectionLimit: 20
         passwordSecret:
           name: pg-role-lychee
       # OpenTofu state (laboratory-casa/silo-tofu, pg backend, one schema per root).
@@ -121,6 +135,7 @@ spec:
         ensure: present
         login: true
         inherit: true
+        connectionLimit: 20
         passwordSecret:
           name: pg-role-tofu
       # Terraform state for truenas-terraform and cloudflare-terraform (pg backend,
@@ -130,24 +145,28 @@ spec:
         ensure: present
         login: true
         inherit: true
+        connectionLimit: 20
         passwordSecret:
           name: pg-role-terraform
       - name: n8n
         ensure: present
         login: true
         inherit: true
+        connectionLimit: 20
         passwordSecret:
           name: pg-role-n8n
       - name: romm
         ensure: present
         login: true
         inherit: true
+        connectionLimit: 20
         passwordSecret:
           name: pg-role-romm
       - name: paperless
         ensure: present
         login: true
         inherit: true
+        connectionLimit: 20
         passwordSecret:
           name: pg-role-paperless
       # pgadmin's login (audit 2026-11-26 #81; it used the superuser before). Reads and writes
@@ -180,36 +199,42 @@ spec:
         ensure: present
         login: true
         inherit: true
+        connectionLimit: 20
         passwordSecret:
           name: pg-role-formbricks
       - name: forgejo
         ensure: present
         login: true
         inherit: true
+        connectionLimit: 20
         passwordSecret:
           name: pg-role-forgejo
       - name: lldap
         ensure: present
         login: true
         inherit: true
+        connectionLimit: 20
         passwordSecret:
           name: pg-role-lldap
       - name: authelia
         ensure: present
         login: true
         inherit: true
+        connectionLimit: 20
         passwordSecret:
           name: pg-role-authelia
       - name: trek
         ensure: present
         login: true
         inherit: true
+        connectionLimit: 20
         passwordSecret:
           name: pg-role-trek
       - name: vikunja
         ensure: present
         login: true
         inherit: true
+        connectionLimit: 20
         passwordSecret:
           name: pg-role-vikunja
   resources:

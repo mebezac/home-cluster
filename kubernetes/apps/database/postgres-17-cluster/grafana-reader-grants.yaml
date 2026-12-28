@@ -7,7 +7,7 @@
 # Scope: SELECT on the Paperless document-metadata tables only, which is what the Grafana
 # "Paperless" datasource needs. Deliberately NOT auth_user (password hashes),
 # authtoken_token (plaintext API tokens), sessions, mail accounts or the audit log.
-# grafana_reader has no table rights in any other database (PUBLIC only has CONNECT).
+# grafana_reader cannot connect to any other database of an app (databases.yaml permissions).
 # If a Paperless upgrade recreates one of these tables, its grant returns on the next
 # sync of this app.
 apiVersion: batch/v1
