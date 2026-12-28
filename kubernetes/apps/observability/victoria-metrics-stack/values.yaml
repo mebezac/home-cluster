@@ -191,6 +191,11 @@ vmalert:
           operator: NotIn
           values:
             - kube-prometheus-stack
+        # Rules over logs belong to the vmalert in ../victoria-logs/vmalert.yaml.
+        - key: vmalert
+          operator: NotIn
+          values:
+            - logs
     # nil = only rules in observability; {} = rules from every namespace.
     ruleNamespaceSelector: {}
     evaluationInterval: 30s

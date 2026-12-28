@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/operator.victoriametrics.com/vmalert_v1beta1.json
+# vmalert for rules over logs (LogsQL). One vmalert has one datasource, so the main one
+# (victoria-metrics-stack) cannot query VictoriaLogs. This one takes only VMRules with the label
+# `vmalert: logs`; the main one skips them.
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMAlert
+metadata:
+  name: victoria-logs
+spec:
+  # Same version as vmalert in ../victoria-metrics-stack/values.yaml (one Renovate group).
+  image:
+    repository: victoriametrics/vmalert
+    tag: v1.159.0@sha256:def50f99c54475118ef0d03f0f06e0675fed67a90e7eb5bcf9ead2f12a0c795c
+  securityContext:
+    runAsUser: 3000
+    runAsGroup: 3000
+    runAsNonRoot: true
+    fsGroup: 3000
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile: { type: RuntimeDefault }
+    privileged: false
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities: { drop: ["ALL"] }
+  selectAllByDefault: false
+  ruleSelector:
+    matchLabels:
+      vmalert: logs
+  evaluationInterval: 5m
+  extraArgs:
+    rule.defaultRuleType: vlogs
+    remoteWrite.disablePathAppend: "true"
+  datasource:
+    url: http://victoria-logs-victoria-logs-single-server.observability.svc:9428
+  notifiers:
+    - url: http://vmalertmanager-victoria-metrics-stack-0.vmalertmanager-victoria-metrics-stack.observability.svc.cluster.local.:9093
+  remoteWrite:
+    url: http://vmsingle-victoria-metrics-stack.observability.svc:8428/api/v1/write
+  remoteRead:
+    url: http://vmsingle-victoria-metrics-stack.observability.svc:8428/api/v1/read
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi

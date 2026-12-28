@@ -8,4 +8,5 @@ resources:
   - etcd-rules.yaml
   - node-rules.yaml
   - victoria-rules.yaml
+  - external-secrets-rules.yaml
   - alertmanager-secret.externalsecret.yaml

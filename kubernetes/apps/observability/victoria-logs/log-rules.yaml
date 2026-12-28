@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/operator.victoriametrics.com/vmrule_v1beta1.json
+# Alerts on log lines, for faults that no metric shows. vmalert.yaml evaluates them and adds
+# `_time:5m` (the group interval) to each query. Keep a namespace filter in every query: a query
+# over all logs can use up the memory of VictoriaLogs.
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: logs
+  labels:
+    vmalert: logs
+spec:
+  groups:
+    - name: logs
+      type: vlogs
+      interval: 5m
+      rules:
+        # FreshRSS had no database for 7 days (December 2026): the login layer in front of it
+        # answered every check.
+        - alert: FreshRSSDatabaseDenied
+          expr: >-
+            kubernetes.pod_namespace:=freshrss "Access to database is denied"
+            | stats count() as lines | filter lines:>0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: FreshRSS cannot open its database
+            description: >-
+              FreshRSS logged "Access to database is denied" for 10 min. Compare the password in
+              /var/www/FreshRSS/data/config.php with the role item pg-role-freshrss; a restart
+              copies it (config/sync-db-password.php).
+        # The same fault for every app on the central Postgres: a role password changed and the
+        # app still uses the old one.
+        - alert: PostgresPasswordRejected
+          expr: >-
+            kubernetes.pod_namespace:=database record.message:"password authentication failed"
+            | rename record.user_name as pg_user
+            | stats by (pg_user) count() as failures | filter failures:>0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: 'Postgres rejects the password of role {{ $labels.pg_user }}'
+            description: >-
+              {{ $value }} failed logins in 5 min, for 10 min. The app has an old password: check
+              that its ExternalSecret reads pg-role-{{ $labels.pg_user }}, then restart the app.
