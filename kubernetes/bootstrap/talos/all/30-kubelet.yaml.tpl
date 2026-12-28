@@ -1,13 +1,18 @@
 # NOTE: this is the ONE deliberate deprecated v1alpha1 block. Talos 1.14 has no multi-doc
 # equivalent for .machine.kubelet.extraMounts ("upgrading-talos" guide), and KubeletConfig is
 # mutually exclusive with .machine.kubelet - so the generated KubeletConfig is deleted below and
-# its fields (image, seccomp default) are carried here instead. Kubelet only sees /var/lib/kubelet
+# its fields (image, seccomp default, no manifests folder) are carried here instead. Kubelet only sees /var/lib/kubelet
 # and /var/mnt (ro) otherwise; Longhorn needs /var/lib/longhorn bind-mounted rshared into the
 # kubelet. Revisit when Talos adds a multi-doc extraMounts.
 machine:
   kubelet:
     image: ghcr.io/siderolabs/kubelet:{{ .KubernetesVersion }}
     defaultRuntimeSeccompProfileEnabled: true
+    # No node has /etc/kubernetes/manifests, and without this the kubelet still watches it and logs
+    # "Unable to read config path" every second (90k lines a day per node, audit 2026-12-27 #26).
+    # The multi-doc KubeletConfig always sets it. The control-plane static pods do not need the
+    # folder: Talos serves them to the kubelet over staticPodURL.
+    disableManifestsDirectory: true
     extraConfig:
       # Age-based image GC. Without this, kubelet only reclaims images under
       # disk pressure (imageGCHighThresholdPercent 85 / low 80), so stale
