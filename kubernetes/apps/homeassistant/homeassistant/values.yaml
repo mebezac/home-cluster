@@ -15,6 +15,10 @@ controllers:
   main:
     annotations:
       reloader.stakater.com/auto: "true"
+    pod:
+      # HA stops its integrations in stages and writes the recorder queue before it closes SQLite.
+      # That can take more than 200 s; the default 30 s killed it before the close (25 Dec 2026).
+      terminationGracePeriodSeconds: 240
     containers:
       app:
         image:
