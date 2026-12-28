@@ -32,6 +32,9 @@ controllers:
           # gatus.home-operations.com/endpoint annotation is the default for
           # its routes (network/envoy-gateway/gateways.yaml).
           - --auto-httproute
+          # A Service gets a check only when it asks for one with the same annotations. For a
+          # site that has no HTTPRoute (its own tunnel): name, url and conditions stay in its repo.
+          - --enable-service
         restartPolicy: Always
         securityContext: &securityContext
           allowPrivilegeEscalation: false
@@ -83,6 +86,9 @@ rbac:
         # HTTPRoutes to check, and their Gateways for the default annotation.
         - apiGroups: ["gateway.networking.k8s.io"]
           resources: ["httproutes", "gateways"]
+          verbs: ["get", "list", "watch"]
+        - apiGroups: [""]
+          resources: ["services"]
           verbs: ["get", "list", "watch"]
   bindings:
     gatus:
