@@ -1026,7 +1026,7 @@
     {
       "id": 12,
       "type": "stat",
-      "title": "Blocked (90d)",
+      "title": "Blocked (7d)",
       "description": "",
       "datasource": {
         "type": "prometheus",
@@ -1166,7 +1166,7 @@
     {
       "id": 14,
       "type": "bargauge",
-      "title": "Top blocked domains (90d)",
+      "title": "Top blocked domains (7d)",
       "description": "",
       "datasource": {
         "type": "prometheus",

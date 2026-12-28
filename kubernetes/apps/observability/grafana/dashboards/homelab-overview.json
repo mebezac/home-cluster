@@ -1830,7 +1830,7 @@
       "id": 20,
       "type": "stat",
       "title": "DNS blocked",
-      "description": "Share of queries AdGuard blocked over its 90-day stats window.",
+      "description": "Share of queries AdGuard blocked over its 7-day stats window.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"

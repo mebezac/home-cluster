@@ -18,7 +18,12 @@ controllers:
           # changelog: GH releases henrywhitaker3/adguard-exporter
           tag: v1.2.3@sha256:27244b698034a190d657417fe1231db02cf2d22931d238495fd1a32bd0957185
         env:
-          INTERVAL: 30s
+          # Each poll makes AdGuard add up its whole statistics window, and a Pi
+          # answers no DNS meanwhile (2-3 s for 90 days, hence 7 days in the infra
+          # repo). Both Pis are polled at the same moment, so keep polls rare. Stay
+          # well below the 5m of AdGuardAllDown: the first poll comes one interval
+          # after a restart.
+          INTERVAL: 2m
         envFrom:
           - secretRef:
               name: adguard-exporter
