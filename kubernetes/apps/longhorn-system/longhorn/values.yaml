@@ -32,6 +32,9 @@ defaultSettings:
   # engine until someone upgrades it by hand in the UI.
   concurrentAutomaticEngineUpgradePerNodeLimit: 1
   createDefaultDiskLabeledNodes: true
+  # Requests for the CSI pods that Longhorn itself creates (audit 2026-12-27 #63; they had
+  # none). A change restarts them: attach and provision wait for some seconds.
+  systemManagedCSIComponentsResourceLimits: '{"csi-attacher":{"requests":{"cpu":"5m","memory":"20Mi"}},"csi-provisioner":{"requests":{"cpu":"5m","memory":"28Mi"}},"csi-resizer":{"requests":{"cpu":"5m","memory":"20Mi"}},"csi-snapshotter":{"requests":{"cpu":"5m","memory":"16Mi"}},"longhorn-csi-plugin":{"requests":{"cpu":"5m","memory":"24Mi"}},"node-driver-registrar":{"requests":{"cpu":"1m","memory":"8Mi"}},"longhorn-liveness-probe":{"requests":{"cpu":"1m","memory":"16Mi"}}}'
   # Was set under csi: (not a chart key, so it rendered nothing); the live 15 came
   # from a UI edit. Here git owns it.
   storageMinimalAvailablePercentage: 15
@@ -57,6 +60,18 @@ defaultSettings:
   # waits for that; 2-replica volumes keep their local replica for a fast reattach. It acts
   # on any cordon, also one without a drain (audit 2026-11-26 #110).
   nodeDrainPolicy: block-for-eviction-if-contains-last-replica
+longhornManager:
+  # non-file memory, 14d to 2026-12-27: p99 236Mi, max 266Mi; CPU p95 109m. The first limit on this
+  # container, so more than 4x the max.
+  resources:
+    requests:
+      cpu: 125m
+      memory: 260Mi
+    limits:
+      memory: 1536Mi
+longhornGlobalManager:
+  resources:
+    requests: { cpu: 10m, memory: 52Mi }
 metrics:
   serviceMonitor:
     # The VM operator converts this to a VMServiceScrape for vmagent.
