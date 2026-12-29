@@ -29,7 +29,7 @@ spec:
         valuesObject:
           pvc: zwave-js-ui-config
           mover:
-            privileged: true
+            runAsUser: 3000
           restore:
             enabled: true
   destination:

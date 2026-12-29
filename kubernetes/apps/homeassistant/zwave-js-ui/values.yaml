@@ -1,4 +1,17 @@
 ---
+defaultPodOptions:
+  # The stick is root:dialout 0660 on the node (udev rule: kubernetes/bootstrap/talos/node/talmac-01/
+  # 10-zwave-udev.yaml), so uid 3000 opens it through the supplemental group 20 (audit 2026-12-27 #91).
+  # The pod only runs on a node with that rule: a stick on another node needs the rule there too.
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 3000
+    runAsGroup: 3000
+    fsGroup: 3000
+    fsGroupChangePolicy: OnRootMismatch
+    supplementalGroups: [20]
+    seccompProfile: { type: RuntimeDefault }
 controllers:
   main:
     type: statefulset
@@ -23,9 +36,6 @@ controllers:
               mv "$f.tmp" "$f"
             fi
         securityContext:
-          # settings.json is root-owned, like the app.
-          runAsUser: 0
-          runAsGroup: 0
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true
           capabilities: { drop: ["ALL"] }
@@ -65,6 +75,11 @@ controllers:
         envFrom:
           - secretRef:
               name: zwave-js-ui-secret
+        env:
+          HOME: /tmp
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities: { drop: ["ALL"] }
         # The stick comes from generic-device-plugin (devic.es/zwave, a by-id
         # match), so the pod needs no privileged mode or hostPath.
         resources:
