@@ -157,6 +157,11 @@ persistence:
     storageClass: longhorn
     accessMode: ReadWriteOnce
     size: 2Gi
+    # The same as config: Restore calibre-nextgen-library fills a new PVC.
+    dataSourceRef:
+      apiGroup: kopiur.home-operations.com
+      kind: Restore
+      name: calibre-nextgen-library
     advancedMounts:
       calibre-nextgen:
         bootstrap:
