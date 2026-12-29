@@ -18,13 +18,8 @@ spec:
           dnsZones:
             - zac.pizza
 sops:
-  kms: []
-  gcp_kms: []
-  azure_kv: []
-  hc_vault: []
   age:
-    - recipient: age1j7x3jkw82w02taqj8dmqplae07fxcrup2enejnta9z2v82fzsakqd4ka6p
-      enc: |
+    - enc: |
         -----BEGIN AGE ENCRYPTED FILE-----
         YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBYUTFXeGIrYUpuTlFnTncy
         Q3JaV0x2Q3puMVBISS9NSmNhSkJoK01JOG1nCmhVa2NCZlVxM0h6QkQxZjRXT0Nq
@@ -32,51 +27,9 @@ sops:
         SW8vUmpJelB6V1k2MTd2REJ5QURNV0EKN81N/g7yVXYEVxFMg8U0+/qplQB4b7yQ
         f1ur+jddLD4cLCVMViq6StDFEDlEQEzX9z3zru1IW0pByU7pcm/Jtw==
         -----END AGE ENCRYPTED FILE-----
-  lastmodified: "2025-01-29T20:43:38Z"
-  mac: ENC[AES256_GCM,data:u7YnKXjFP0TvNyGAyXC+OKNqUAuem1R7GzysgabkUsNhm/QsaBFbFKF5bUgdzhgQqDs75J0mL9Hp/oiBbuo8S888n2idyrTcBkb9LzqQTIU6Iflhn/Oazx7ybZ88Ai0/bRryvPSoMmH4ZmjrPDRi3nOvpz1g8muzULyQz9b1JZ0=,iv:cZtSkft32lI/SbCtXJ0nuJr1qBBlHgu7ErvZL8H5YZk=,tag:nXnbzrXWsWId47/Ofz5pPg==,type:str]
-  pgp: []
+      recipient: age1j7x3jkw82w02taqj8dmqplae07fxcrup2enejnta9z2v82fzsakqd4ka6p
   encrypted_regex: ^(data|stringData)$
+  lastmodified: "2026-12-29T02:48:47Z"
+  mac: ENC[AES256_GCM,data:NChQqupTGqDobrg3M79MIeBaPtSZ8aOgzITtKEFjMtI2Npy+vvtgNyrb2FSj0Uz2DYXRoPuU4/4Q4OtyVMbYoYkf8Otr8tPq/YwibwNQk4Q0ZokGYD/XVDkp0UDSWSONF7Ut+/feqEffRG7Qpt1AS+ZEdPKdxBRRwYfOzWaf18g=,iv:IXyuU+1Nunh0zdex5wwYCqzhsF9PpYlok8Mtj+R6waU=,tag:3bCSlJfa/nATzioEPqmqgg==,type:str]
   mac_only_encrypted: true
-  version: 3.9.3
----
-# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/cert-manager.io/clusterissuer_v1.json
-apiVersion: cert-manager.io/v1
-kind: ClusterIssuer
-metadata:
-  name: letsencrypt-staging-zac-pizza
-spec:
-  acme:
-    server: https://acme-staging-v02.api.letsencrypt.org/directory
-    email: admin@zac.pizza
-    privateKeySecretRef:
-      name: letsencrypt-staging-zac-pizza
-    solvers:
-      - dns01:
-          cloudflare:
-            apiTokenSecretRef:
-              name: cert-manager-secret
-              key: zac-pizza-api-token
-        selector:
-          dnsZones:
-            - zac.pizza
-sops:
-  kms: []
-  gcp_kms: []
-  azure_kv: []
-  hc_vault: []
-  age:
-    - recipient: age1j7x3jkw82w02taqj8dmqplae07fxcrup2enejnta9z2v82fzsakqd4ka6p
-      enc: |
-        -----BEGIN AGE ENCRYPTED FILE-----
-        YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBYUTFXeGIrYUpuTlFnTncy
-        Q3JaV0x2Q3puMVBISS9NSmNhSkJoK01JOG1nCmhVa2NCZlVxM0h6QkQxZjRXT0Nq
-        QXZQV2d4aGd2TnI5bGJzc2xmMEYvS1UKLS0tIFlTeE9EQTdESDhuM09xNTZlUW9F
-        SW8vUmpJelB6V1k2MTd2REJ5QURNV0EKN81N/g7yVXYEVxFMg8U0+/qplQB4b7yQ
-        f1ur+jddLD4cLCVMViq6StDFEDlEQEzX9z3zru1IW0pByU7pcm/Jtw==
-        -----END AGE ENCRYPTED FILE-----
-  lastmodified: "2025-01-29T20:43:38Z"
-  mac: ENC[AES256_GCM,data:u7YnKXjFP0TvNyGAyXC+OKNqUAuem1R7GzysgabkUsNhm/QsaBFbFKF5bUgdzhgQqDs75J0mL9Hp/oiBbuo8S888n2idyrTcBkb9LzqQTIU6Iflhn/Oazx7ybZ88Ai0/bRryvPSoMmH4ZmjrPDRi3nOvpz1g8muzULyQz9b1JZ0=,iv:cZtSkft32lI/SbCtXJ0nuJr1qBBlHgu7ErvZL8H5YZk=,tag:nXnbzrXWsWId47/Ofz5pPg==,type:str]
-  pgp: []
-  encrypted_regex: ^(data|stringData)$
-  mac_only_encrypted: true
-  version: 3.9.3
+  version: 3.13.3
