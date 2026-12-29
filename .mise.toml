@@ -15,9 +15,9 @@ python = "3.15.3"
 "aqua:FiloSottile/age" = "1.4.0"
 "aqua:getsops/sops" = "3.13.3"
 # op (1Password CLI): sets up and reads the 1Password Connect credentials (the move from SOPS
-# to External Secrets + 1Password). Bump by hand: the aqua package has no GitHub repo, so neither mise
-# nor Renovate can list versions. Latest stable: app-updates.agilebits.com/product_history/CLI2
-"aqua:1password/cli" = "2.43.0"
+# to External Secrets + 1Password). The aqua package has no GitHub repo, so Renovate reads the versions
+# from the Docker Hub image 1password/op (.github/renovate.json5). changelog: app-updates.agilebits.com/product_history/CLI2
+"aqua:1password/cli" = "2.44.0"
 "aqua:google/go-containerregistry" = "0.22.1"  # provides `crane`, used by the dependency-pr-triage skill
 "aqua:go-task/task" = "3.55.0"
 "aqua:helm/helm" = "4.3.3"
@@ -26,9 +26,8 @@ python = "3.15.3"
 "aqua:jqlang/jq" = "1.7.1"
 # Keep = the kustomize in the Argo CD repo-server (`kubectl -n argo-system exec deploy/argo-cd-argocd-repo-server -c repo-server -- kustomize version`)
 "aqua:kubernetes-sigs/kustomize" = "5.8.3"
-# Keep within one patch of kubernetesVersion (topf.yaml). Bump by hand: the aqua registry trails the
-# k8s releases (1.36.7 missing on 2026-11-27) and Renovate cannot look this one up.
-"aqua:kubernetes/kubectl" = "1.36.6"
+# Keep = kubernetesVersion (topf.yaml). The aqua registry can trail a new k8s patch by some days.
+"aqua:kubernetes/kubectl" = "1.36.8"
 # kubectl-kopiur: the Kopiur kubectl plugin (snapshot now, list, restore, doctor). Keep = the kopiur chart
 # version in kubernetes/argo/apps/kopiur-system/kopiur.yaml. changelog: GH releases home-operations/kopiur
 "github:home-operations/kopiur" = { version = "0.11.6", rename_exe = "kubectl-kopiur" }

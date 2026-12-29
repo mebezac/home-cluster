@@ -127,6 +127,23 @@
     },
     {
       description: [
+        "The aqua package 1password/cli has no GitHub repo, so the mise manager cannot look it up (audit 2026-12-27 #85).",
+        "The regex manager for .mise.toml below reads the same versions from the Docker Hub image 1password/op.",
+      ],
+      matchManagers: ["mise"],
+      matchDepNames: ["aqua:1password/cli"],
+      enabled: false,
+    },
+    {
+      description: [
+        "Our own app: its image is in the Forgejo registry on the LAN, which the Mend app cannot reach.",
+        "Its release flow commits the new tag here (feat(reckage): deploy vX.Y.Z), so there is nothing to look up.",
+      ],
+      matchPackageNames: ["git.laboratory.casa/zac/reckage"],
+      enabled: false,
+    },
+    {
+      description: [
         "n8n publishes its beta channel as plain semver docker tags (GH pre-releases only), so Renovate",
         "cannot tell beta from stable. A new minor goes GH 'Latest' 3-8 days after its .0 (2.36-2.44),",
         "so hold every n8n version for 10 days. Needs Docker Hub (n8nio/n8n): ghcr has no publish dates.",
@@ -770,6 +787,17 @@
       matchStrings: [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s+[\\w-]+: (?:[^\\s:@]+:)?(?<currentValue>[^\\s@]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?",
       ],
+    },
+    {
+      customType: "regex",
+      description: [
+        "op (1Password CLI) in .mise.toml: versions from Docker Hub 1password/op (tags without a v, like the CLI).",
+      ],
+      managerFilePatterns: ["/(^|/)\\.mise\\.toml$/"],
+      matchStrings: ["\"aqua:1password/cli\" = \"(?<currentValue>[^\"]+)\""],
+      depNameTemplate: "1password/op",
+      datasourceTemplate: "docker",
+      versioningTemplate: "semver",
     },
     {
       customType: "regex",
