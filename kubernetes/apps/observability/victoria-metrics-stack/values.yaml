@@ -302,6 +302,24 @@ kube-state-metrics:
     requests:
       cpu: 10m
       memory: 48Mi
+  # Its own metrics (list and watch errors, shards) are on a second port. Without them the four
+  # KubeStateMetrics* alerts have no data and can never fire (audit 2026-12-27 #72).
+  selfMonitor:
+    enabled: true
+  vmScrape:
+    spec:
+      # A list replaces the chart's list: the first endpoint is a copy of the chart default.
+      endpoints:
+        - port: http
+          honorLabels: true
+          metricRelabelConfigs:
+            - action: labeldrop
+              regex: (uid|container_id|image_id)
+        - port: metrics
+          metricRelabelConfigs:
+            - action: keep
+              sourceLabels: [__name__]
+              regex: kube_state_metrics_.*
 
 # Disable built-in Grafana, use existing
 grafana:
