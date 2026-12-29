@@ -3,3 +3,21 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - ./config
+# Copies of the Cilium 1.20.6 chart's files/hubble/dashboards, for the Grafana sidecar.
+#   hubble-dashboard.json                  - without the HTTP and DNS rows and the port, L7 and
+#                                            IPv6 panels (no data here); the denied-packet panels
+#                                            group by namespace, the label that our metrics have
+#   hubble-network-overview-namespace.json - unchanged
+configMapGenerator:
+  - name: hubble-dashboard
+    namespace: kube-system
+    files:
+      - dashboards/hubble-dashboard.json
+  - name: hubble-network-overview-namespace
+    namespace: kube-system
+    files:
+      - dashboards/hubble-network-overview-namespace.json
+generatorOptions:
+  disableNameSuffixHash: true
+  labels:
+    grafana_dashboard: "1"
