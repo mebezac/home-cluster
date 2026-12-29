@@ -30,6 +30,8 @@ spec:
           tier: standard
           mover:
             runAsUser: 3000
+          restore:
+            enabled: true
     - repoURL: https://github.com/mebezac/home-cluster.git
       path: kubernetes/charts/kopiur-backup
       targetRevision: main
