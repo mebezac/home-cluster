@@ -2,21 +2,16 @@
 
 Welcome to my opinionated and extensible template for deploying a single Kubernetes cluster. The goal of this project is to make it easier for people interested in using Kubernetes to deploy a cluster at home on bare-metal or VMs. This template closely mirrors onedr0p [cluster-template](https://github.com/onedr0p/cluster-template) repository.
 
-At a high level this project makes use of [makejinja](https://github.com/mirkolenz/makejinja) to read in a [configuration file](./config.sample.yaml) which renders out templates that will allow you to install and manage your Kubernetes cluster with.
+This repo was made from that template and is now edited by hand: the template step is finished.
 
 ## ✨ Features
 
-The features included will depend on the type of configuration you want to use. There are currently **2 different types** of **configurations** available with this template.
+A Kubernetes cluster on [Talos Linux](https://github.com/siderolabs/talos) with [Argo CD](https://github.com/argoproj/argo-cd) for GitOps from this [GitHub](https://github.com/) repo. [External Secrets](https://github.com/external-secrets/external-secrets) makes each Secret from 1Password; [sops](https://github.com/getsops/sops) is frozen and holds only a few old files.
 
-1. **"Argo cluster"** - a Kubernetes cluster deployed on-top of [Talos Linux](https://github.com/siderolabs/talos) with an opinionated implementation of [Argo](https://github.com/argoproj/argo-cd) using [GitHub](https://github.com/) as the Git provider and [sops](https://github.com/getsops/sops) to manage secrets.
-
-    - **Required:** Some knowledge of [Containers](https://opencontainers.org/), [YAML](https://yaml.org/), and [Git](https://git-scm.com/).
-    - **Components:** [argo](https://github.com/argoproj/argo-cd), [cilium](https://github.com/cilium/cilium), [cert-manager](https://github.com/cert-manager/cert-manager), [spegel](https://github.com/spegel-org/spegel), and [reloader](https://github.com/stakater/Reloader).
-
-2. **"Argo cluster with Cloudflare"** - An addition to "**Argo cluster**" that provides DNS and SSL with [Cloudflare](https://www.cloudflare.com/). [Cloudflare Tunnel](https://www.cloudflare.com/products/tunnel/) is also included to provide external access to certain applications deployed in your cluster.
-
-    - **Required:** A Cloudflare account with a domain managed in your Cloudflare account.
-    - **Components:** [Envoy Gateway](https://github.com/envoyproxy/gateway) (Gateway API), [external-dns](https://github.com/kubernetes-sigs/external-dns) and [cloudflared](https://github.com/cloudflare/cloudflared).
+- **Required:** Some knowledge of [Containers](https://opencontainers.org/), [YAML](https://yaml.org/), and [Git](https://git-scm.com/), and a domain in a Cloudflare account.
+- **Base:** [Argo CD](https://github.com/argoproj/argo-cd), [cilium](https://github.com/cilium/cilium), [cert-manager](https://github.com/cert-manager/cert-manager), [spegel](https://github.com/spegel-org/spegel), and [reloader](https://github.com/stakater/Reloader).
+- **DNS, TLS and routing:** [Envoy Gateway](https://github.com/envoyproxy/gateway) (Gateway API), [external-dns](https://github.com/kubernetes-sigs/external-dns), [k8s-gateway](https://github.com/k8s-gateway/k8s_gateway) and [cloudflared](https://github.com/cloudflare/cloudflared).
+- **Storage and backup:** [Longhorn](https://github.com/longhorn/longhorn), static NFS volumes on the NAS, and [Kopiur](https://github.com/home-operations/kopiur).
 
 **Other features include:**
 
@@ -109,34 +104,28 @@ Done. This repo was made from the cluster template, and the template step (`task
 > [!TIP]
 > Attach an HTTPRoute to the `envoy-external` Gateway to make applications public to the internet.
 
-The `external-dns` application created in the `networking` namespace will handle creating public DNS records. By default, `echo-server` and the `argo` are the only subdomains reachable from the public internet. In order to make additional applications public, attach their HTTPRoute to the `envoy-external` Gateway (`parentRefs: [{name: envoy-external, namespace: network, sectionName: https}]`); external-dns reads the CNAME target from the Gateway, so the route needs no annotations.
+The `external-dns` application in the `network` namespace creates the public DNS records. Only apps with a route on `envoy-external` are reachable from the internet. To make an application public, attach its HTTPRoute to the `envoy-external` Gateway (`parentRefs: [{name: envoy-external, namespace: network, sectionName: https}]`); external-dns reads the CNAME target from the Gateway, so the route needs no annotations.
 
 ### 🏠 Home DNS
 
 > [!TIP]
 > Attach an HTTPRoute to the `envoy-internal` Gateway to make applications private to your network. If you're having trouble with internal DNS resolution check out [this](https://github.com/onedr0p/cluster-template/discussions/719) GitHub discussion.
 
-`k8s_gateway` will provide DNS resolution to external Kubernetes resources (i.e. points of entry to the cluster) from any device that uses your home DNS server. For this to work, your home DNS server must be configured to forward DNS queries for `${cloudflare.domain}` to `${cloudflare.gateway_vip}` instead of the upstream DNS server(s) it normally uses. This is a form of **split DNS** (aka split-horizon DNS / conditional forwarding).
+`k8s-gateway` (LoadBalancer `10.25.30.118`) answers DNS for each route hostname of the cluster. The home DNS server must forward queries for `laboratory.casa` to it instead of its normal upstream. This is a form of **split DNS** (aka split-horizon DNS / conditional forwarding).
 
 ... Nothing working? That is expected, this is DNS after all!
 
 ### 📜 Certificates
 
-By default this template will deploy a wildcard certificate using the Let's Encrypt **staging environment**, which prevents you from getting rate-limited by the Let's Encrypt production servers if your cluster doesn't deploy properly (for example due to a misconfiguration). Once you are sure you will keep the cluster up for more than a few hours be sure to switch to the production servers as outlined in `config.yaml`.
+cert-manager makes one wildcard certificate per domain (`laboratory.casa`, `heremag.free`, `zac.pizza`) in the `network` namespace, from the Let's Encrypt **production** issuers in `kubernetes/apps/cert-manager/cert-manager/issuers/`. The Gateways use them, so an app needs no TLS configuration.
 
 ### 🪝 Github Webhook
 
-By default Argo will periodically check your git repository for changes. In order to have Argo reconcile on `git push` you must configure Github to send `push` events to Argo.
+Argo checks the git repository periodically. A GitHub webhook makes it reconcile at once on `git push`:
 
-> [!IMPORTANT]
-> This will only work after you have switched over certificates to the Let's Encrypt Production servers.
-
-1. Full URL with the webhook path appended:
-    ```text
-    https://argo.${cloudflare.domain}/api/webhook
-    ```
-
-2. Navigate to the settings of your repository on Github, under "Settings/Webhooks" press the "Add webhook" button. Fill in the webhook URL and your `${github.webhook_token}` secret in `config.yaml`, Content type: `application/json`, Events: Choose Just the push event, and save.
+- Payload URL: `https://argo-webhook.laboratory.casa/api/webhook` (its own hostname on `envoy-external`; the Argo UI itself is on `envoy-internal` only)
+- Content type: `application/json`, events: just the push event
+- Secret: the `webhook.github.secret` value in `argocd-secret`
 
 ## 💥 Reset
 
@@ -240,12 +229,11 @@ The cluster is your oyster (or something like that). Below are some optional con
 
 ### DNS
 
-Instead of using [k8s_gateway](https://github.com/ori-edge/k8s_gateway) to provide DNS for your applications you might want to check out [external-dns](https://github.com/kubernetes-sigs/external-dns), it has wide support for many different providers such as [Pi-hole](https://github.com/kubernetes-sigs/external-dns/blob/master/docs/tutorials/pihole.md), [UniFi](https://github.com/kashalls/external-dns-unifi-webhook), [Adguard Home](https://github.com/muhlba91/external-dns-provider-adguard), [Bind](https://github.com/kubernetes-sigs/external-dns/blob/master/docs/tutorials/rfc2136.md) and more.
+Internal names come from `k8s-gateway` and public names from `external-dns` (see above).
 
 ### Storage
 
-The included CSI (openebs in local-hostpath mode) is a great start for storage but soon you might find you need more features like replicated block storage, or to connect to a NFS/SMB/iSCSI server. If you need any of those features be sure to check out the projects like [rook-ceph](https://github.com/rook/rook), [longhorn](https://github.com/longhorn/longhorn), [openebs](https://github.com/openebs/openebs), [democratic-csi](https://github.com/democratic-csi/democratic-csi), [csi-driver-nfs](https://github.com/kubernetes-csi/csi-driver-nfs),
-and [synology-csi](https://github.com/SynologyOpenSource/synology-csi).
+Longhorn is the default StorageClass. Bulk data lives on the NAS as static NFS volumes (`CLAUDE.md`, "NAS volumes"), and each PVC that holds state has a Kopiur backup.
 
 ### Community Repositories
 

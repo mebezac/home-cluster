@@ -148,7 +148,7 @@ snapshot (a first install comes up empty):
 ```
 
 - Tier: `standard` (daily) is the default. `critical` (every 6 h) is only for core services where
-  6 h of loss hurts: Forgejo, Home Assistant, immich, oCIS. Hobby and nice-to-have apps
+  6 h of loss hurts: Forgejo, Home Assistant, immich, OpenCloud. Hobby and nice-to-have apps
   stay `standard` (calibre-nextgen, BirdNET-Go). Ask the user before you pick `critical`.
 - `dataSourceRef` is immutable. Add it when the PVC is **created**. For a PVC that already exists,
   add only the backup source; the populator cutover needs a PVC replacement (`task kopiur:cutover`).
@@ -319,8 +319,11 @@ Three Gateways, all in `network`, GatewayClass `envoy` (Envoy Gateway, Argo app 
   still exist are moved by `.taskfiles/secrets/op-secret.py migrate` and then deleted. Until
   they move, you may edit only these, with `sops <file>` (`SOPS_AGE_KEY_FILE` comes from
   `.mise.human.toml`, which loads only with `MISE_ENV=human`): the lldap bootstrap users and
-  groups, the DNSEndpoints and ClusterIssuers (config kept private, not Secrets), and the
-  `argo-system` Secrets.
+  groups, the DNSEndpoints, the `config.sops.yaml` of cloudflared-heremag-free and
+  cloudflared-zac-pizza and the ClusterIssuers (config kept private, not Secrets), the
+  `argo-system` Secrets, `kubernetes/bootstrap/talos/secrets.sops.yaml` (the Talos machine
+  secrets, needed before the cluster exists) and `mcp-secrets.sops.json` (tokens of the MCP
+  servers on the workstation).
 - **NEVER commit or push the age PRIVATE key** (`age.key`, `*.agekey`, `*.key`) or any
   decrypted key material. These are gitignored.
 - The 1Password Connect credentials and token are the only secrets outside the `homelab`

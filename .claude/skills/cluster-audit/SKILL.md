@@ -131,7 +131,7 @@ namespaces explicitly so nothing is audited twice or missed:
 | Security/GitOps | `security`, `cert-manager`, `argo-system`, `forgejo` |
 | Media | `jellyfin`, `immich`, `audiobookshelf`, `calibre-nextgen`, `romm`, `music-assistant`, `lychee`, `downloads`, `gluetun-proxy`, `ps5` (private) |
 | Home automation | `homeassistant`, `birdnet-go` |
-| Web apps | `n8n`, `umami`, `jotty`, `lubelog`, `changedetection`, `trek`, `reckage`, `heremag`, `opencloud`, `pcab`, `default` |
+| Web apps | `n8n`, `jotty`, `lubelog`, `changedetection`, `trek`, `reckage`, `heremag`, `opencloud`, `pcab`, `default` |
 | Platform/capacity | rest of kube-system + **cluster-wide node capacity** (per-node MemAvailable 14d minimum, not just requests) |
 | Successors (shared layer) | no namespace: the infrastructure and procedure layers of §4 — Talos/topf, Cilium, Longhorn, CNPG, Envoy Gateway, ArgoCD, VictoriaMetrics, cert-manager, external-dns, cloudflared, Kopiur, sops/ksops, Renovate, mise, plus `.claude/skills/`, `AGENTS.md` and `CLAUDE.md` procedures |
 | Alternatives ×4–5 | §4 "Alternatives": every app, grouped by job (media and downloads; home automation and IoT; productivity and web apps; network, storage and data; observability, GitOps and node) |

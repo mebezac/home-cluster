@@ -130,7 +130,7 @@ Phase 0b.
 | App dir | `kubernetes/apps/<namespace>/<app>/` |
 | Argo Application | `kubernetes/argo/apps/<namespace>/<app>.yaml` |
 | Chart repo | `ghcr.io/bjw-s-labs/helm` (NOT the github.io URL) |
-| app-template version | **5.3.0** (all apps as of 2026-11-14; ALWAYS confirm with `grep -rh 'chart: app-template' -A1 kubernetes/argo/apps/`) |
+| app-template version | **5.4.0** (all apps as of 2026-12-28; ALWAYS confirm with `grep -rh 'chart: app-template' -A1 kubernetes/argo/apps/`) |
 | Git repoURL | `https://github.com/mebezac/home-cluster.git` |
 | Argo app namespace / project | `argo-system` / `kubernetes` |
 | Domain | `laboratory.casa` (no TLS block — the Gateway terminates TLS). `heremag.free` / `zac.pizza` also work on `envoy-external` but need a hand-added CNAME (see Gotchas) |
@@ -295,7 +295,7 @@ spec:
       ref: <app>-repo
     - repoURL: ghcr.io/bjw-s-labs/helm
       chart: app-template
-      targetRevision: 5.3.0
+      targetRevision: 5.4.0
       helm:
         releaseName: <app>
         valueFiles:

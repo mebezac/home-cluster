@@ -85,7 +85,7 @@ spec:
       ref: <app-name>-repo
     - repoURL: ghcr.io/bjw-s-labs/helm
       chart: app-template
-      targetRevision: 5.3.0
+      targetRevision: 5.4.0
       helm:
         releaseName: <app-name>
         valueFiles:
@@ -105,7 +105,7 @@ spec:
 **Key points:**
 
 - Always use `ghcr.io/bjw-s-labs/helm` as the chart repository (NOT `https://bjw-s.github.io/helm-charts/`)
-- Standard app-template version is **5.3.0** (confirm with `grep -rh 'chart: app-template' -A1 kubernetes/argo/apps/`)
+- Standard app-template version is **5.4.0** (confirm with `grep -rh 'chart: app-template' -A1 kubernetes/argo/apps/`)
 - The `ref` name must match the pattern `<app-name>-repo`
 - Value files are referenced using `$<app-name>-repo/...` syntax
 
@@ -184,13 +184,8 @@ image:
   tag: 1.0.0@sha256:abc123def456...
 ```
 
-For frequently updated apps where you want automatic updates, a simple tag is acceptable:
-
-```yaml
-image:
-  repository: ghcr.io/example/app
-  tag: 1.0.0
-```
+Never use a tag without a digest: Renovate updates the version and the digest together, so a pinned
+image still gets its updates.
 
 ### Environment Variables
 
@@ -246,8 +241,7 @@ Secret values live in 1Password, vault `homelab`, never in git. External Secrets
 
 **SOPS is frozen (2026-12-04).** Never create a `*.sops.yaml` file or add a value to one.
 The files that remain move with `.taskfiles/secrets/op-secret.py migrate` and are then
-deleted. Until then you may edit only the lldap bootstrap users/groups, the DNSEndpoints and
-ClusterIssuers (config kept private, not Secrets) and the `argo-system` Secrets, with `sops`.
+deleted. Until then you may edit only the files that CLAUDE.md "Secret Patterns" lists, with `sops`.
 **NEVER commit the age private key** (`age.key`, `*.agekey`, `*.key`) or any decrypted value.
 
 ### New Secret
