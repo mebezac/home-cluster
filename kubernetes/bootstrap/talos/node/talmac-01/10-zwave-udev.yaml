@@ -1,0 +1,8 @@
+# The Zooz ZST39 LR Z-Wave stick gets group 20 (dialout) and 0660 instead of root-only 0600, so
+# zwave-js-ui can run as uid 3000 with the supplemental group 20 (audit 2026-12-27 #91).
+# generic-device-plugin hands the device to the pod, and the container runtime copies the group
+# and the mode of the host node.
+apiVersion: v1alpha1
+kind: UdevRulesConfig
+rules:
+  - SUBSYSTEM=="tty", KERNEL=="ttyACM*", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="55d4", ATTRS{product}=="800 Z-Wave Stick", GROUP="20", MODE="0660"
