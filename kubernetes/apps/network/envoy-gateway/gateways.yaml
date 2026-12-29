@@ -31,7 +31,6 @@ spec:
       # HTTPS both live on git.laboratory.casa.
       lbipam.cilium.io/sharing-key: internal-ingress
       lbipam.cilium.io/sharing-cross-namespace: forgejo
-      tailscale.com/expose: "true"
   listeners:
     - name: http
       protocol: HTTP
@@ -88,7 +87,6 @@ spec:
   infrastructure:
     annotations:
       lbipam.cilium.io/ips: 10.25.30.122
-      tailscale.com/expose: "true"
   listeners:
     - name: http
       protocol: HTTP

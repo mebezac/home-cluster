@@ -71,11 +71,7 @@ defaultPodOptions:
 
 service:
   main:
-    annotations:
-      lbipam.cilium.io/ips: 10.25.30.55
-      tailscale.com/expose: "true"
     controller: main
-    type: LoadBalancer
     ports:
       http:
         port: 6052
