@@ -14,41 +14,24 @@ To translate a Flux HelmRelease to an Argo CD Application in the home-cluster:
 
 2. Create values.yaml with the Helm chart values from the Flux HelmRelease
 
-3. For secrets, create:
+3. For secrets: External Secrets + 1Password (SOPS/ksops is frozen, never create a `*.sops.yaml` file)
 
-   - `<secret-name>.sops.yaml` - Contains encrypted sensitive data
-   - `secret-generator.yaml` - ksops configuration referencing the sops file
-   - `kustomization.yaml` - References the secret generator
+   A Flux `valuesFrom`, `envFrom` Secret or `*.sops.yaml` becomes one 1Password item (vault `homelab`,
+   title = the Secret name) plus one ExternalSecret. The tool makes both:
 
-In the home-cluster project, secrets are managed using ksops with the following pattern:
+   ```bash
+   OP_SERVICE_ACCOUNT_TOKEN="$(cat ~/.config/op/claude-workstation.token)" \
+     .taskfiles/secrets/op-secret.py new --name <app>-secret --namespace <namespace> \
+     --dir kubernetes/apps/<namespace>/<app> \
+     --field SECRET_KEY=gen:64 --field API_KEY=env:API_KEY --rotation manual
+   ```
 
-A. Create a `secret-generator.yaml` file with:
-`yaml
-    apiVersion: viaduct.ai/v1
-    kind: ksops
-    metadata:
-      name: [app-name]-secret-generator
-      annotations:
-        config.kubernetes.io/function: |
-          exec:
-            path: ksops
-    files:
-      - ./[secret-file].sops.yaml
-    `
+   Then list the written `<app>-secret.externalsecret.yaml` under `resources:` in the app's
+   `kustomization.yaml`. A value never goes on the command line or into git. Rules and templates
+   (for example a `DATABASE_URL` with the role password): CLAUDE.md "Secret Management".
 
-B. Create a SOPS-encrypted secret file (e.g., `[secret-file].sops.yaml`) with the actual secret data.
-
-C. Include the secret generator in a `kustomization.yaml` file:
-`yaml
-    apiVersion: kustomize.config.k8s.io/v1beta1
-    kind: Kustomization
-    generators:
-      - secret-generator.yaml
-    `
-
-This pattern is used throughout the cluster for managing sensitive configuration data securely.
-Write the secret file with plaintext values, then encrypt it yourself in place with `sops --encrypt --in-place <file>.sops.yaml` before committing (`.sops.yaml` creation rules + `SOPS_AGE_KEY_FILE` via mise mean no flags are needed). NEVER commit a plaintext secret, and NEVER commit/push the age private key (`age.key`/`*.key`) — only the public recipient lives in `.sops.yaml`.
-Also note whenever you see https://bjw-s.github.io/helm-charts/ change it to ghcr.io/bjw-s-labs/helm
+Also note whenever you see https://bjw-s.github.io/helm-charts/ change it to ghcr.io/bjw-s-labs/helm,
+and pin every image as `tag: <version>@sha256:<digest>`.
 
 4. Create Argo CD Application definition:
 
@@ -125,7 +108,7 @@ Key differences from Flux:
 
 - Uses Argo CD's Application resource instead of Flux's HelmRelease
 - References values from Git repo using the `$<app-name>-repo` syntax
-- Uses ksops for secret management instead of Flux's valuesFrom
+- Uses External Secrets + 1Password for secrets instead of Flux's valuesFrom
 - No need to add Helm repositories in the repositories directory as they're referenced directly in the Application
 - Standardizes on `laboratory.casa` domain with appropriate subdomains
 - Exposes apps via Envoy Gateway HTTPRoutes (no Ingress, no route annotations)
@@ -208,6 +191,7 @@ Key differences from Flux:
    Notes:
    - Always use `storageClass: longhorn` and `accessMode: ReadWriteOnce` unless specifically required otherwise
    - Flux NFS volumes or a NAS StorageClass: there is none here. Use `type: nfs` for existing NAS media, or a new NAS volume (CLAUDE.md "NAS volumes")
+   - Every PVC that holds state gets a Kopiur backup source in the Argo app and a `dataSourceRef` to its Restore, from the first commit (CLAUDE.md "Backups (Kopiur)")
    - Use `suffix` to make PVC names more descriptive (e.g., `suffix: config` → `appname-config`)
    - Use `subPath` to organize data within a single PVC
    - Multiple persistence entries can be defined for different data types (e.g., `config`, `data`, `cache`)

@@ -77,15 +77,22 @@ Enumerate everything before deleting anything. Use the argocd + kubernetes MCP.
 4. **Central Postgres?** Roles and databases on the central cluster are
    CNPG-managed in `kubernetes/apps/database/postgres-17-cluster/`: a
    `managed.roles` entry in `postgres-17-cluster.yaml`, a `Database` in
-   `databases.yaml`, and `roles/<app>.sops.yaml` (+ its line in
-   `secret-generator.yaml`). Removing them from git does NOT drop anything:
+   `databases.yaml`, and `roles/<app>.externalsecret.yaml` (+ its line in
+   `kustomization.yaml`; the password is the 1Password item `pg-role-<app>`). Removing them from git does NOT drop anything:
    the Database is `databaseReclaimPolicy: retain`, and a role that leaves the
    list just becomes unmanaged. Ask the user whether to keep or drop the data.
    To drop, do it in **Phase 3, after the app's pods are gone** (see Phase 3
    step 3); doing it earlier just fails while the app is connected. (Apps
    with their own bundled postgres + PVC need no central cleanup: the PVC
    delete takes the data.)
-5. **Runtime-created orphans (the sneaky one).** If the app had broad RBAC (a
+5. **Shared config that names the app.** Each of these stays behind after the cascade:
+   - 1Password items: `op item list --vault homelab --tags ns/<namespace>` and `pg-role-<app>`.
+   - Central valkey: its `user` line and DB index (the `valkey.conf` field of `valkey-secret`).
+   - Authelia: an OIDC client and `authorization_policy` in
+     `kubernetes/apps/security/authelia/authelia-config.yaml`.
+   - The rest of the repo: `grep -rn '<app>' kubernetes/ .github/ .claude/ AGENTS.md CLAUDE.md`
+     (Gatus endpoints, dashboards, alert rules, Renovate rules, cloudflared DNSEndpoints).
+6. **Runtime-created orphans (the sneaky one).** If the app had broad RBAC (a
    `Role`/`ClusterRole` with `*` verbs) or is itself a controller/operator, it
    may have created resources at runtime that **no Application owns** — these
    have no `argocd.argoproj.io/tracking-id` annotation and will NOT be pruned by
@@ -194,8 +201,17 @@ or prune it — and it never managed runtime-created orphans. Sweep both.
       kubectl -n database exec $P -c postgres -- psql -tAc "select count(*) from pg_database where datname='<app>'"   # 0
       kubectl -n database exec $P -c postgres -- psql -tAc "select count(*) from pg_roles where rolname='<app>'"      # 0
       ```
-   4. Only then delete the role entry, the Database entry, `roles/<app>.sops.yaml`
-      and its `secret-generator.yaml` line, in one commit.
+   4. Only then delete the role entry, the Database entry, `roles/<app>.externalsecret.yaml`
+      and its `kustomization.yaml` line, in one commit.
+4. **Central valkey, OIDC and 1Password** (what Phase 0 step 5 found):
+   1. valkey: flush the app's DB index (`FLUSHDB` as an admin, on that index only; check with
+      `INFO keyspace` first), then remove its `user` line from the `valkey.conf` field of the item
+      `valkey-secret` and force-sync the ExternalSecret. The index is free again.
+   2. Authelia: remove the client and its `authorization_policy` from `authelia-config.yaml`.
+      Remove the lldap group only if no other policy uses it.
+   3. 1Password, last, after no ExternalSecret reads the item: archive it, do not delete it
+      (`op item delete <title> --vault homelab --archive`). Do this for `<app>-secret`, `pg-role-<app>`
+      and each other item with the tag `ns/<namespace>`.
 
 ## Phase 4 — Verify zero traces
 
@@ -208,8 +224,8 @@ kubectl get clusterrole,clusterrolebinding | grep -i <app>  # (none)  ← the tr
 kubectl get pv | grep -i <app>                              # (none)
 grep -rl "<app>" kubernetes/                                # (none)
 ```
-Plus: central PG has no leftover DB/role or CNPG entries (if applicable), and no Retain PV /
-Longhorn volume remains.
+Plus: central PG has no leftover DB/role or CNPG entries (if applicable), valkey has no `user` line,
+Authelia has no client, the 1Password items are archived, and no Retain PV / Longhorn volume remains.
 
 ## Interaction & safety
 

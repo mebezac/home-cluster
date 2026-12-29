@@ -9,7 +9,7 @@ description: >-
   installer schematics. Handles the whole node loop: pick a safe order
   (workers → control-plane, non-leaders → etcd-leader last), cordon, drain past
   the Longhorn instance-manager PDB, evacuate single-replica volumes that would
-  otherwise go offline, run `talosctl upgrade --preserve`, apply the
+  otherwise go offline, run `talosctl upgrade`, apply the
   topf-rendered machine config per node, re-enable scheduling, and confirm every
   volume / pod / etcd member is healthy before the next node. Knows this repo's topf layout (talhelper is gone),
   the talmac T2 Mac constraints (>= v1.14.2 only), and the Longhorn
@@ -22,7 +22,7 @@ description: >-
 
 Upgrade Talos on cluster nodes so **nothing loses data and no volume goes
 unavailable unexpectedly**. The loop for every node: evacuate → `talosctl
-upgrade --preserve` → verify → restore → confirm cluster fully healthy → only
+upgrade` → verify → restore → confirm cluster fully healthy → only
 then touch the next node. Never two nodes at once.
 
 **This is the bootstrap/Talos layer — ArgoCD does NOT manage it.** Config lives
@@ -133,7 +133,7 @@ done
 
 `topf upgrade` exists (pre-pull, cordon+drain with a 5m timeout, kexec reboot, uncordon;
 etcd health is validated server-side on ≥1.13 nodes) but this skill drives
-`talosctl upgrade --image <that image> --preserve` by hand because of the Longhorn
+`talosctl upgrade --image <that image>` by hand because of the Longhorn
 evacuation (the instance-manager PDB outlasts topf's drain timeout) and because its kexec
 reboot is wrong for the talmacs and elitebooks (powercycle only). Don't use `task talos:upgrade-node` on a talmac.
 Either way, **the machine config is a separate step**: an upgrade keeps the node's
@@ -318,16 +318,16 @@ Run it **backgrounded** (drains exceed the 2-min foreground cap). Expected resid
 - **Data-locality PVs** (e.g. jellyfin) node-pin their pod — the pod goes
   `Pending` until this node returns. Expected; it reschedules post-upgrade.
 
-### 4. Upgrade — `--preserve`, backgrounded, never timeout-wrapped
+### 4. Upgrade — backgrounded, never timeout-wrapped
 
 ```bash
 talosctl -e <other-endpoint-or-$N> -n $N upgrade \
-  --image <installer image from "Node inventory" — it already ends in :<talosVersion>> --preserve
+  --image <installer image from "Node inventory" — it already ends in :<talosVersion>>
 ```
 **Never wrap `talosctl upgrade` (or `reset`) in `timeout`** — an interrupted
 upgrade leaves the node in a half-reset LOCKED state. Background it and poll.
 
-`--preserve` keeps EPHEMERAL/etcd data across the reboot. Talos cordons/drains,
+An upgrade always keeps EPHEMERAL/etcd data (the old `--preserve` flag is gone since 1.14). Talos cordons/drains,
 reboots into the new UKI, then auto-uncordons the k8s node itself.
 
 **Watch the logs while it pulls — the image pull is the flaky part.** The first
@@ -429,7 +429,7 @@ do you move on.
   at **v1.14.2+**, boot holding ⌥ → EFI Boot, then
   `topf apply --nodes-filter '^<host>$'` (topf detects maintenance mode and applies
   insecurely; its dry-run diff won't be meaningful there). A normal migration off a
-  working version is just an in-place `upgrade --preserve`.
+  working version is just an in-place `upgrade`.
 - **Stale USB Longhorn mount after replug.** If a USB enclosure was unplugged and
   replugged, the old mount goes stale (`/var/mnt/longhorn-usb` → dead `/dev/sdX1`,
   `input/output error` on `longhorn-disk.cfg`, disk `Ready:False`). A **reboot fixes
@@ -439,8 +439,8 @@ do you move on.
   on-disk diskUUID still matches** the node CR. No manual dance needed for that case.
   Check with `talosctl -n $N get volumestatus e-longhorn-usb`.
 - **Longhorn diskUUID mismatch** ("record diskUUID doesn't match the one on the
-  disk"): happens when `/var/lib/longhorn/` got reset (fresh install, or a
-  `--preserve` upgrade that reset EPHEMERAL) so the on-disk cfg has a *new* UUID.
+  disk"): happens when `/var/lib/longhorn/` got reset (fresh install, or an
+  upgrade that reset EPHEMERAL) so the on-disk cfg has a *new* UUID.
   Fix only if the disk holds **0 replicas** (check first!). The webhook blocks a
   plain remove — you must **disable, remove, re-add**, one disk at a time:
   ```bash
