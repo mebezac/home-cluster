@@ -181,8 +181,11 @@ sidecar:
   useUniqueHealthPorts: true
   # skipReload: the reload call needs basic auth, which is off (401). Grafana reads the dashboard
   # files every 30 s; no ConfigMap in the cluster holds a data source (restart Grafana after one).
+  # resource: configmap, not the default "both": the sidecars then need no right to read Secrets,
+  # and the ClusterRole of Grafana lists only configmaps.
   datasources:
     enabled: true
+    resource: configmap
     skipReload: true
     searchNamespace: ALL
     env: &sidecarEnv
@@ -191,6 +194,7 @@ sidecar:
       FOLDER_ANNOTATION_RESTRICT: "true"
   dashboards:
     enabled: true
+    resource: configmap
     skipReload: true
     labelValue: ""
     label: grafana_dashboard
