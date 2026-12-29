@@ -10,6 +10,13 @@ image:
 env:
   - name: TZ
     value: America/New_York
+  # The ACL user exporter may not run CONFIG GET or COMMANDLOG LEN. valkey refused them about
+  # 14,400 times a day, which hid real refusals (audit 2026-12-27 #73). No rule or dashboard uses
+  # these metrics; maxmemory comes from INFO.
+  - name: REDIS_EXPORTER_CONFIG_COMMAND
+    value: "-"
+  - name: REDIS_EXPORTER_EXCLUDE_COMMANDLOG_METRICS
+    value: "true"
 redisAddress: redis://valkey.valkey.svc.cluster.local:6379
 serviceMonitor:
   enabled: true
