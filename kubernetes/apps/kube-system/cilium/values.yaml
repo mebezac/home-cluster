@@ -78,7 +78,6 @@ loadBalancer:
   mode: dsr
   # needed for spegel >=0.8 (trafficDistribution: PreferSameNode)
   serviceTopology: true
-localRedirectPolicy: true
 operator:
   replicas: 1
   resources:
