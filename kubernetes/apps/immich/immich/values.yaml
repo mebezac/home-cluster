@@ -41,13 +41,8 @@ controllers:
           TZ: Etc/UTC
           IMMICH_CONFIG_FILE: /config/immich-config.json
           IMMICH_SERVER_URL: http://immich-server.immich.svc.cluster.local:2283
-          IMMICH_MACHINE_LEARNING_URL: http://immich-machine-learning.immich.svc.cluster.local:3003
           IMMICH_WORKERS_INCLUDE: api
           # Prometheus /metrics on :8081 (api worker).
-          # Workaround for immich-app/immich#33466 (v3.4.2): unset IMMICH_HOST
-          # defaults to "::", producing an unbracketed http://:::8081/ base URL
-          # in the OTel PrometheusExporter and 400 Bad Request on /metrics.
-          IMMICH_HOST: "0.0.0.0"
           IMMICH_TELEMETRY_INCLUDE: all
         envFrom:
           - secretRef:
@@ -119,12 +114,9 @@ controllers:
           TZ: Etc/UTC
           IMMICH_CONFIG_FILE: /config/immich-config.json
           IMMICH_SERVER_URL: http://immich-server.immich.svc.cluster.local:2283
-          IMMICH_MACHINE_LEARNING_URL: http://immich-machine-learning.immich.svc.cluster.local:3003
           IMMICH_WORKERS_EXCLUDE: api
           # Prometheus /metrics; microservices defaults to :8082, moved to :8081
           # so the existing Service port (named metrics) did not have to change.
-          # IMMICH_HOST workaround for immich-app/immich#33466 (v3.4.2).
-          IMMICH_HOST: "0.0.0.0"
           IMMICH_TELEMETRY_INCLUDE: all
           IMMICH_MICROSERVICES_METRICS_PORT: "8081"
         resources:
@@ -164,7 +156,6 @@ controllers:
           TZ: Etc/UTC
           IMMICH_CONFIG_FILE: /config/immich-config.json
           IMMICH_SERVER_URL: http://immich-server.immich.svc.cluster.local:2283
-          IMMICH_MACHINE_LEARNING_URL: http://immich-machine-learning.immich.svc.cluster.local:3003
           # Opt-in optimized models (v3.3.0): faster, less memory, outputs equal to v1 so no re-run needed
           MACHINE_LEARNING_MODEL_REVISION: v2
           # Must match machineLearning.clip.modelName in immich-config.json
