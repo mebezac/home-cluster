@@ -18,7 +18,7 @@ spec:
       name: envoy-guest
   # No compressor. On a route with compression, Envoy Gateway strips the
   # client's Accept-Encoding before the backend sees it. That broke clients that
-  # sign the header (Garage S3 via aws-sdk-go-v2: "signed header
+  # sign the header (S3 via aws-sdk-go-v2: "signed header
   # `accept-encoding` is not present") and stopped apps from compressing their
   # own responses. LAN is fast enough without it, and Cloudflare compresses for
   # visitors on envoy-external.
