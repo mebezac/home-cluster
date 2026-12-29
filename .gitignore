@@ -31,8 +31,6 @@ wiki
 !CLAUDE.md
 !.agents/
 !.agents/**
-!.planning/
-!.planning/**
 !.claude/
 !.claude/**
 # ...but keep personal machine-local settings and runtime state out
