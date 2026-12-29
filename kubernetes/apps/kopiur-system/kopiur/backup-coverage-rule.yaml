@@ -20,8 +20,9 @@ spec:
         #                                   metrics history and logs
         #   valkey/valkey-data              sessions, queues and caches; apps rebuild them
         #   */*-cache                       caches the app rebuilds
-        #   downloads/*, ps5/*              bulk download and media shares on the NAS;
-        #                                   their config PVCs are backed up
+        #   downloads/*, ps5/* on the NAS   bulk download and media shares: only the PVCs with no
+        #                                   StorageClass (static NFS PVs), so a new config
+        #                                   volume there still alerts
         #   jellyfin/pinchflat-media        downloaded media on the NAS
         #   birdnet-go/birdnet-go-clips     BirdNET-Go audio clips on the NAS; a hobby app,
         #                                   not worth a restore (2026-11-28)
@@ -36,11 +37,13 @@ spec:
               label_join(
                 max by (namespace, persistentvolumeclaim) (kube_persistentvolumeclaim_info{storageclass!="longhorn-kopiur-staging"})
                   unless on (namespace, persistentvolumeclaim)
+                    kube_persistentvolumeclaim_info{namespace=~"downloads|ps5", storageclass=""}
+                  unless on (namespace, persistentvolumeclaim)
                     label_replace(kopiur_policy_last_backup_success_timestamp_seconds, "persistentvolumeclaim", "$1", "policy", "(.+)"),
                 "pvc_ref", "/", "namespace", "persistentvolumeclaim"
               ),
               "pvc_ref",
-              "database/postgres-17-cluster-[0-9]+|observability/.+|.+/.+-cache|downloads/.+|ps5/.+|jellyfin/pinchflat-media|birdnet-go/birdnet-go-clips|network-optimizer/network-optimizer-(influxdb-data|logs)|valkey/valkey-data"
+              "database/postgres-17-cluster-[0-9]+|observability/.+|.+/.+-cache|jellyfin/pinchflat-media|birdnet-go/birdnet-go-clips|network-optimizer/network-optimizer-(influxdb-data|logs)|valkey/valkey-data"
             )
           for: 24h
           labels:
