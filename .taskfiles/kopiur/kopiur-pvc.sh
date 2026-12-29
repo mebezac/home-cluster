@@ -34,8 +34,9 @@
 #   current data is broken, or the refill brings the broken data back.
 #
 # cutover: move an existing PVC onto its populator Restore, once. First commit
-#   restore.enabled and the PVC's dataSourceRef (Argo then shows a sync error,
-#   because a bound PVC's dataSourceRef cannot change). Then run this: stop the
+#   restore.enabled alone and let Argo make the Restore. Then commit the PVC's
+#   dataSourceRef: Argo now shows sync Unknown (a bound PVC's dataSourceRef cannot
+#   change), and it syncs nothing else of the app. One PVC at a time. Then run this: stop the
 #   app, take a snapshot, keep the old volume (PV reclaim Retain), delete the
 #   PVC, and let Argo create it again from that snapshot. The old PV stays
 #   Released; delete it when the app looks right.
