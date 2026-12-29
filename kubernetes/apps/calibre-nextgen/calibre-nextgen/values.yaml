@@ -59,7 +59,7 @@ controllers:
           # s6 drops empty environment values when starting services.
           CWA_SERVICE_USER: kubernetes-managed
           GENERIC_OAUTH_ENABLED: "true"
-          GENERIC_OAUTH_CLIENT_ID: calibre-nextgen
+          GENERIC_OAUTH_CLIENT_ID: pBKzwy.Gy9zkIPedcKfZeTSJteYL3PiRmNpY.qI53L9K6D92e3vGpydDv95O5Dn5-IPqr5UE
           GENERIC_OAUTH_CLIENT_SECRET:
             valueFrom:
               secretKeyRef:

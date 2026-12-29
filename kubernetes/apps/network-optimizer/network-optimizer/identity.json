@@ -6,7 +6,7 @@
       "displayName": "Authelia",
       "enabled": true,
       "authority": "https://login.laboratory.casa",
-      "clientId": "network-optimizer",
+      "clientId": "2_xQXO6bU2lX0IUo_RPtQZtLuVcDfBR~OcP4YgPHn_MO3TexwGr7yZR4cNnPwtr6ESEo8-Va",
       "scopes": "openid profile email",
       "jitProvisioning": "CreateOnFirstLogin",
       "roleMappingMode": "Manual"

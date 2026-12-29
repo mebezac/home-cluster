@@ -306,7 +306,7 @@ identity_providers:
         userinfo_signed_response_alg: "none"
         token_endpoint_auth_method: "none"
       # Calibre-Web NextGen uses a confidential Generic OIDC client without PKCE.
-      - client_id: "calibre-nextgen"
+      - client_id: "pBKzwy.Gy9zkIPedcKfZeTSJteYL3PiRmNpY.qI53L9K6D92e3vGpydDv95O5Dn5-IPqr5UE"
         client_name: "Calibre-Web NextGen"
         client_secret: "$pbkdf2-sha512$310000$7K4zE/moPwEk0PgdxjPK7g$PYIgUO50vmqSMBO5VTJ6.bYYeig3PSOGv8PX7MgMCL6qIttrILEQ2OUzjyuuwK1VOkyv9GjIeIT3FiUVoWX5zw"
         public: false
@@ -320,7 +320,7 @@ identity_providers:
         response_types: ["code"]
         token_endpoint_auth_method: "client_secret_basic"
       # Network Optimizer: token redemption uses ASP.NET Core's client_secret_post.
-      - client_id: "network-optimizer"
+      - client_id: "2_xQXO6bU2lX0IUo_RPtQZtLuVcDfBR~OcP4YgPHn_MO3TexwGr7yZR4cNnPwtr6ESEo8-Va"
         client_name: "Network Optimizer"
         client_secret: "$pbkdf2-sha512$310000$BoDfIMjoo9VFCCHFqW294A$UvTsaPQwQfEGuLoGKEaG3IKVqz4u3QA8LvdyxnNowOsnqKfHbS1V1n7ym0ossCOB4aWEvWOHANfjrmM84112kg"
         public: false
