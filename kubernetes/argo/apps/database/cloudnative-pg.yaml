@@ -10,7 +10,6 @@ spec:
   project: kubernetes
   sources:
     - repoURL: https://github.com/mebezac/home-cluster.git
-      path: kubernetes/apps/database/cloudnative-pg
       targetRevision: main
       ref: cloudnative-pg-repo
     - repoURL: https://cloudnative-pg.github.io/charts
