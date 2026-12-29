@@ -40,6 +40,11 @@ spec:
         valuesObject:
           pvc: immich-db-data-18
           tier: critical
+          # A test restore of the latest snapshot on the 15th of each month. Scratch size = PVC size.
+          verification:
+            deep:
+              enabled: true
+              capacity: 10Gi
           mover:
             runAsUser: 999
           restore:

@@ -30,6 +30,11 @@ spec:
         valuesObject:
           pvc: opencloud-data
           tier: critical
+          # A test restore of the latest snapshot on the 15th of each month. Scratch size = PVC size.
+          verification:
+            deep:
+              enabled: true
+              capacity: 50Gi
           mover:
             runAsUser: 3000
           restore:

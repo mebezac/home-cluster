@@ -29,6 +29,11 @@ spec:
         valuesObject:
           pvc: homeassistant-config
           tier: critical
+          # A test restore of the latest snapshot on the 15th of each month. Scratch size = PVC size.
+          verification:
+            deep:
+              enabled: true
+              capacity: 5Gi
           mover:
             runAsUser: 3000     # the pod's user; the files are 3000-owned since #103
           # Requirements of custom integrations; the entrypoint rebuilds the venv.
