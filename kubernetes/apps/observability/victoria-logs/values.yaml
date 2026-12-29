@@ -8,8 +8,8 @@ server:
     # strips "@sha256..." from the version label, so the digest is safe here.
     tag: v1.57.0@sha256:371f181146fcf9c3797f9f0a5dbbde2acf202def80529c455b8e889875ab6e3a
 
-  # Data retention period (14 days same as Loki)
-  retentionPeriod: 14d
+  # 14 days used 1.1 GiB of the 30 GiB volume (28 Dec 2026), so 90 days fit about 4 times over.
+  retentionPeriod: 90d
   
   persistentVolume:
     enabled: true
