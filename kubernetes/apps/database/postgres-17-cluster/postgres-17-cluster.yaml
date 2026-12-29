@@ -24,6 +24,11 @@ spec:
         # when recovering from an existing cnpg cluster
         serverName: postgres-17-cluster-v2
 
+  # Skip the smart shutdown (wait for clients to leave) and go to CHECKPOINT + fast shutdown. The
+  # apps hold their connections open, so the wait only made drains 3 minutes longer. 0 is the
+  # CNPG 1.31 default, but this older cluster still had 180 in its spec.
+  smartShutdownTimeout: 0
+
   postgresql:
     # Tuned 2026-09-08. Before this there was no parameters block at all, so
     # the planner ran on stock image defaults that did not match the 1Gi
