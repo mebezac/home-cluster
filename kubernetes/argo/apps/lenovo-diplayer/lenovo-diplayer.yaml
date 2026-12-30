@@ -1,0 +1,42 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: lenovo-diplayer
+  namespace: argo-system
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  project: kubernetes
+  sources:
+    - repoURL: https://github.com/mebezac/home-cluster.git
+      path: kubernetes/apps/lenovo-diplayer/lenovo-diplayer
+      targetRevision: main
+      ref: lenovo-diplayer-repo
+    - repoURL: ghcr.io/bjw-s-labs/helm
+      chart: app-template
+      targetRevision: 5.4.0
+      helm:
+        releaseName: lenovo-diplayer
+        valueFiles:
+          - $lenovo-diplayer-repo/kubernetes/apps/lenovo-diplayer/lenovo-diplayer/values.yaml
+    # No Kopiur source: the app has no PVC (stateless; its only volume is an emptyDir cache).
+  destination:
+    name: in-cluster
+    namespace: lenovo-diplayer
+  syncPolicy:
+    automated:
+      allowEmpty: true
+      prune: true
+      selfHeal: true
+    # The pod meets PodSecurity restricted (non-root, seccomp, no capabilities, no
+    # privilege escalation), so the namespace enforces it.
+    managedNamespaceMetadata:
+      labels:
+        pod-security.kubernetes.io/enforce: restricted
+        pod-security.kubernetes.io/enforce-version: latest
+        pod-security.kubernetes.io/audit: restricted
+        pod-security.kubernetes.io/audit-version: latest
+        pod-security.kubernetes.io/warn: restricted
+        pod-security.kubernetes.io/warn-version: latest
+    syncOptions:
+      - CreateNamespace=true

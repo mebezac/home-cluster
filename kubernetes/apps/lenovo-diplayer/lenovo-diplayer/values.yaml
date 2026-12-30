@@ -1,0 +1,105 @@
+# bjw-s app-template values for lenovo-diplayer: the display server behind the Lenovo
+# Smart Clock 2 on the office desk (git.laboratory.casa/zac/lenovo-diplayer). It shows
+# what Tidal plays on the Mac, with touch controls, and Immich photos otherwise.
+#
+# Three parties talk to it, all through envoy-internal:
+#   - the clock's kiosk browser: the page, covers and photos, and a WebSocket (/ws/display);
+#   - the bridge on the Mac: one outbound WebSocket (/ws/bridge) that carries Tidal's
+#     state up and play/pause/skip/volume commands down;
+#   - nobody else. The clock needs UniFi rule "IoT clock to envoy 443" (unifi-tofu).
+#
+# No Authelia: a kiosk browser and a background bridge cannot do an SSO login, and the
+# app has no OIDC. It checks its own tokens instead: DISPLAY_TOKEN for the page (the
+# clock opens https://clock.laboratory.casa/?token=...) and BRIDGE_TOKEN for the bridge.
+#
+# Stateless: what Tidal is doing lives in memory, so ONE replica (Recreate), and there
+# is no PVC and no backup. The cover cache is an emptyDir the app refills by itself.
+defaultPodOptions:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 3000
+    runAsGroup: 3000
+    fsGroup: 3000
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile: { type: RuntimeDefault }
+
+controllers:
+  lenovo-diplayer:
+    strategy: Recreate
+    annotations:
+      reloader.stakater.com/auto: "true" # restart on secret change
+    containers:
+      app:
+        image:
+          repository: git.laboratory.casa/zac/lenovo-diplayer
+          tag: v0.1.1@sha256:5ef49ceff884019d585bdc32e64059fb9583d30b8d0a9a1f7159c1fbca2e767f
+        env:
+          TZ: America/New_York
+          HOST: 0.0.0.0
+          PORT: &port 8480
+          # Immich over the cluster network, not through the gateway.
+          IMMICH_URL: http://immich-server.immich.svc.cluster.local:2283
+          # No IMMICH_ALBUM_IDS: the key belongs to a frame-only Immich account, and
+          # the app shows every album that account has been added to.
+          ARTWORK_CACHE_DIR: /cache/artwork
+        # BRIDGE_TOKEN, DISPLAY_TOKEN, IMMICH_API_KEY
+        envFrom:
+          - secretRef:
+              name: lenovo-diplayer-secret
+        probes:
+          startup:
+            enabled: true
+            custom: true
+            spec:
+              httpGet: { path: /healthz, port: *port }
+              periodSeconds: 2
+              failureThreshold: 30
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet: { path: /healthz, port: *port }
+              periodSeconds: 15
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet: { path: /healthz, port: *port }
+              periodSeconds: 15
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+        resources:
+          requests: { cpu: 10m, memory: 64Mi }
+          limits: { memory: 256Mi }
+
+service:
+  app:
+    controller: lenovo-diplayer
+    ports:
+      http:
+        port: *port
+
+route:
+  app:
+    hostnames:
+      - clock.laboratory.casa
+    parentRefs:
+      - name: envoy-internal
+        namespace: network
+        sectionName: https
+    rules:
+      - backendRefs:
+          - identifier: app
+            port: http
+
+persistence:
+  # Album covers looked up on Deezer/iTunes. A cache the app rebuilds: no PVC.
+  cache:
+    type: emptyDir
+    sizeLimit: 256Mi
+    globalMounts:
+      - path: /cache
