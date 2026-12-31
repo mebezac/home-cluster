@@ -32,7 +32,7 @@ controllers:
       app:
         image:
           repository: git.laboratory.casa/zac/lenovo-diplayer
-          tag: v0.1.1@sha256:5ef49ceff884019d585bdc32e64059fb9583d30b8d0a9a1f7159c1fbca2e767f
+          tag: v0.1.2@sha256:01c1a768c2ec01585ef158c3e2cfa5f7d5a7dc2a8a3efa489659cc1a9ae59e5b
         env:
           TZ: America/New_York
           HOST: 0.0.0.0
@@ -42,6 +42,7 @@ controllers:
           # No IMMICH_ALBUM_IDS: the key belongs to a frame-only Immich account, and
           # the app shows every album that account has been added to.
           ARTWORK_CACHE_DIR: /cache/artwork
+          PHOTO_INTERVAL_SECONDS: "30"
         # BRIDGE_TOKEN, DISPLAY_TOKEN, IMMICH_API_KEY
         envFrom:
           - secretRef:
