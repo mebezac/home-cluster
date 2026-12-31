@@ -6,15 +6,19 @@
 #   - the clock's kiosk browser: the page, covers and photos, and a WebSocket (/ws/display);
 #   - the bridge on the Mac: one outbound WebSocket (/ws/bridge) that carries Tidal's
 #     state up and play/pause/skip/volume commands down;
-#   - nobody else. The clock needs UniFi rule "IoT clock to envoy 443" (unifi-tofu).
+#   - a browser on /admin, the settings page.
+# The clock needs UniFi rule "IoT clock to envoy 443" (unifi-tofu).
 #
-# No Authelia: a kiosk browser and a background bridge cannot do an SSO login, and the
-# app has no OIDC. It checks its own tokens instead: DISPLAY_TOKEN for the page (the
-# clock opens https://clock.laboratory.casa/?token=...) and BRIDGE_TOKEN for the bridge.
-# DISPLAY_TOKEN also opens the camera pictures, so it stays on the clock only.
+# /admin signs in through the app's own Authelia OIDC (client "Desk clock", admins with
+# 2FA). The rest has no SSO, because a kiosk browser and a background bridge cannot do
+# such a login: the app checks DISPLAY_TOKEN for the page (the clock opens
+# https://clock.laboratory.casa/?token=...) and BRIDGE_TOKEN for the bridge.
+# DISPLAY_TOKEN also opens the camera pictures and switches whatever /admin has put on
+# a controls screen, so it stays on the clock only.
 #
-# Stateless: what Tidal is doing lives in memory, so ONE replica (Recreate), and there
-# is no PVC and no backup. The cover cache is an emptyDir the app refills by itself.
+# What Tidal is doing lives in memory, so ONE replica (Recreate). The only state on disk
+# is the settings file from /admin (PVC, Kopiur backup); once it exists it wins over
+# PHOTO_INTERVAL_SECONDS here. The cover cache is an emptyDir the app refills by itself.
 defaultPodOptions:
   securityContext:
     runAsNonRoot: true
@@ -33,7 +37,7 @@ controllers:
       app:
         image:
           repository: git.laboratory.casa/zac/lenovo-diplayer
-          tag: v0.2.6@sha256:5a838318bbc4291cc9d43aed060689b80dbc3ee2a45958bf74efb96ac2deb980
+          tag: v0.3.0@sha256:e38b849cfb09a2e58c46a87181b113eab223939851674a0ee483b91330815dc4
         env:
           TZ: America/New_York
           HOST: 0.0.0.0
@@ -43,6 +47,11 @@ controllers:
           # No IMMICH_ALBUM_IDS: the key belongs to a frame-only Immich account, and
           # the app shows every album that account has been added to.
           ARTWORK_CACHE_DIR: /cache/artwork
+          SETTINGS_FILE: /data/settings.json
+          PUBLIC_URL: https://clock.laboratory.casa
+          OIDC_ISSUER_URL: https://login.laboratory.casa
+          OIDC_CLIENT_ID: "uc0Az_DBEs_K8.~dygVtcaf-6amjRvhxJ8WsC-JhNsZWAganDVUzVmQG6py27T1xlpuxL4jl"
+          OIDC_ADMIN_GROUP: apps_admin
           PHOTO_INTERVAL_SECONDS: "30"
           # Cameras, readings and the printer come through Home Assistant, not from
           # Frigate itself, whose in-cluster port is an admin API with no login.
@@ -56,7 +65,7 @@ controllers:
           HA_PRINTER: a1_*
           HA_ALERTS: "binary_sensor.water_leak_xs_sensor_water_leak_detected:Water leak detected"
           GATUS_URL: http://gatus.observability.svc.cluster.local:8080
-        # BRIDGE_TOKEN, DISPLAY_TOKEN, HA_TOKEN, IMMICH_API_KEY
+        # BRIDGE_TOKEN, DISPLAY_TOKEN, HA_TOKEN, IMMICH_API_KEY, OIDC_CLIENT_SECRET
         envFrom:
           - secretRef:
               name: lenovo-diplayer-secret
@@ -111,6 +120,20 @@ route:
             port: http
 
 persistence:
+  data:
+    type: persistentVolumeClaim
+    storageClass: longhorn
+    accessMode: ReadWriteOnce
+    suffix: data
+    size: 1Gi
+    # A new PVC fills from the latest Kopiur snapshot (Restore lenovo-diplayer-data,
+    # kopiur-backup source in the Argo app), or comes up empty on a first install.
+    dataSourceRef:
+      apiGroup: kopiur.home-operations.com
+      kind: Restore
+      name: lenovo-diplayer-data
+    globalMounts:
+      - path: /data
   # Album covers looked up on Deezer/iTunes. A cache the app rebuilds: no PVC.
   cache:
     type: emptyDir

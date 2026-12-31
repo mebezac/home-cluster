@@ -182,6 +182,13 @@ identity_providers:
         rules:
           - policy: two_factor
             subject: group:apps_admin
+      # Desk clock settings: admins only, with 2FA. The page decides which lights and
+      # plugs anyone at the clock can switch.
+      clock_admins:
+        default_policy: deny
+        rules:
+          - policy: two_factor
+            subject: group:apps_admin
     claims_policies:
       all:
         id_token:
@@ -778,6 +785,27 @@ identity_providers:
           - "http://127.0.0.1"
           - "mdone://oidc-callback"
         scopes: ["openid", "profile", "email"]
+        response_types: ["code"]
+        grant_types: ["authorization_code"]
+        access_token_signed_response_alg: "none"
+        userinfo_signed_response_alg: "none"
+        token_endpoint_auth_method: "client_secret_basic"
+      # Desk clock (lenovo-diplayer namespace, clock.laboratory.casa/admin). Confidential
+      # client (secret in the 1Password item lenovo-diplayer-secret), client_secret_basic +
+      # PKCE S256. Only the admin page signs in; the clock itself uses DISPLAY_TOKEN.
+      # The app also checks for apps_admin in the id_token (claims_policy all).
+      - client_id: "uc0Az_DBEs_K8.~dygVtcaf-6amjRvhxJ8WsC-JhNsZWAganDVUzVmQG6py27T1xlpuxL4jl"
+        client_name: "Desk clock"
+        client_secret: "$pbkdf2-sha512$310000$lsHyepAAsOgBk9GTDlNd6w$ZxbMPOEips3nJXpFTk8JABvYWzFltENDeZR1vniBclgRdUtVTHbumGlA9WPkNK/tKPJy.xEVPkxMfFdlFr/zGA"
+        claims_policy: "all"
+        public: false
+        authorization_policy: "clock_admins"
+        consent_mode: "implicit"
+        require_pkce: true
+        pkce_challenge_method: "S256"
+        redirect_uris:
+          - "https://clock.laboratory.casa/admin/callback"
+        scopes: ["openid", "profile", "groups"]
         response_types: ["code"]
         grant_types: ["authorization_code"]
         access_token_signed_response_alg: "none"

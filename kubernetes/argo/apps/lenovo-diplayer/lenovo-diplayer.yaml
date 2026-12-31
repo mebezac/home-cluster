@@ -19,7 +19,18 @@ spec:
         releaseName: lenovo-diplayer
         valueFiles:
           - $lenovo-diplayer-repo/kubernetes/apps/lenovo-diplayer/lenovo-diplayer/values.yaml
-    # No Kopiur source: the app has no PVC (stateless; its only volume is an emptyDir cache).
+    # Kopiur backups of lenovo-diplayer-data (kubernetes/charts/kopiur-backup).
+    - repoURL: https://github.com/mebezac/home-cluster.git
+      path: kubernetes/charts/kopiur-backup
+      targetRevision: main
+      helm:
+        releaseName: lenovo-diplayer-data-backup
+        valuesObject:
+          pvc: lenovo-diplayer-data
+          mover:
+            runAsUser: 3000
+          restore:
+            enabled: true
   destination:
     name: in-cluster
     namespace: lenovo-diplayer
