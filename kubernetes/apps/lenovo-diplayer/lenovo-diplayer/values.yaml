@@ -11,6 +11,7 @@
 # No Authelia: a kiosk browser and a background bridge cannot do an SSO login, and the
 # app has no OIDC. It checks its own tokens instead: DISPLAY_TOKEN for the page (the
 # clock opens https://clock.laboratory.casa/?token=...) and BRIDGE_TOKEN for the bridge.
+# DISPLAY_TOKEN also opens the camera pictures, so it stays on the clock only.
 #
 # Stateless: what Tidal is doing lives in memory, so ONE replica (Recreate), and there
 # is no PVC and no backup. The cover cache is an emptyDir the app refills by itself.
@@ -32,7 +33,7 @@ controllers:
       app:
         image:
           repository: git.laboratory.casa/zac/lenovo-diplayer
-          tag: v0.1.2@sha256:01c1a768c2ec01585ef158c3e2cfa5f7d5a7dc2a8a3efa489659cc1a9ae59e5b
+          tag: v0.2.0@sha256:6d4f697b6756141b6bfa68a339db104fb30736f5cf8e777ceaa7ecc855e83b8a
         env:
           TZ: America/New_York
           HOST: 0.0.0.0
@@ -43,7 +44,20 @@ controllers:
           # the app shows every album that account has been added to.
           ARTWORK_CACHE_DIR: /cache/artwork
           PHOTO_INTERVAL_SECONDS: "30"
-        # BRIDGE_TOKEN, DISPLAY_TOKEN, IMMICH_API_KEY
+          # Cameras, readings and the printer come through Home Assistant, not from
+          # Frigate itself, whose in-cluster port is an admin API with no login.
+          # HA_TOKEN belongs to a non-admin account made for this display.
+          HA_URL: http://homeassistant.homeassistant.svc.cluster.local:8123
+          HA_CAMERAS: "front_porch:Front porch,side_porch:Side porch,garage:Garage,fish_cam:Fish cam"
+          # Frigate zones: zone_0 is the front porch entry, zone_1 the side walkway.
+          HA_VISITS: "binary_sensor.zone_0_person_occupancy:front_porch,binary_sensor.zone_1_person_occupancy:side_porch"
+          HA_OUTDOOR_TEMPERATURE: sensor.back_yard_outdoor_air_quality_temperature
+          HA_CO2: sensor.indoor_air_quality_carbon_dioxide
+          HA_COFFEE: aiden
+          HA_PRINTER: a1_*
+          HA_ALERTS: "binary_sensor.water_leak_xs_sensor_water_leak_detected:Water leak detected"
+          GATUS_URL: http://gatus.observability.svc.cluster.local:8080
+        # BRIDGE_TOKEN, DISPLAY_TOKEN, HA_TOKEN, IMMICH_API_KEY
         envFrom:
           - secretRef:
               name: lenovo-diplayer-secret
