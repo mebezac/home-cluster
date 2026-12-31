@@ -33,7 +33,7 @@ controllers:
       app:
         image:
           repository: git.laboratory.casa/zac/lenovo-diplayer
-          tag: v0.2.0@sha256:6d4f697b6756141b6bfa68a339db104fb30736f5cf8e777ceaa7ecc855e83b8a
+          tag: v0.2.2@sha256:d0ff803bc2b9e45435015284f2368089d376fbba2107955f942744879a76f47c
         env:
           TZ: America/New_York
           HOST: 0.0.0.0
