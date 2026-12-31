@@ -159,8 +159,8 @@ identity_providers:
             subject: group:apps_admin
           - policy: one_factor
             subject: group:apps_user
-      # OpenCloud (files.laboratory.casa): admins with 2FA, household members with
-      # one factor. Everyone else is denied. OpenCloud maps the same two groups to
+      # OpenCloud (files.laboratory.casa) and TREK: admins with 2FA, household members
+      # with one factor. Everyone else is denied. OpenCloud maps the same two groups to
       # its admin/user roles (proxy.role_assignment in the 1Password item opencloud-config).
       opencloud_users:
         default_policy: deny
@@ -468,7 +468,7 @@ identity_providers:
         client_name: "TREK"
         client_secret: "$pbkdf2-sha512$310000$YKfem6JQ7.3VPqLdYteqZA$hEYEpaLSxCHI6rc7EE9m8yvFaj8HWSkoG0uisKLV7u36JuM.fRxUjfkwm4F/oy2kEm.hOcZLCfPZIwPp2j3Ujg"
         public: false
-        authorization_policy: "one_factor"
+        authorization_policy: "opencloud_users"
         consent_mode: "implicit"
         require_pkce: true
         pkce_challenge_method: "S256"

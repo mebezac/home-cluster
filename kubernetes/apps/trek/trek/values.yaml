@@ -37,7 +37,9 @@ controllers:
           NODE_ENV: production
           PORT: 3000
           APP_URL: https://trek.laboratory.casa
-          TRUST_PROXY: "1"
+          # Two hops: cloudflared, then Envoy. With 1, every outside visitor would share the
+          # tunnel pod's IP in the audit log and the per-IP rate limits.
+          TRUST_PROXY: "2"
           ALLOW_INTERNAL_NETWORK: "true"
           # Opt out of TREK's hosted search/routing/place-details services (5.1.0+):
           # no install key registration or request reporting to the upstream project.
@@ -52,7 +54,7 @@ controllers:
           OIDC_ADMIN_CLAIM: groups
           OIDC_ADMIN_VALUE: apps_admin
           # SSO only: replaces the UI-only "no password registration" toggle and turns
-          # off password login (the one user is an OIDC admin). Audit 2026-10-22.
+          # off password login. Who may sign in: the TREK client's policy in authelia-config.yaml.
           OIDC_ONLY: "true"
           # Authelia puts the display name in `name` (TREK's default); only used at account creation.
           OIDC_USERNAME_CLAIM: preferred_username
@@ -102,10 +104,12 @@ service:
         port: 3000
 route:
   app:
+    # External so other users can reach it. No Authelia forward auth: TREK logs in through
+    # OIDC, and forward auth would block the MCP server, share links and the mobile app.
     hostnames:
       - trek.laboratory.casa
     parentRefs:
-      - name: envoy-internal
+      - name: envoy-external
         namespace: network
         sectionName: https
     rules:
