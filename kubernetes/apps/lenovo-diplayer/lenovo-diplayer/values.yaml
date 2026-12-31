@@ -33,7 +33,7 @@ controllers:
       app:
         image:
           repository: git.laboratory.casa/zac/lenovo-diplayer
-          tag: v0.2.2@sha256:d0ff803bc2b9e45435015284f2368089d376fbba2107955f942744879a76f47c
+          tag: v0.2.4@sha256:04e211d5f6d50a89f1ea3cff54284188fbe5936ecfc201984c1f9619dbf6dfb4
         env:
           TZ: America/New_York
           HOST: 0.0.0.0
@@ -52,7 +52,6 @@ controllers:
           # Frigate zones: zone_0 is the front porch entry, zone_1 the side walkway.
           HA_VISITS: "binary_sensor.zone_0_person_occupancy:front_porch,binary_sensor.zone_1_person_occupancy:side_porch"
           HA_OUTDOOR_TEMPERATURE: sensor.back_yard_outdoor_air_quality_temperature
-          HA_CO2: sensor.indoor_air_quality_carbon_dioxide
           HA_COFFEE: aiden
           HA_PRINTER: a1_*
           HA_ALERTS: "binary_sensor.water_leak_xs_sensor_water_leak_detected:Water leak detected"
