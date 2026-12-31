@@ -58,6 +58,12 @@ controllers:
           OIDC_ONLY: "true"
           # Authelia puts the display name in `name` (TREK's default); only used at account creation.
           OIDC_USERNAME_CLAIM: preferred_username
+          # Booking mail import: Cloudflare Email Routing on trek.casa -> Email Worker (both in
+          # cloudflare-terraform) -> signed POST to /api/mail-ingest/inbound. The signing key,
+          # MAIL_INGEST_WEBHOOK_SECRET in trek-secret, must match the Worker's. The import itself
+          # is switched on in TREK under Admin > Settings.
+          MAIL_INGEST_TRANSPORT: webhook
+          MAIL_INGEST_ADDRESS_TEMPLATE: plans+{token}@trek.casa
         envFrom:
           - secretRef:
               name: trek-secret
