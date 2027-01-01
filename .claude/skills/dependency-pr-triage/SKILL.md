@@ -407,9 +407,11 @@ overview grouped by tier, flag every grouped dependency explicitly, then go
 Then let the user decide. They drive — you're surfacing the decision, not making
 it for them. Support at least these outcomes:
 
-- **Merge it** → `gh pr merge <n> --squash --admin`. The `--admin` is needed since
-  2026-12-28: a ruleset lets only admins and Renovate change `main`, and it blocks a
-  plain merge. It also skips failed checks, so look at `gh pr checks <n>` first.
+- **Merge it** → `gh pr merge <n> --squash --admin`. `--admin` is needed because a
+  ruleset (2026-12-28) blocks changes to `main`, so each PR reads `BLOCKED`. Three
+  actors may bypass it: admins, Renovate, and the bot `lab-casa-reme`, which may
+  merge PRs but not push to `main`. `--admin` also skips failed checks, so look at
+  `gh pr checks <n>` first.
   This repo squash-merges Renovate
   PRs (preserves the semantic-commit title with the PR number) and auto-deletes
   the branch. Merging ships it via ArgoCD — confirm before merging anything 🛑.
