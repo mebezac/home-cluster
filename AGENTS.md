@@ -85,7 +85,7 @@ spec:
       ref: <app-name>-repo
     - repoURL: ghcr.io/bjw-s-labs/helm
       chart: app-template
-      targetRevision: 5.4.0
+      targetRevision: 5.5.2
       helm:
         releaseName: <app-name>
         valueFiles:
@@ -105,7 +105,7 @@ spec:
 **Key points:**
 
 - Always use `ghcr.io/bjw-s-labs/helm` as the chart repository (NOT `https://bjw-s.github.io/helm-charts/`)
-- Standard app-template version is **5.4.0** (confirm with `grep -rh 'chart: app-template' -A1 kubernetes/argo/apps/`)
+- Standard app-template version is **5.5.2** (confirm with `grep -rh 'chart: app-template' -A1 kubernetes/argo/apps/`)
 - The `ref` name must match the pattern `<app-name>-repo`
 - Value files are referenced using `$<app-name>-repo/...` syntax
 
