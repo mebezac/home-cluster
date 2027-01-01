@@ -107,7 +107,7 @@ podSpecs:
     containers:
       - name: main
         # changelog: GH releases opentofu/opentofu v<tag> for the CLI, containers/tofu-runner/Dockerfile history for the base
-        image: ghcr.io/mebezac/tofu-runner:1.13.13@sha256:d1173efb3c4581e33efddf0658caf8d229f6990b2bc9caaec36795667bfa9f01
+        image: ghcr.io/mebezac/tofu-runner:1.13.13@sha256:929774141c07fc83980b68159919fea06fe13010b2cf1ba99b78cea13539100f
         imagePullPolicy: IfNotPresent
         envFrom:
           - secretRef:
@@ -162,7 +162,7 @@ podSpecs:
     containers:
       - name: main
         # changelog: GH releases opentofu/opentofu v<tag> for the CLI, containers/tofu-runner/Dockerfile history for the base
-        image: ghcr.io/mebezac/tofu-runner:1.13.13@sha256:d1173efb3c4581e33efddf0658caf8d229f6990b2bc9caaec36795667bfa9f01
+        image: ghcr.io/mebezac/tofu-runner:1.13.13@sha256:929774141c07fc83980b68159919fea06fe13010b2cf1ba99b78cea13539100f
         imagePullPolicy: IfNotPresent
         envFrom:
           - secretRef:
