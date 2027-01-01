@@ -44,7 +44,7 @@ controllers:
         image:
           repository: docker.io/zwavejs/zwave-js-ui
           # changelog: CHANGELOG.md in repo root; patch releases are usually just zwave-js / @zwave-js/server bumps. Check zwave-js/zwave-js-server src/lib/const.ts (tags have no "v"): min/maxSchemaVersion must still cover HA's zwave-js-server-python MIN/MAX_SERVER_SCHEMA_VERSION (the protocol on :3000)
-          tag: 11.28.1@sha256:3cb6d586b87213e376a91705ad0ad1bbf22e30189e2e26c63e3aadfce79b2f5e
+          tag: 11.29.0@sha256:d542105530f3a49e3ae293a85915fcd9f04852e2a15af73c5a2d95c84a25deda
         probes:
           liveness: &probes
             enabled: true
