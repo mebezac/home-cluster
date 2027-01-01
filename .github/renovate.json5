@@ -62,7 +62,7 @@
       group: {
         commitMessageTopic: "{{{groupName}}} group",
       },
-      matchPackageNames: ["/argo-cd/", "quay.io/argoproj/argocd"],
+      matchPackageNames: ["/argo-cd/", "quay.io/argoproj/argocd", "ghcr.io/oliver006/redis_exporter"],
     },
     {
       description: [
@@ -101,6 +101,21 @@
         commitMessageTopic: "{{{groupName}}} group",
       },
       matchPackageNames: ["/silence-operator/"],
+    },
+    {
+      description: [
+        "prometheus-redis-exporter Group",
+        "Our image tag (values.yaml) overrides the chart appVersion; keep the chart and image in lockstep in one PR.",
+      ],
+      groupName: "prometheus-redis-exporter",
+      matchDatasources: ["docker", "helm"],
+      group: {
+        commitMessageTopic: "{{{groupName}}} group",
+      },
+      matchPackageNames: [
+        "ghcr.io/prometheus-community/charts/prometheus-redis-exporter",
+        "oliver006/redis_exporter",
+      ],
     },
     {
       description: [
