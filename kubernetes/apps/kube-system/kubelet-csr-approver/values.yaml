@@ -11,7 +11,7 @@ maxExpirationSeconds: "31622400" # 366 days
 image:
   repository: ghcr.io/postfinance/kubelet-csr-approver
   # changelog: GH releases postfinance/kubelet-csr-approver; image.tag overrides chart appVersion so keep equal to kubernetes/argo/apps/kube-system/kubelet-csr-approver.yaml
-  tag: v1.2.16@sha256:3a09df2f9e1e628863fccbe5479e63b11bbc1f411c82134ee975778e1a25b5e6
+  tag: v1.3.0@sha256:5d517108fa781da3e2735da0e651582510bc65dbf3bbe2d02c78e848caf5b270
 resources:
   requests:
     cpu: 10m
