@@ -25,7 +25,7 @@ controllers:
         image:
           repository: ghcr.io/ozark-connect/network-optimizer
           # changelog: GH releases Ozark-Connect/NetworkOptimizer (Renovate truncates the body - read each minor directly). Both images ship in lockstep from one compose file; bump network-optimizer and speedtest together. Schema: EF Core SQLite migrations in src/NetworkOptimizer.Storage/Migrations run at start, forward-only - diff that dir between tags (compare API truncates at 300 files); rollback = Kopiur restore
-          tag: 2.12.9@sha256:12d998792fa9d9335d8e0ec30ee5b57c1fc0f346535a9f17532ed0cc1b79b607
+          tag: 2.12.13@sha256:c5506aade5ba062d25e10ecd03e439c927dec01cf8a5194d8b7027bf95989da8
         env:
           TZ: America/New_York
           BIND_LOCALHOST_ONLY: "false"
@@ -110,7 +110,7 @@ controllers:
         image: &speedtest-image
           repository: ghcr.io/ozark-connect/speedtest
           # Keep this image and network-optimizer on the same release.
-          tag: 2.12.9@sha256:7b64ce6f8d594c183415bf07f3d2e4d536278ca53caef589e4cd2ff918cd8ca1
+          tag: 2.12.13@sha256:c4fcad1e255bdf500bc42f92c5f45efe35a3fa0b1588e8b57fc31b8a82dbf13e
         command: [nginx]
         args: [-c, /etc/nginx/speedtest-health.conf, -g, "daemon off;"]
         securityContext:
