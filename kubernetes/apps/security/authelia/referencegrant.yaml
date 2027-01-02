@@ -60,6 +60,10 @@ spec:
     - group: gateway.envoyproxy.io
       kind: SecurityPolicy
       namespace: castopod
+    # policy lives in kubernetes/apps/bookbridge/bookbridge/authelia.yaml
+    - group: gateway.envoyproxy.io
+      kind: SecurityPolicy
+      namespace: bookbridge
   to:
     - group: ""
       kind: Service

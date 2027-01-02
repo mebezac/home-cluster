@@ -1,0 +1,176 @@
+---
+# BookBridge: keeps one reading position between an audiobook in Audiobookshelf and its EPUB in
+# Calibre NextGen. The e-reader does not talk to BookBridge: it syncs with NextGen's KOSync
+# server, and BookBridge reads and writes the same position there. A hobby app: no alerts,
+# standard Kopiur tier.
+defaultPodOptions:
+  automountServiceAccountToken: false
+  affinity:
+    # Only the talmacs (12 cores, 32 GB each): aligning a book keeps 4 cores busy for minutes,
+    # which is every core of a Wyse (J5005, no AVX, never tested).
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: In
+                values: [talmac-01, talmac-02, talmac-03]
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 3000
+    runAsGroup: 3000
+    fsGroup: 3000
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile: { type: RuntimeDefault }
+
+controllers:
+  bookbridge:
+    annotations:
+      reloader.stakater.com/auto: "true"
+    # SQLite and an in-process job queue on one ReadWriteOnce volume: never two pods.
+    strategy: Recreate
+    containers:
+      app:
+        image:
+          repository: ghcr.io/cporcellijr/bookbridge
+          # changelog: GH releases cporcellijr/bookbridge. Alembic migrates /data/database.db at
+          # start and is one-way: take a Kopiur snapshot before a minor or major.
+          tag: 7.18.0@sha256:a1c6cbb61291a86ef406a745af7075e59c4f07dc2faa779dff0aa5076fdb4b06
+        env:
+          TZ: America/New_York
+          # The image's HOME is /root, which uid 3000 cannot write.
+          HOME: /tmp
+          HF_HOME: /data/models/huggingface
+          # Read from here at every start.
+          SESSION_COOKIE_SECURE: "true"
+          ALIGN_THREADS: "4"
+          # Everything below only seeds the database on the FIRST start. After that the Settings
+          # page wins and a change here does nothing: change it in the UI too.
+          ABS_SERVER: http://audiobookshelf.audiobookshelf.svc.cluster.local
+          # Empty: do not create a "Synced with KOReader" collection in Audiobookshelf.
+          ABS_COLLECTION_NAME: ""
+          # Relay through NextGen's KOSync server, not BookBridge's own. `basic` because NextGen
+          # app passwords work with HTTP Basic.
+          KOSYNC_ENABLED: "true"
+          KOSYNC_SERVER: http://calibre-nextgen.calibre-nextgen.svc.cluster.local:8083/kosync
+          KOSYNC_AUTH_METHOD: basic
+          # "CWA" is NextGen's OPDS catalog, the source of the EPUBs. CWA_SYNC is Kobo sync.
+          CWA_ENABLED: "true"
+          CWA_SERVER: http://calibre-nextgen.calibre-nextgen.svc.cluster.local:8083
+          CWA_SYNC_ENABLED: "false"
+          READEST_ENABLED: "false"
+          # Single sign-on: Authelia's Remote-User header logs in the BookBridge user with the
+          # same name (it does not create users). Trusted only from the pod CIDR (podSubnets in
+          # kubernetes/bootstrap/talos/all/10-cluster.yaml), and ./networkpolicy.yaml lets only
+          # the Envoy proxies connect.
+          REMOTE_AUTH_ENABLED: "true"
+          REMOTE_AUTH_HEADER: Remote-User
+          REMOTE_AUTH_TRUSTED_PROXIES: 10.69.0.0/16
+          # Empty: no diagnostics upload, and no prompt for it.
+          DIAGNOSTICS_ENDPOINT_URL: ""
+        envFrom:
+          # BOOKBRIDGE_SECRET_KEY encrypts the passwords and tokens in the database. With another
+          # key they read as empty and must be entered again.
+          - secretRef:
+              name: bookbridge-secret
+        probes:
+          # /healthcheck needs no login. It answers 302 to /setup until the first admin exists,
+          # which the kubelet accepts; /api/health answers 503 until then. The port stays closed
+          # while start.sh migrates the database, and upstream allows 30 min for that (a VACUUM
+          # after some updates). A restart in the middle starts it again.
+          startup:
+            enabled: true
+            custom: true
+            spec:
+              httpGet: &health
+                path: /healthcheck
+                port: &port 5757
+              periodSeconds: 10
+              timeoutSeconds: 5
+              failureThreshold: 180
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet: *health
+              periodSeconds: 10
+              timeoutSeconds: 5
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              tcpSocket:
+                port: *port
+              periodSeconds: 30
+              timeoutSeconds: 5
+              failureThreshold: 5
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: { drop: ["ALL"] }
+        resources:
+          # Local test of 7.18.0, process memory without file cache: 130Mi at start, 270Mi idle
+          # after one book. Peak while a book is aligned: 440Mi with QuartzNet, and 2.3Gi when it
+          # falls back to Whisper with a single-file .m4b (45-minute pieces). Keep room above
+          # that: an OOM kill restarts the same job without end. Re-measure after 14 days.
+          requests:
+            cpu: 10m
+            memory: 384Mi
+          limits:
+            memory: 4Gi
+
+service:
+  app:
+    controller: bookbridge
+    ports:
+      http:
+        port: *port
+
+route:
+  app:
+    # No OIDC upstream: Authelia forward auth (./authelia.yaml). bookbridge.* has no dash, so
+    # only apps_admin gets in.
+    labels:
+      auth: authelia
+    annotations:
+      # Hobby app: on the gatus page, but no alert (GatusEndpointDown skips group hobby).
+      gatus.home-operations.com/endpoint: |-
+        group: hobby
+    hostnames:
+      - bookbridge.laboratory.casa
+    parentRefs:
+      - name: envoy-internal
+        namespace: network
+        sectionName: https
+    rules:
+      - backendRefs:
+          - identifier: app
+            port: http
+
+persistence:
+  data:
+    type: persistentVolumeClaim
+    suffix: data
+    storageClass: longhorn
+    accessMode: ReadWriteOnce
+    # Database, EPUB copies, logs (max 60 MB) and the alignment models (150 MB).
+    size: 1Gi
+    # A new PVC fills from the latest Kopiur snapshot (Restore bookbridge-data, kopiur-backup
+    # source in the Argo app), or comes up empty on a first install.
+    dataSourceRef:
+      apiGroup: kopiur.home-operations.com
+      kind: Restore
+      name: bookbridge-data
+    globalMounts:
+      - path: /data
+  audio-cache:
+    # The audiobook while it is aligned, downloaded again if it is lost. Up to 170 MB per hour of
+    # 64 kbps audio (the source plus 16 kHz WAV pieces when Whisper has to do it).
+    type: emptyDir
+    sizeLimit: 10Gi
+    globalMounts:
+      - path: /data/audio_cache
+  tmp:
+    type: emptyDir
+    globalMounts:
+      - path: /tmp
