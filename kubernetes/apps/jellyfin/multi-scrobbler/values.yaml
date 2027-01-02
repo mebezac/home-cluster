@@ -21,7 +21,7 @@ controllers:
           # changelog: GH releases FoxxMD/multi-scrobbler. Distroless since 0.21.0 (no shell; the
           # -debug tags add one). The SQLite DB in /config migrates itself and keeps a copy first.
           repository: ghcr.io/foxxmd/multi-scrobbler
-          tag: 0.21.7@sha256:7c4925fd2ea9e50e2ce1926a8e91e45e87a10af5806f53c60ff90018e1d54ad6
+          tag: 0.21.8@sha256:7c9040c847d6cb09ba66fcd5afc1a1e639fa63ae4927677565000e71537cd8a8
         env:
           TZ: America/New_York
           BASE_URL: https://scrobble.laboratory.casa
