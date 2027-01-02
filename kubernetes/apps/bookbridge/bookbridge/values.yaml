@@ -15,6 +15,15 @@ defaultPodOptions:
               - key: kubernetes.io/hostname
                 operator: In
                 values: [talmac-01, talmac-02, talmac-03]
+    # Never beside BirdNET-Go: on one node the two inference thread pools starve each other
+    # (2027-01-02: BirdNET-Go went from 1 to 8 cores and 50 to 620 ms per inference, the book took 42 min).
+    podAntiAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - topologyKey: kubernetes.io/hostname
+          namespaces: [birdnet-go]
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: birdnet-go
   securityContext:
     runAsNonRoot: true
     runAsUser: 3000
