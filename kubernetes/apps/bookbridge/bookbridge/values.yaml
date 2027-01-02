@@ -44,7 +44,7 @@ controllers:
           repository: ghcr.io/cporcellijr/bookbridge
           # changelog: GH releases cporcellijr/bookbridge. Alembic migrates /data/database.db at
           # start and is one-way: take a Kopiur snapshot before a minor or major.
-          tag: 7.18.0@sha256:a1c6cbb61291a86ef406a745af7075e59c4f07dc2faa779dff0aa5076fdb4b06
+          tag: 7.19.0@sha256:350187efcefe3d0a738a63af675547400532eef078b40b675d5452b8df5c0407
         env:
           TZ: America/New_York
           # The image's HOME is /root, which uid 3000 cannot write.
@@ -56,6 +56,8 @@ controllers:
           # Everything below only seeds the database on the FIRST start. After that the Settings
           # page wins and a change here does nothing: change it in the UI too.
           ABS_SERVER: http://audiobookshelf.audiobookshelf.svc.cluster.local
+          # *_WEB_URL: the address the links in the UI open.
+          ABS_WEB_URL: https://audiobookshelf.laboratory.casa
           # Empty: do not create a "Synced with KOReader" collection in Audiobookshelf.
           ABS_COLLECTION_NAME: ""
           # Relay through NextGen's KOSync server, not BookBridge's own. `basic` because NextGen
@@ -66,6 +68,7 @@ controllers:
           # "CWA" is NextGen's OPDS catalog, the source of the EPUBs. CWA_SYNC is Kobo sync.
           CWA_ENABLED: "true"
           CWA_SERVER: http://calibre-nextgen.calibre-nextgen.svc.cluster.local:8083
+          CWA_WEB_URL: https://books.laboratory.casa
           CWA_SYNC_ENABLED: "false"
           READEST_ENABLED: "false"
           # Single sign-on: Authelia's Remote-User header logs in the BookBridge user with the
