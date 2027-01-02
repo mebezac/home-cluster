@@ -119,6 +119,13 @@ spec:
         connectionLimit: 20
         passwordSecret:
           name: pg-role-reckage
+      - name: lenovo_diplayer
+        ensure: present
+        login: true
+        inherit: true
+        connectionLimit: 20
+        passwordSecret:
+          name: pg-role-lenovo-diplayer
       - name: grafana
         ensure: present
         login: true

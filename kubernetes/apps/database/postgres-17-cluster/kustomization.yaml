@@ -16,6 +16,7 @@ resources:
   - roles/gatus.externalsecret.yaml
   - roles/pcab.externalsecret.yaml
   - roles/reckage.externalsecret.yaml
+  - roles/pg-role-lenovo-diplayer.externalsecret.yaml
   - roles/grafana.externalsecret.yaml
   - roles/lychee.externalsecret.yaml
   - roles/n8n.externalsecret.yaml

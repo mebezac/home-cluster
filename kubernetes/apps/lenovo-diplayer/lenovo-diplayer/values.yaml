@@ -2,11 +2,12 @@
 # Smart Clock 2 on the office desk (git.laboratory.casa/zac/lenovo-diplayer). It shows
 # what Tidal plays on the Mac, with touch controls, and Immich photos otherwise.
 #
-# Three parties talk to it, all through envoy-internal:
+# Four parties talk to it, all through envoy-internal:
 #   - the clock's kiosk browser: the page, covers and photos, and a WebSocket (/ws/display);
 #   - the bridge on the Mac: one outbound WebSocket (/ws/bridge) that carries Tidal's
 #     state up and play/pause/skip/volume commands down;
-#   - a browser on /admin, the settings page.
+#   - a browser on /admin, the settings page;
+#   - AI agents, with a token made on /admin: MCP on /mcp, plain HTTP on /agent/v1.
 # The clock needs UniFi rule "IoT clock to envoy 443" (unifi-tofu).
 #
 # /admin signs in through the app's own Authelia OIDC (client "Desk clock", admins with
@@ -15,6 +16,9 @@
 # https://clock.laboratory.casa/?token=...) and BRIDGE_TOKEN for the bridge.
 # DISPLAY_TOKEN also opens the camera pictures and switches whatever /admin has put on
 # a controls screen, so it stays on the clock only.
+#
+# Agents' tokens (only their SHA-256) and what they build live in the central PostgreSQL
+# (database lenovo_diplayer). Without it the display goes on and agents get a 503.
 #
 # What Tidal is doing lives in memory, so ONE replica (Recreate). The only state on disk
 # is the settings file from /admin (PVC, Kopiur backup); once it exists it wins over
@@ -37,7 +41,7 @@ controllers:
       app:
         image:
           repository: git.laboratory.casa/zac/lenovo-diplayer
-          tag: v0.4.0@sha256:ad0049b3b33906eff743bbea9ea7bc02af75961e8b8f874d68b93ffe17ce2661
+          tag: v0.5.0@sha256:029db1f2b313a634a1cd39e6ea290111444965255dbb262bf2fd689e4631a77c
         env:
           TZ: America/New_York
           HOST: 0.0.0.0
@@ -65,7 +69,9 @@ controllers:
           HA_PRINTER: a1_*
           HA_ALERTS: "binary_sensor.water_leak_xs_sensor_water_leak_detected:Water leak detected"
           GATUS_URL: http://gatus.observability.svc.cluster.local:8080
-        # BRIDGE_TOKEN, DISPLAY_TOKEN, HA_TOKEN, IMMICH_API_KEY, OIDC_CLIENT_SECRET
+          # The browser below, which draws pictures of the display for agents.
+          CHROME_URL: http://127.0.0.1:9222
+        # DATABASE_URL, BRIDGE_TOKEN, DISPLAY_TOKEN, HA_TOKEN, IMMICH_API_KEY, OIDC_CLIENT_SECRET
         envFrom:
           - secretRef:
               name: lenovo-diplayer-secret
@@ -97,7 +103,38 @@ controllers:
               - ALL
         resources:
           requests: { cpu: 10m, memory: 64Mi }
-          limits: { memory: 256Mi }
+          limits: { memory: 384Mi }
+      # Opens this server's own page and photographs it, so agents see what they made.
+      # It runs HTML that agents wrote, so it gets no secrets, and its debugging port is
+      # on loopback only: whoever reaches that port controls the browser. The image's own
+      # start script would open it to the network, hence the command here.
+      # No Chrome sandbox: it needs privileges that PodSecurity restricted forbids.
+      browser:
+        image:
+          repository: docker.io/chromedp/headless-shell
+          tag: 160.0.8195.45@sha256:4e0b5aa7371da0f37d5aec4287254ee074753ad220a25206332a11459ae2e0b0
+        command: ["/headless-shell/headless-shell"]
+        args:
+          - --no-sandbox
+          - --use-gl=angle
+          - --use-angle=swiftshader
+          - --remote-debugging-address=127.0.0.1
+          - --remote-debugging-port=9222
+          - --user-data-dir=/tmp/chrome
+          - --disable-dev-shm-usage
+          - --webrtc-ip-handling-policy=disable_non_proxied_udp
+        env:
+          HOME: /tmp
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+        resources:
+          # 150Mi after twenty pictures in a row (local test, 2027-01-02).
+          requests: { cpu: 10m, memory: 192Mi }
+          limits: { memory: 768Mi }
 
 service:
   app:
@@ -132,11 +169,22 @@ persistence:
       apiGroup: kopiur.home-operations.com
       kind: Restore
       name: lenovo-diplayer-data
-    globalMounts:
-      - path: /data
+    advancedMounts:
+      lenovo-diplayer:
+        app:
+          - path: /data
   # Album covers looked up on Deezer/iTunes. A cache the app rebuilds: no PVC.
   cache:
     type: emptyDir
     sizeLimit: 256Mi
-    globalMounts:
-      - path: /cache
+    advancedMounts:
+      lenovo-diplayer:
+        app:
+          - path: /cache
+  browser:
+    type: emptyDir
+    sizeLimit: 256Mi
+    advancedMounts:
+      lenovo-diplayer:
+        browser:
+          - path: /tmp
