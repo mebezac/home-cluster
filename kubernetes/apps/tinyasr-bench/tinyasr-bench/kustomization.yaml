@@ -1,0 +1,11 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+configMapGenerator:
+  - name: tinyasr-bench-config
+    files:
+      - fetch.sh
+      - bench.sh
+      - main.rs
+      - Cargo.toml
+    options:
+      disableNameSuffixHash: true

@@ -1,0 +1,106 @@
+---
+# TEMPORARY one-time speed test of tinyasr (https://github.com/dkaraush/tinyasr), a CPU speech
+# to text library, on one i7-8700B node (AVX2) and one J5005 node (no AVX, slow code path).
+# Read the results, then delete this app:
+#   kubectl -n tinyasr-bench logs job/tinyasr-bench-i7 -c app
+#   kubectl -n tinyasr-bench logs job/tinyasr-bench-j5005 -c app
+# The work directory is in memory: the talmac USB disks stall under heavy writes.
+# CPU requests are low so that other pods win when a node is busy.
+defaultPodOptions:
+  automountServiceAccountToken: false
+  restartPolicy: Never
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 3000
+    runAsGroup: 3000
+    fsGroup: 3000
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile: { type: RuntimeDefault }
+
+controllers:
+  i7:
+    type: job
+    job: &job
+      backoffLimit: 0
+      activeDeadlineSeconds: 3600
+    pod:
+      nodeSelector:
+        kubernetes.io/hostname: talmac-03
+    initContainers:
+      fetch: &fetch
+        image:
+          repository: docker.io/linuxserver/ffmpeg
+          tag: 9.1-cli-ls97@sha256:d5c3ca661ad11b511a344bfcb6e2b6c090387f88fc6f0b6008c6f8d15a0aa0f2
+        command: [/bin/sh, /config/fetch.sh]
+        env:
+          TINYASR_COMMIT: 82df8aaa266baacd80f54f80459028dd24e55b31
+          AUDIO_URL: https://www.nasa.gov/wp-content/uploads/2026/12/ep449-artemis-geology-training.mp3
+        securityContext: &containerSecurity
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+        resources:
+          requests:
+            cpu: 10m
+            memory: 256Mi
+          limits:
+            memory: 1Gi
+    containers:
+      app:
+        image: &rust
+          repository: docker.io/library/rust
+          tag: 1.100.1-slim-bookworm@sha256:47145dcd375f5f2a29b245a79009b5a341c6001cf42e9bff5f5e5ab9f4abf16a
+        command: &command [/bin/sh, /config/bench.sh]
+        env:
+          HOME: /work
+          CARGO_HOME: /work/cargo
+          RUNS: 1:4:600 2:4:600 4:4:600 6:4:600 1:4:600 2:4:600 4:4:600 6:4:600
+        securityContext: *containerSecurity
+        resources:
+          requests:
+            cpu: 50m
+            memory: 1Gi
+          limits:
+            cpu: "6"
+            memory: 2Gi
+  j5005:
+    type: job
+    job: *job
+    pod:
+      nodeSelector:
+        kubernetes.io/hostname: wyse-5070-01-talos-k3s-worker-01
+    initContainers:
+      fetch: *fetch
+    containers:
+      app:
+        image: *rust
+        command: *command
+        env:
+          HOME: /work
+          CARGO_HOME: /work/cargo
+          # At most 3 of the 4 cores: this node also runs normal workloads.
+          RUNS: 1:4:120 2:4:120 3:4:300 3:1:120 3:4:300
+        securityContext: *containerSecurity
+        resources:
+          requests:
+            cpu: 50m
+            memory: 1Gi
+          limits:
+            cpu: "3"
+            memory: 2Gi
+
+persistence:
+  config:
+    type: configMap
+    name: tinyasr-bench-config
+    globalMounts:
+      - path: /config
+        readOnly: true
+  work:
+    type: emptyDir
+    medium: Memory
+    sizeLimit: 1Gi
+    globalMounts:
+      - path: /work
