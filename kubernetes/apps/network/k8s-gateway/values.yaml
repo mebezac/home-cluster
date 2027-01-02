@@ -1,8 +1,8 @@
 fullnameOverride: k8s-gateway
-# Upstream moved to Codeberg (the GitHub repo is a read-only mirror).
-# changelog: codeberg.org/k8s-gateway/k8s_gateway/releases
+# Upstream moved to Codefloe (the GitHub repo is a read-only mirror).
+# changelog: codefloe.com/k8s-gateway/k8s_gateway/releases
 image:
-  repository: codeberg.org/k8s-gateway/k8s_gateway
+  repository: codefloe.com/k8s-gateway/k8s_gateway
   tag: 1.12.1@sha256:bc5d29e1e9fb464d03593f077f5180e281c5b387df3bf78934b2f7d62912d4e8
 # 2 replicas + PDB: this is the ONLY in-cluster resolver for
 # laboratory.casa / heremag.free. At 1 replica a node drain took cluster
