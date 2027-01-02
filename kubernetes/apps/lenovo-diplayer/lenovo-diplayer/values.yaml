@@ -112,7 +112,7 @@ controllers:
       browser:
         image:
           repository: docker.io/chromedp/headless-shell
-          tag: 160.0.8195.45@sha256:4e0b5aa7371da0f37d5aec4287254ee074753ad220a25206332a11459ae2e0b0
+          tag: 162.0.8222.0@sha256:5bac7fd95484852a284ca0887232e8792d7c4cd9919f97a29c2ec9a501223a08
         command: ["/headless-shell/headless-shell"]
         args:
           - --no-sandbox
