@@ -32,5 +32,6 @@ resources:
   - roles/terraform.externalsecret.yaml
   - roles/trek.externalsecret.yaml
   - roles/pg-role-vikunja.externalsecret.yaml
+  - roles/pg-role-anchor.externalsecret.yaml
   - roles/pgadmin.externalsecret.yaml
   - cnpg-silo-s3.externalsecret.yaml

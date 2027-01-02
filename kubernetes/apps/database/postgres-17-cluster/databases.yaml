@@ -362,3 +362,21 @@ spec:
       - name: pgadmin
       - name: public
         type: revoke
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: anchor
+spec:
+  cluster:
+    name: postgres-17-cluster
+  name: anchor
+  owner: anchor
+  ensure: present
+  databaseReclaimPolicy: retain
+  permissions:
+    connect:
+      - name: cnpg_metrics_exporter
+      - name: pgadmin
+      - name: public
+        type: revoke

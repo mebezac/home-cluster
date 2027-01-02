@@ -247,6 +247,13 @@ spec:
         connectionLimit: 20
         passwordSecret:
           name: pg-role-vikunja
+      - name: anchor
+        ensure: present
+        login: true
+        inherit: true
+        connectionLimit: 20
+        passwordSecret:
+          name: pg-role-anchor
   # Change CPU and memory of the running pods (Kubernetes 1.33+) with no restart or switchover.
   resourcesUpdateStrategy: inPlace
   resources:

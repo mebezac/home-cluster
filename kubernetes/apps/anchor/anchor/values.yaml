@@ -1,0 +1,133 @@
+# Anchor: offline-first notes with phone apps. On trial next to jotty since 2027-01-02.
+defaultPodOptions:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 3000
+    runAsGroup: 3000
+    fsGroup: 3000
+    fsGroupChangePolicy: OnRootMismatch
+    seccompProfile: { type: RuntimeDefault }
+
+controllers:
+  anchor:
+    annotations:
+      reloader.stakater.com/auto: "true"
+    # One replica only: the sync events and the OIDC login state live in memory.
+    replicas: 1
+    strategy: Recreate
+    # Database and role are CNPG-managed (database/postgres-17-cluster: managed.roles +
+    # databases.yaml); PG_HOST turns off the Postgres inside the image.
+    containers:
+      app:
+        image:
+          repository: ghcr.io/zhfahim/anchor
+          # changelog: GH releases ZhFahim/anchor; diff server/prisma/migrations between tags. Migrations
+          # run at every start and a downgrade needs a database restore. Update the phone apps together.
+          tag: 0.19.0@sha256:455d7173a5e6d917057b8245271698ae12c2bcd560a43eb69f892efd28a0ff46
+        env:
+          TZ: America/New_York
+          APP_URL: https://anchor.laboratory.casa
+          PG_HOST: postgres-17-cluster-rw.database.svc.cluster.local
+          PG_PORT: "5432"
+          PG_USER: anchor
+          PG_DATABASE: anchor
+          # Prisma asks checkpoint.prisma.io for updates at every start without this.
+          CHECKPOINT_DISABLE: "1"
+          # OIDC-only login (client "Anchor" in security/authelia/authelia-config.yaml).
+          OIDC_ENABLED: "true"
+          OIDC_PROVIDER_NAME: Authelia
+          OIDC_ISSUER_URL: https://login.laboratory.casa
+          OIDC_CLIENT_ID: "lpG9dBYXUIRyHnGznmgz0N_pSXK1ECL2RlFkLP7QnYxtkaQm~BjIl1mic3lvFD_WANX6BTS-"
+          DISABLE_INTERNAL_AUTH: "true"
+          # Blocks password sign-up only. An OIDC login always makes an account (0.19.0, the
+          # README says otherwise), so the Authelia policy decides who gets in.
+          USER_SIGNUP: disabled
+          # MCP server at /api/mcp. Agents log in with Anchor's OAuth or a user's API token.
+          MCP_ENABLED: "true"
+        envFrom:
+          # PG_PASSWORD (from pg-role-anchor), JWT_SECRET and OIDC_CLIENT_SECRET.
+          - secretRef:
+              name: anchor-secret
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: { drop: ["ALL"] }
+        probes:
+          startup:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /api/health
+                port: 3000
+              timeoutSeconds: 5
+              periodSeconds: 5
+              failureThreshold: 60
+          liveness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /api/health
+                port: 3000
+              timeoutSeconds: 5
+              periodSeconds: 30
+              failureThreshold: 3
+          readiness:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /api/health
+                port: 3000
+              timeoutSeconds: 5
+              periodSeconds: 10
+              failureThreshold: 3
+        resources:
+          requests:
+            cpu: 15m
+            memory: 256Mi
+          limits:
+            memory: 1Gi
+
+service:
+  app:
+    controller: anchor
+    ports:
+      http:
+        port: 3000
+
+# No Authelia forward auth: the phone app and MCP clients send bearer tokens.
+route:
+  app:
+    hostnames:
+      - anchor.laboratory.casa
+    parentRefs:
+      - name: envoy-external
+        namespace: network
+        sectionName: https
+    rules:
+      - backendRefs:
+          - identifier: app
+            port: http
+
+persistence:
+  # Uploads only (attachments, profile pictures). The notes are in Postgres.
+  data:
+    type: persistentVolumeClaim
+    storageClass: longhorn
+    accessMode: ReadWriteOnce
+    suffix: data
+    size: 1Gi
+    # A new PVC fills from its latest Kopiur snapshot (Restore anchor-data from the
+    # kopiur-backup source in the Argo app), or comes up empty on a first install.
+    dataSourceRef:
+      apiGroup: kopiur.home-operations.com
+      kind: Restore
+      name: anchor-data
+    globalMounts:
+      - path: /data
+  tmp:
+    type: emptyDir
+    globalMounts:
+      - path: /tmp
