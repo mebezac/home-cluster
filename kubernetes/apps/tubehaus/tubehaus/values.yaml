@@ -18,7 +18,7 @@ controllers:
       app:
         image:
           repository: ghcr.io/biolend83/tubehaus
-          tag: 3.1.1@sha256:057273ee3cf192d73e37d8e5c83cbdedc21b72c935c081aa488d51cb5c7450fd
+          tag: 3.1.2@sha256:72e4be2c92d815c77f8dd84b8e80ba5479721b035b64ed3c292aafda7e5d4769
         env:
           TZ: America/New_York
           HT_BIND: "0.0.0.0"
@@ -96,7 +96,7 @@ controllers:
       web:
         image:
           repository: ghcr.io/biolend83/tubehaus-web
-          tag: 3.1.1@sha256:f8ebe48d74a9025d2200d39cdc8c71b02f37c02722f2e7cfa0842754bc2dc180
+          tag: 3.1.2@sha256:25ee9bcedc6edbc60a27805ed93e9a957c4c0ba0859dc30252fe7a58c7ed854d
         env:
           TZ: America/New_York
           TUBEHAUS_SITE: ":8080"
