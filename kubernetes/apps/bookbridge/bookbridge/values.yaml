@@ -35,7 +35,7 @@ controllers:
           repository: ghcr.io/cporcellijr/bookbridge
           # changelog: GH releases cporcellijr/bookbridge. Alembic migrates /data/database.db at
           # start and is one-way: take a Kopiur snapshot before a minor or major.
-          tag: 7.18.0@sha256:a1c6cbb61291a86ef406a745af7075e59c4f07dc2faa779dff0aa5076fdb4b06
+          tag: v7.19.0@sha256:350187efcefe3d0a738a63af675547400532eef078b40b675d5452b8df5c0407
         env:
           TZ: America/New_York
           # The image's HOME is /root, which uid 3000 cannot write.
